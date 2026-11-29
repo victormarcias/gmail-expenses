@@ -79,8 +79,9 @@ const money = (value) => `$ ${pesos.format(Math.round(value))}`;
 const usd = (value) => `US$ ${pesos.format(value)}`;
 const monthName = (month) => {
   const [year, number] = month.split('-').map(Number);
-  return new Date(year, number - 1, 1)
-    .toLocaleDateString('es-AR', { month: 'long', year: 'numeric' });
+  const name = new Date(year, number - 1, 1)
+    .toLocaleDateString('es-AR', { month: 'long' });
+  return `${name} ${year}`;
 };
 const dayName = (date) => date.toLocaleDateString('es-AR',
   { weekday: 'long', day: 'numeric', month: 'long' });
