@@ -18,7 +18,7 @@ local senders. Only the email body is read, never attachments.
 | `source/WebApp.gs` | `doGet()` serves `WebAppPage.html`; `addExpense()` writes a manual row |
 | `source/WebAppPage.html` | Manual entry page: category, detail, price, Add |
 | `setup.sh` | Guided install: clasp, project, push, then opens each browser step |
-| `deploy.sh` | `login.sh`, `clasp push`, then the web app (created, or moved to a new version) and its URL; `--open` opens the project |
+| `deploy.sh` | `login.sh`, `clasp push`, then the web app (created, or moved to a new version), its URL and the project's URL; `--open` opens the project |
 | `login.sh` | Signs clasp in as `CLASP_ACCOUNT` from `.env` (git-ignored; template `.env.example`) |
 | `source/appsscript.json` | Time zone (Buenos Aires), Gmail advanced service, V8 |
 | `images/` | README logo, square favicon (`favicon.png`) and screenshots |

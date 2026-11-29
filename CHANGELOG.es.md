@@ -16,6 +16,9 @@ Las versiones son `<años desde 2026>.<mes>.<parche>`: 0.11.0 es noviembre de
 - **Planilla:** una fila con vencimiento va a la pestaña del mes en que
   vence, no a la del mes en que corre.
 
+- **Deploy:** `deploy.sh` también imprime la URL del proyecto de Apps
+  Script, junto a la de la web app.
+
 ### Corregido
 
 - **Planilla:** una factura o resumen enviado dos veces (mismo remitente,

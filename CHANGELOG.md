@@ -15,6 +15,9 @@ and 1.1.0 is January 2027. An extra release within a month bumps the patch.
 - **Sheet:** a row with a due date goes to the tab of the month it's due,
   not the month the run happens in.
 
+- **Deploy:** `deploy.sh` also prints the Apps Script project's URL, next
+  to the web app's.
+
 ### Fixed
 
 - **Sheet:** a bill or statement sent twice (same sender, due date and
