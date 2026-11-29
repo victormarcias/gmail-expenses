@@ -12,6 +12,10 @@ amounts like `$ 12.345,67`, dólar cripto / blue, local senders.
 
 It only reads the email body, never PDF attachments.
 
+📱 Cash expenses and anything without an email go in from the phone, through
+an installable app with the month's totals (see
+[Adding an expense by hand](#adding-an-expense-by-hand)).
+
 ## What it detects
 
 | Column | Senders | Estado |
@@ -110,6 +114,13 @@ or account money.
 - **Mes:** the month's total, what is still to pay, a bar per category and
   every row by day. The arrows move between months.
 - **Ajustes:** the API URL and key.
+
+<p align="center">
+  <img src="images/app-add.png" alt="Agregar screen: amount, category grid
+  with Supermercado chosen, detail field and Agregar button" width="240">
+  <img src="images/app-month.png" alt="Mes screen: month total, amount to
+  pay, a bar per category and the rows of the day" width="240">
+</p>
 
 GitHub Pages hosts it (`.github/workflows/pages.yml` publishes `web/` on every
 change). The script is only its API ([WebApp.gs](source/WebApp.gs)): a web app

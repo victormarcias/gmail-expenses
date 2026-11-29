@@ -12,6 +12,10 @@ montos como `$ 12.345,67`, dólar cripto / blue, remitentes locales.
 
 Solo lee el cuerpo del mail, nunca los PDF adjuntos.
 
+📱 Los gastos en efectivo y todo lo que no llega por mail se cargan desde el
+celular, con una app instalable que muestra los totales del mes (ver
+[Agregar un gasto a mano](#agregar-un-gasto-a-mano)).
+
 ## Qué detecta
 
 | Columna | Remitentes | Estado |
@@ -114,6 +118,14 @@ porque se asume que se pagan con débito o dinero en cuenta.
 - **Mes:** el total del mes, lo que falta pagar, una barra por categoría y
   cada fila por día. Las flechas cambian de mes.
 - **Ajustes:** la URL y la clave de la API.
+
+<p align="center">
+  <img src="images/app-add.png" alt="Pantalla Agregar: monto, grilla de
+  categorías con Supermercado elegida, campo de detalle y botón Agregar"
+  width="240">
+  <img src="images/app-month.png" alt="Pantalla Mes: total del mes, monto a
+  pagar, una barra por categoría y las filas del día" width="240">
+</p>
 
 La aloja GitHub Pages (`.github/workflows/pages.yml` publica `web/` en cada
 cambio). El script es solo su API ([WebApp.gs](source/WebApp.gs)): una web
