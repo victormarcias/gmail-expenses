@@ -103,27 +103,33 @@ porque se asume que se pagan con débito o dinero en cuenta.
 
 ## Agregar un gasto a mano
 
-[WebAppPage.html](source/WebAppPage.html) es una página de una pantalla:
-elegís la categoría, escribís el precio y tocás Agregar. Escribe una fila
-`Pagado` en la pestaña del mes actual, con el campo Detalle como detalle
-(`Detalle` si no se edita). Los montos de más de 1.000.000 se rechazan, para
-atajar un cero de más tipeado por error. Mientras la corrida automática
-escanea, la página muestra "Corrida automática en curso…" y agrega la fila
-cuando termina.
+[web/](web) es una app instalable (PWA) con tres pantallas:
 
-La sirve el propio script como web app que solo su dueño puede abrir, así que
-el inicio de sesión de Google es la única autenticación. Para abrirla en el
-celular:
+- **Agregar:** elegís la categoría, escribís el precio y tocás Agregar.
+  Escribe una fila `Pagado` en la pestaña del mes actual, con el campo
+  Detalle como detalle (`Detalle` si no se edita). Los montos de más de
+  1.000.000 se rechazan, para atajar un cero de más tipeado por error.
+  Mientras la corrida automática escanea, muestra "Corrida automática en
+  curso…" y agrega la fila cuando termina.
+- **Mes:** el total del mes, lo que falta pagar, una barra por categoría y
+  cada fila por día. Las flechas cambian de mes.
+- **Ajustes:** la URL y la clave de la API.
 
-1. Corré `./deploy.sh`. Sube el código, crea la web app y copia su URL
+La aloja GitHub Pages (`.github/workflows/pages.yml` publica `web/` en cada
+cambio). El script es solo su API ([WebApp.gs](source/WebApp.gs)): una web
+app que cualquiera puede alcanzar, y que solo responde a pedidos con la
+clave. Para instalarla en el celular:
+
+1. En el proyecto de Apps Script, agregá la Script Property `API_KEY` con un
+   valor largo y aleatorio (`openssl rand -hex 24`).
+2. Corré `./deploy.sh`. Sube el código, crea la web app y copia su URL
    (termina en `/exec`).
-2. Mandá la URL al celular (AirDrop, una nota, un mensaje a vos mismo).
-3. Abrila en Safari o Chrome e iniciá sesión en Google una sola vez.
-4. *Compartir → Agregar a pantalla de inicio*: se abre como una app, ya con
-   la sesión iniciada.
+3. Abrí la URL de Pages en Safari y después *Compartir → Agregar a pantalla
+   de inicio*.
+4. Abrí la app desde la pantalla de inicio y pegá la URL y la clave en
+   Ajustes. Quedan guardadas solo en el celular.
 
-Cada `./deploy.sh` publica una versión nueva de la página, y la URL no
-cambia.
+Cada `./deploy.sh` publica una versión nueva de la API, y la URL no cambia.
 
 ## Instalación
 

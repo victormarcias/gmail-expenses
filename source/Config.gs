@@ -30,7 +30,7 @@ const USD_RATE = 'cripto';
 // run's log), and is never looked at again by run().
 const LABEL = 'Gmail Expenses';
 
-// Order of the category buttons in the manual entry page, left to right and
+// Order of the category buttons in the manual entry app, left to right and
 // top to bottom. A category missing here goes last, in sheet order.
 const WEB_APP_CATEGORY_ORDER = [
   'Hogar',

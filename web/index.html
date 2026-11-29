@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Gastos</title>
+  <meta name="description" content="Carga manual de gastos">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style"
+        content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Gastos">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="screens">
+    <!-- Add an expense -->
+    <section id="screen-add" class="screen" data-title="Agregar">
+      <header class="top">
+        <img class="logo" src="icons/logo.png" alt="">
+        <h1>Nuevo gasto</h1>
+      </header>
+
+      <label class="amount-box">
+        <span class="currency">$</span>
+        <input id="amount" inputmode="numeric" placeholder="0"
+               autocomplete="off" aria-label="Precio">
+      </label>
+
+      <div id="categories" class="grid" role="group"
+           aria-label="Categoría"></div>
+      <div id="chosen" class="chosen" aria-live="polite"></div>
+
+      <input id="detail" class="field" placeholder="Detalle (opcional)"
+             autocomplete="off" maxlength="100" aria-label="Detalle">
+
+      <button id="add" class="primary" disabled>
+        <span class="state">Agregar</span>
+      </button>
+    </section>
+
+    <!-- The month's rows and totals -->
+    <section id="screen-month" class="screen" data-title="Mes" hidden>
+      <header class="top month-nav">
+        <button class="icon-btn" id="prev" aria-label="Mes anterior">
+          <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <h1 id="month-name"></h1>
+        <button class="icon-btn" id="next" aria-label="Mes siguiente">
+          <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </header>
+
+      <div class="card total-card">
+        <span class="muted">Total del mes</span>
+        <strong id="month-total" class="big">$ 0</strong>
+        <span id="month-pending" class="muted"></span>
+      </div>
+
+      <div id="breakdown" class="card breakdown"></div>
+      <div id="rows" class="rows"></div>
+    </section>
+
+    <!-- Connection to the Apps Script API -->
+    <section id="screen-settings" class="screen" data-title="Ajustes" hidden>
+      <header class="top"><h1>Ajustes</h1></header>
+      <div class="card form">
+        <label>URL de la API
+          <input id="api-url" class="field" type="url" autocomplete="off"
+                 placeholder="https://script.google.com/macros/s/…/exec">
+        </label>
+        <label>Clave
+          <input id="api-key" class="field" type="password"
+                 autocomplete="off">
+        </label>
+        <button id="save-settings" class="primary">Guardar y probar</button>
+        <p id="settings-msg" class="muted center" aria-live="polite"></p>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <nav class="tabbar" aria-label="Pantallas">
+    <button data-screen="add" aria-current="page">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      <span>Agregar</span>
+    </button>
+    <button data-screen="month">
+      <svg viewBox="0 0 24 24">
+        <path d="M4 19V10M10 19V5M16 19v-7M22 19H2"/>
+      </svg>
+      <span>Mes</span>
+    </button>
+    <button data-screen="settings">
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2
+                 L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0
+                 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6
+                 a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/>
+      </svg>
+      <span>Ajustes</span>
+    </button>
+  </nav>
+</body>
+</html>

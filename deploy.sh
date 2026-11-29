@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Gmail Expenses: deploys the code to Apps Script. Uploads it, then creates
-# the manual entry web app the first time, or moves it to a new version, so
-# its URL never changes. Prints the web app URL (and copies it) and the Apps
-# Script project URL. With --open it also opens the project in the browser,
-# to run dryRun() there.
+# the web app that serves the manual entry app's API the first time, or moves
+# it to a new version, so its URL never changes. Prints the API URL (and
+# copies it) and the Apps Script project URL. With --open it also opens the
+# project in the browser, to run dryRun() there.
 # author: @victormarcias
 #
 # Usage: ./deploy.sh [--open]
@@ -51,14 +51,13 @@ project="https://script.google.com/home/projects/$script_id/edit"
 
 cat <<MSG
 
-✔ Web app ready (URL copied to the clipboard):
+✔ API ready (URL copied to the clipboard):
   $url
 
 Apps Script project:
   $project
 
-On the phone: open it in Safari or Chrome, sign in to Google once, then
-Share → Add to Home Screen.
+The app's Ajustes take this URL and the API_KEY of Script Properties.
 MSG
 
 if $open; then clasp open-script; fi

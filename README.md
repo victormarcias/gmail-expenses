@@ -100,23 +100,31 @@ or account money.
 
 ## Adding an expense by hand
 
-[WebAppPage.html](source/WebAppPage.html) is a one-screen page: pick a
-category, type the price and tap Add. It writes a `Pagado` row into the
-current month's tab, with the Detalle field as its detail (`Detalle` unless
-edited). Amounts over 1,000,000 are rejected, to catch a mistyped extra
-zero. While the automatic run is scanning, the page shows "Corrida
-automática en curso…" and adds the row when it ends.
+[web/](web) is an installable app (PWA) with three screens:
 
-It is served by the script itself as a web app only its owner can open, so
-Google's sign-in is the only authentication. To open it on the phone:
+- **Agregar:** pick a category, type the price and tap Agregar. It writes a
+  `Pagado` row into the current month's tab, with the Detalle field as its
+  detail (`Detalle` unless edited). Amounts over 1,000,000 are rejected, to
+  catch a mistyped extra zero. While the automatic run is scanning, it shows
+  "Corrida automática en curso…" and adds the row when it ends.
+- **Mes:** the month's total, what is still to pay, a bar per category and
+  every row by day. The arrows move between months.
+- **Ajustes:** the API URL and key.
 
-1. Run `./deploy.sh`. It uploads the code, creates the web app and copies
+GitHub Pages hosts it (`.github/workflows/pages.yml` publishes `web/` on every
+change). The script is only its API ([WebApp.gs](source/WebApp.gs)): a web app
+anyone can reach, which answers only requests carrying the key. To install it
+on the phone:
+
+1. In the Apps Script project, add the Script Property `API_KEY` with a long
+   random value (`openssl rand -hex 24`).
+2. Run `./deploy.sh`. It uploads the code, creates the web app and copies
    its URL (it ends in `/exec`).
-2. Send the URL to the phone (AirDrop, a note, a message to yourself).
-3. Open it in Safari or Chrome and sign in to Google once.
-4. *Share → Add to Home Screen*: it opens like an app, already signed in.
+3. Open the Pages URL in Safari, then *Share → Add to Home Screen*.
+4. Open the app from the home screen and paste the URL and the key in
+   Ajustes. They are kept on the phone only.
 
-Every `./deploy.sh` publishes a new version of the page, and the URL stays the
+Every `./deploy.sh` publishes a new version of the API, and the URL stays the
 same.
 
 ## Setup

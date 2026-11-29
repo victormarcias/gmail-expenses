@@ -15,13 +15,13 @@ local senders. Only the email body is read, never attachments.
 | `source/Parse.gs` | `parseMessage()`, amount/date parsing, DolarApi rate |
 | `source/Sheet.gs` | Monthly tab writing, headers matched by name, `TOTAL` row |
 | `source/Gmail.gs` | Gmail search and per-message labeling (advanced Gmail service) |
-| `source/WebApp.gs` | `doGet()` serves `WebAppPage.html`; `addExpense()` writes a manual row |
-| `source/WebAppPage.html` | Manual entry page: category, detail, price, Add |
+| `source/WebApp.gs` | `doPost()` JSON API for `web/`, checked against `API_KEY` (Script Properties): `config`, `add`, `month` |
+| `web/` | Manual entry PWA on GitHub Pages (`.github/workflows/pages.yml`): Agregar, Mes, Ajustes |
 | `setup.sh` | Guided install: clasp, project, push, then opens each browser step |
 | `deploy.sh` | `login.sh`, `clasp push`, then the web app (created, or moved to a new version), its URL and the project's URL; `--open` opens the project |
 | `login.sh` | Signs clasp in as `CLASP_ACCOUNT` from `.env` (git-ignored; template `.env.example`) |
 | `source/appsscript.json` | Time zone (Buenos Aires), Gmail advanced service, V8 |
-| `images/` | README logo, square favicon (`favicon.png`) and screenshots |
+| `images/` | README logo, square favicon (`favicon.png`, source of `web/icons/`) and screenshots |
 | `CHANGELOG.md` | Keep a Changelog, Unreleased promoted monthly (`.es.md` mirrors it) |
 
 ## How it works
@@ -54,7 +54,8 @@ local senders. Only the email body is read, never attachments.
 
 - `.clasp.json` (scriptId) and `.env` (account): git-ignored.
   `/commit` stops if either shows up.
-- `FILE_ID` (the sheet's ID) lives only in Script Properties.
+- `FILE_ID` (the sheet's ID) and `API_KEY` live only in Script Properties.
+  The app keeps the API URL and key in the phone's storage, never in `web/`.
 - `.gas-sync/` and `jsconfig.json` (VS Code Apps Script autocomplete) are
   git-ignored; `.vscode/settings.json` hides them.
 
@@ -78,7 +79,8 @@ local senders. Only the email body is read, never attachments.
   Keep README's Setup in step with it.
 - Deploy: `./deploy.sh` (`rootDir` is `source/`; only its `*.gs`, `*.html`
   and `appsscript.json` go up, per `.claspignore`). It pushes the code and
-  moves the web app to a new version. The user runs it; editing in the web
+  moves the web app (the API) to a new version. `web/` goes up on its own
+  through the Pages workflow when it changes on `develop`. The user runs it; editing in the web
   editor and locally at once makes one overwrite the other.
 - No test suite. Static check: copy a `.gs` to `.js` in the scratchpad and
   run `node --check` on it. Real behavior is checked by the user with
