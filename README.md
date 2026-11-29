@@ -34,8 +34,9 @@ One tab per month (`2026-11`). With the default categories, the columns are
 `Impuestos`, `Educación`, `Vacaciones`, `Otros`, `USD`, `Vencimiento` and
 `Estado`.
 
-- Each run writes to the tab of the month **it runs in**, not the email's: a
-  bill sent on the 31st lands in next month's tab, when it's paid.
+- A row with a due date goes to the tab of the month **it's due**, when it's
+  paid. The rest go to the tab of the month the run happens in, not the
+  email's.
 - One row per transaction, sorted by email date (`Fecha`), with the sender's
   name in `Detalle` and the amount in its category column.
 - An email of the same thread that arrives within `ADJUSTED_RECEIPT_HOURS` of

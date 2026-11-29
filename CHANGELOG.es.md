@@ -11,6 +11,11 @@ Las versiones son `<años desde 2026>.<mes>.<parche>`: 0.11.0 es noviembre de
 
 ## [Unreleased]
 
+### Cambiado
+
+- **Planilla:** una fila con vencimiento va a la pestaña del mes en que
+  vence, no a la del mes en que corre.
+
 ## [0.11.0] - 2026-11-26
 
 ### Agregado

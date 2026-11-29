@@ -56,11 +56,15 @@ function run() {
       handled.push(id);
     }, deadline).finished;
 
-    // Everything goes to the tab of the month the run happens in, not the
-    // email's: a bill sent on the 31st is paid next month, so it belongs there.
     // Rows first, labels after: if writing fails, the emails stay unlabeled
     // and the next run retries them instead of losing them.
-    if (rows.length) writeRows(spreadsheet, monthTab(new Date()), rows);
+    const byTab = {};
+    rows.forEach((row) => {
+      const tab = rowTab(row);
+      (byTab[tab] = byTab[tab] || []).push(row);
+    });
+    Object.keys(byTab).forEach(
+      (tab) => writeRows(spreadsheet, tab, byTab[tab]));
     markMessages(handled, label);
 
     if (!finished) {

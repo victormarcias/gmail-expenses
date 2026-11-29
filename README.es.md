@@ -34,9 +34,8 @@ son `Fecha`, `Detalle`, `Hogar`, `Suscripciones`, `Salud`, `Tarjetas`,
 `Impuestos`, `Educación`, `Vacaciones`, `Otros`, `USD`, `Vencimiento` y
 `Estado`.
 
-- Cada corrida escribe en la pestaña del mes **en que corre**, no en la del
-  mail: una factura enviada el 31 cae en la pestaña del mes siguiente, cuando
-  se paga.
+- Una fila con vencimiento va a la pestaña del mes **en que vence**, cuando
+  se paga. El resto va a la pestaña del mes en que corre, no en la del mail.
 - Una fila por transacción, ordenada por fecha del mail (`Fecha`), con el
   nombre del remitente en `Detalle` y el monto en su columna de categoría.
 - Un mail del mismo hilo que llega dentro de `ADJUSTED_RECEIPT_HOURS` de un

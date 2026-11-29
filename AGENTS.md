@@ -30,7 +30,8 @@ local senders. Only the email body is read, never attachments.
   sender whose subject matches, plus `anySender` payment confirmations found
   by `query`. Each one gives rows, no rows (`skipIf`) or a review reason
   (logged). Every handled email gets the `Gmail Expenses` label.
-- Rows go to the tab of the month the run happens in, not the email's month.
+- A row with a due date goes to the tab of its due month (`rowTab()`); the
+  rest go to the tab of the month the run happens in, not the email's month.
 - Rows are written before labels, so a failed write retries next run.
 - An email less than `ADJUSTED_RECEIPT_HOURS` after an earlier one of its
   Gmail thread is an adjusted receipt: labeled, no row, so the first

@@ -19,6 +19,16 @@ function monthTab(date) {
   return Utilities.formatDate(date, Session.getScriptTimeZone(), 'yyyy-MM');
 }
 
+// The tab a row goes to: the month of its due date, since that is when it
+// gets paid, or the run's month when it has no due date. A due date in an
+// earlier month never sends the row back to a past tab.
+function rowTab(row) {
+  const current = monthTab(new Date());
+  if (!row.due) return current;
+  const due = monthTab(row.due);
+  return due > current ? due : current;
+}
+
 function writeRows(spreadsheet, month, rows) {
   const sheet = spreadsheet.getSheetByName(month)
     || spreadsheet.insertSheet(month);
