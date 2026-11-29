@@ -54,7 +54,9 @@ svg {
   max-width: 480px; margin: 0 auto;
   padding: calc(env(safe-area-inset-top) + 16px) 16px
            calc(env(safe-area-inset-bottom) + 96px);
-  display: grid; gap: 14px; align-content: start;
+  /* minmax(0, …): no wide child can push the column past the screen */
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px;
+  align-content: start;
   animation: enter .35s var(--ease) both;
 }
 .screen.back { animation-name: enter-back; }
@@ -85,7 +87,7 @@ svg {
 }
 .currency { font-size: 34px; font-weight: 600; color: var(--muted); }
 #amount {
-  width: 8ch; min-width: 2ch; border: 0; background: none; color: var(--text);
+  width: 2.5ch; min-width: 2ch; border: 0; background: none; color: var(--text);
   font: 700 56px/1 -apple-system, system-ui, sans-serif;
   letter-spacing: -.03em; text-align: left; outline: none; padding: 0;
   font-variant-numeric: tabular-nums;
