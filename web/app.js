@@ -291,12 +291,15 @@ addButton.addEventListener('click', (event) => {
   save(category, value, $('detail').value);
 });
 
-$('detail').addEventListener('keydown', (event) => {
-  if (event.key === 'Enter' && !addButton.disabled) {
+// Enter only finishes the field and closes the keyboard: adding is always
+// the Agregar button's job
+for (const field of [amountInput, $('detail')]) {
+  field.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter') return;
     event.preventDefault();
-    addButton.click();
-  }
-});
+    field.blur();
+  });
+}
 
 // ---- Month screen --------------------------------------------------------
 
