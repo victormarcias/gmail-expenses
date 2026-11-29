@@ -253,6 +253,7 @@ button.badge:active { transform: scale(.9); }
   padding: 14px; border: 0; border-radius: 14px;
   background: var(--surface-2); font-weight: 600;
 }
+.sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 @keyframes fade { from { opacity: 0; } }
 @keyframes slide-up { from { transform: translateY(100%); } }
 .row .text b {

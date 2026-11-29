@@ -100,7 +100,11 @@
       <p id="picker-title" class="sheet-title"></p>
       <div id="picker-grid" class="grid" role="group"
            aria-label="Categoría"></div>
-      <button id="picker-cancel" class="secondary">Cancelar</button>
+      <div id="picker-choice" class="chosen" aria-live="polite"></div>
+      <div class="sheet-actions">
+        <button id="picker-cancel" class="secondary">Cancelar</button>
+        <button id="picker-confirm" class="primary" disabled>Confirmar</button>
+      </div>
     </div>
   </div>
 

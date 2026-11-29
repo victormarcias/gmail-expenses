@@ -452,9 +452,12 @@ function renderMonth(rows) {
 
 // ---- Category picker -----------------------------------------------------
 
-// Tapping a row's icon opens a sheet with every category; picking one moves
-// the row's amount to that column in the sheet
+// Tapping a row's icon opens a sheet with every category. Picking one only
+// marks it; Confirmar moves the row's amount to that column in the sheet.
 const picker = $('picker');
+const confirmButton = $('picker-confirm');
+let pickerRow = null;
+let pickerChoice = '';
 
 $('rows').addEventListener('click', (event) => {
   const badge = event.target.closest('.badge');
@@ -479,15 +482,38 @@ function openPicker(row) {
     button.style.animationDelay = `${index * 20}ms`;
     button.setAttribute('aria-label', c.name);
     button.setAttribute('aria-pressed', String(c.name === row.category));
-    button.addEventListener('click', () => recategorize(row, c.name));
+    button.addEventListener('click', () => pick(c.name));
     grid.appendChild(button);
   });
+  pickerRow = row;
+  pick(row.category);
   picker.hidden = false;
   showTabbar(false);
 }
 
+// Marks a category and says where the row would go. Confirmar only works
+// for a category other than the row's own.
+function pick(name) {
+  pickerChoice = name;
+  for (const button of $('picker-grid').children) {
+    button.setAttribute('aria-pressed',
+      String(button.getAttribute('aria-label') === name));
+  }
+  const changed = name !== pickerRow.category;
+  $('picker-choice').textContent =
+    changed ? `${pickerRow.category} → ${name}` : pickerRow.category;
+  confirmButton.disabled = !changed;
+}
+
+confirmButton.addEventListener('click', () => {
+  if (pickerRow && pickerChoice !== pickerRow.category) {
+    recategorize(pickerRow, pickerChoice);
+  }
+});
+
 function closePicker() {
   picker.hidden = true;
+  pickerRow = null;
   showTabbar(true);
 }
 
