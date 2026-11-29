@@ -13,7 +13,6 @@ const FILES = [
   'manifest.webmanifest',
   'icons/apple-touch-icon.png',
   'icons/icon-192.png',
-  'icons/logo.png',
 ];
 
 self.addEventListener('install', (event) => {
