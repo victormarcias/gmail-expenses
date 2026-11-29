@@ -22,8 +22,30 @@ const store = {
   },
 };
 
+// The categories the app starts with, so the grid shows before the first
+// connection. The API's list (source/WebApp.gs) replaces it once it answers.
+const DEFAULT_CATEGORIES = [
+  ['Hogar', '🏠', '#0891b2'],
+  ['Suscripciones', '🖥️', '#0891b2'],
+  ['Tarjetas', '💳', '#1e3a8a'],
+  ['Compras', '🎁', '#1e3a8a'],
+  ['Delivery', '🍔', '#dc2626'],
+  ['Supermercado', '🥑', '#dc2626'],
+  ['Salud', '💊', '#16a34a'],
+  ['Educación', '🎓', '#2563eb'],
+  ['Mascotas', '🐇', '#f3b151'],
+  ['Transporte', '🚗', '#7c3aed'],
+  ['Ocio', '🍷', '#ec4899'],
+  ['Vacaciones', '🏖️', '#ec4899'],
+  ['Impuestos', '👮🏻‍♂️', '#2563eb'],
+  ['Otros', '📦', '#8b6b4f'],
+].map(([name, emoji, color]) => ({ name, emoji, color }));
+
 let settings = store.get('settings') || { url: '', key: '' };
-let config = store.get('config') || { categories: [], maxAmount: 1000000 };
+let config = store.get('config') || {};
+if (!config.categories || !config.categories.length) {
+  config = { categories: DEFAULT_CATEGORIES, maxAmount: 1000000 };
+}
 
 // ---- API -----------------------------------------------------------------
 
@@ -355,10 +377,20 @@ $('api-key').value = settings.key;
 
 $('save-settings').addEventListener('click', async () => {
   const message = $('settings-msg');
-  settings = {
-    url: $('api-url').value.trim(),
-    key: $('api-key').value.trim(),
-  };
+  const url = $('api-url').value.trim();
+  const key = $('api-key').value.trim();
+  // Each field says what is wrong with it, since the two are easy to swap
+  const problem = !url ? 'Falta la URL de la API'
+    : !/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)
+      ? 'La URL tiene que ser la de Apps Script, terminada en /exec'
+      : !key ? 'Falta la clave'
+        : /^https?:/.test(key) ? 'En Clave va la API_KEY, no una URL'
+          : '';
+  if (problem) {
+    message.textContent = problem;
+    return;
+  }
+  settings = { url, key };
   store.set('settings', settings);
   message.textContent = 'Probando…';
   try {

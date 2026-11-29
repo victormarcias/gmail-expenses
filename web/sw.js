@@ -1,7 +1,7 @@
 // Gmail Expenses: service worker. Keeps the app's own files so it opens
-// instantly and offline. Each launch serves the kept copy and refreshes it in
-// the background, so a new version shows on the next launch. Requests to the
-// API (other origins) are never touched.
+// offline. Online, each file comes fresh from the network, so a new version
+// shows at once; the kept copy is used only when the network fails. Requests
+// to the API (other origins) are never touched.
 'use strict';
 
 const CACHE = 'gastos';
@@ -31,15 +31,14 @@ self.addEventListener('fetch', (event) => {
     || new URL(request.url).origin !== self.location.origin) return;
 
   event.respondWith(caches.open(CACHE).then(async (cache) => {
-    const kept = await cache.match(request, { ignoreSearch: true });
-    const fresh = fetch(request).then((response) => {
+    try {
+      const response = await fetch(request, { cache: 'no-cache' });
       if (response.ok) cache.put(request, response.clone());
       return response;
-    });
-    if (kept) {
-      event.waitUntil(fresh.catch(() => { }));
-      return kept;
+    } catch (error) {
+      const kept = await cache.match(request, { ignoreSearch: true });
+      if (kept) return kept;
+      throw error;
     }
-    return fresh;
   }));
 });
