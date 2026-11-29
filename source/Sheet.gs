@@ -36,6 +36,9 @@ function writeRows(spreadsheet, month, rows) {
   const width = tabHeaders.length;
   const columnIndex = (header) => tabHeaders.indexOf(header) + 1;
 
+  rows = withoutDuplicates(sheet, tabHeaders, rows);
+  if (!rows.length) return;
+
   // The TOTAL row is rebuilt after sorting. Rows added by hand below it
   // leave it inside the data, so it's looked for in every row.
   deleteTotalRows(sheet, columnIndex('Fecha'));
@@ -70,6 +73,46 @@ function writeRows(spreadsheet, month, rows) {
   );
 
   writeTotalRow(sheet, columnIndex, width, dataRows);
+}
+
+// Drops the rows with a due date whose sender, due date and total match a row
+// already in the tab or earlier in `rows`: the same bill or statement sent
+// twice. Rows without a due date are all kept, since equal purchases are
+// real.
+function withoutDuplicates(sheet, tabHeaders, rows) {
+  const seen = new Set();
+  const lastRow = sheet.getLastRow();
+  if (lastRow > 1) {
+    const at = (values, header) => values[tabHeaders.indexOf(header)];
+    sheet.getRange(2, 1, lastRow - 1, tabHeaders.length).getValues()
+      .forEach((values) => {
+        const amount = at(values, 'USD') || amountHeaders()
+          .map((header) => at(values, header)).find((value) => value);
+        const key = duplicateKey(
+          at(values, 'Detalle'), at(values, 'Vencimiento'), amount);
+        if (key) seen.add(key);
+      });
+  }
+
+  return rows.filter((row) => {
+    const key = duplicateKey(row.detail, row.due, row.usd || row.ars);
+    if (!key) return true;
+    if (seen.has(key)) {
+      console.warn(`Duplicate skipped: ${key}`);
+      return false;
+    }
+    seen.add(key);
+    return true;
+  });
+}
+
+// Sender, due day and total as one string, or null for a row without a due
+// date or total
+function duplicateKey(detail, due, amount) {
+  if (!(due instanceof Date) || !amount) return null;
+  const day = Utilities.formatDate(due, Session.getScriptTimeZone(),
+    'yyyy-MM-dd');
+  return `${detail}|${day}|${Number(amount).toFixed(2)}`;
 }
 
 // Fast path for one row dated now, which belongs last and needs no sort: it

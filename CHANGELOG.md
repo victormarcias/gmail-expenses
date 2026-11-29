@@ -15,6 +15,11 @@ and 1.1.0 is January 2027. An extra release within a month bumps the patch.
 - **Sheet:** a row with a due date goes to the tab of the month it's due,
   not the month the run happens in.
 
+### Fixed
+
+- **Sheet:** a bill or statement sent twice (same sender, due date and
+  total) is written once.
+
 ## [0.11.0] - 2026-11-26
 
 ### Added

@@ -32,6 +32,8 @@ local senders. Only the email body is read, never attachments.
   (logged). Every handled email gets the `Gmail Expenses` label.
 - A row with a due date goes to the tab of its due month (`rowTab()`); the
   rest go to the tab of the month the run happens in, not the email's month.
+- A row with a due date whose sender, due date and total match a row already
+  in its tab is dropped (`withoutDuplicates()`); its email is still labeled.
 - Rows are written before labels, so a failed write retries next run.
 - An email less than `ADJUSTED_RECEIPT_HOURS` after an earlier one of its
   Gmail thread is an adjusted receipt: labeled, no row, so the first

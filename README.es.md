@@ -41,6 +41,8 @@ son `Fecha`, `Detalle`, `Hogar`, `Suscripciones`, `Salud`, `Tarjetas`,
 - Un mail del mismo hilo que llega dentro de `ADJUSTED_RECEIPT_HOURS` de un
   recibo anterior del mismo remitente (un recibo ajustado) no agrega fila:
   queda el primer monto.
+- Una fila con el mismo remitente, vencimiento y total que otra ya escrita en
+  su pestaña (una factura o resumen enviado dos veces) no se vuelve a escribir.
 - `USD`: el monto original de los cargos en USD. La misma fila tiene también el
   monto en pesos en su categoría, al dólar que fija `USD_RATE` (cripto por
   defecto) de [DolarApi](https://dolarapi.com).
