@@ -22,6 +22,7 @@ local senders. Only the email body is read, never attachments.
 | `login.sh` | Signs clasp in as `CLASP_ACCOUNT` from `.env` (git-ignored; template `.env.example`) |
 | `source/appsscript.json` | Time zone (Buenos Aires), Gmail advanced service, V8 |
 | `images/` | README logo, square favicon (`favicon.png`, source of `web/icons/`) and screenshots |
+| `.claude/skills/app-screenshots/` | `/app-screenshots`: retakes `images/app-*.png` with demo data and rebuilds `web/icons/` |
 | `CHANGELOG.md` | Keep a Changelog, Unreleased promoted monthly (`.es.md` mirrors it) |
 
 ## How it works
