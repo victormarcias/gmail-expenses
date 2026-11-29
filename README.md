@@ -115,6 +115,8 @@ or account money.
   every row by day. The arrows move between months.
 - **Ajustes:** the API URL and key.
 
+Pulling down from the top of any screen reloads the app.
+
 <p align="center">
   <img src="images/app-add.png" alt="Agregar screen: amount, category grid
   with Supermercado chosen, detail field and Agregar button" width="240">

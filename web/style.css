@@ -49,6 +49,21 @@ svg {
 }
 [hidden] { display: none !important; }
 
+/* Pull to reload: the arrow follows the finger from above the screen and
+   turns blue once letting go would reload */
+.pull {
+  position: fixed; z-index: 30; left: 50%;
+  top: calc(env(safe-area-inset-top) + 8px);
+  display: grid; place-items: center; width: 40px; height: 40px;
+  border-radius: 50%; background: var(--surface); color: var(--muted);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .25);
+  transform: translate(-50%, -64px); opacity: 0; pointer-events: none;
+}
+.pull.back { transition: transform .3s var(--ease), opacity .3s; }
+.pull.ready { color: var(--accent); }
+.pull.loading svg { animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
 /* Each screen scrolls on its own, clear of the notch and the tab bar */
 .screen {
   max-width: 480px; margin: 0 auto;

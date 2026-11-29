@@ -164,6 +164,47 @@ for (const name of ['gesturestart', 'gesturechange', 'gestureend']) {
   document.addEventListener(name, (event) => event.preventDefault());
 }
 
+// Pulling down from the top reloads the app: fresh data and, after a
+// publish, the new version. A field being touched never starts it.
+const pull = $('pull');
+const PULL_TRIGGER = 70;
+let pullStart = null;
+let pulled = 0;
+
+function showPull(distance) {
+  pull.style.transform = `translate(-50%, ${Math.min(distance, 90) - 64}px)`
+    + ` rotate(${distance * 3}deg)`;
+  pull.style.opacity = Math.min(1, distance / PULL_TRIGGER);
+  pull.classList.toggle('ready', distance >= PULL_TRIGGER);
+}
+
+document.addEventListener('touchstart', (event) => {
+  if (window.scrollY > 0 || event.target.closest('input')) return;
+  pullStart = event.touches[0].clientY;
+  pulled = 0;
+  pull.classList.remove('back');
+}, { passive: true });
+
+document.addEventListener('touchmove', (event) => {
+  if (pullStart === null) return;
+  // Half the finger's travel, so it feels like pulling against a spring
+  pulled = Math.max(0, (event.touches[0].clientY - pullStart) / 2);
+  showPull(pulled);
+}, { passive: true });
+
+document.addEventListener('touchend', () => {
+  if (pullStart === null) return;
+  pullStart = null;
+  if (pulled >= PULL_TRIGGER) {
+    pull.classList.add('loading');
+    location.reload();
+    return;
+  }
+  pull.classList.add('back');
+  pull.removeAttribute('style');
+  pull.classList.remove('ready');
+});
+
 // A tap anywhere but a field closes the keyboard
 document.addEventListener('pointerdown', (event) => {
   pressedAdd = !!event.target.closest('#add');

@@ -119,6 +119,8 @@ porque se asume que se pagan con débito o dinero en cuenta.
   cada fila por día. Las flechas cambian de mes.
 - **Ajustes:** la URL y la clave de la API.
 
+Tirar hacia abajo desde arriba de cualquier pantalla recarga la app.
+
 <p align="center">
   <img src="images/app-add.png" alt="Pantalla Agregar: monto, grilla de
   categorías con Supermercado elegida, campo de detalle y botón Agregar"
