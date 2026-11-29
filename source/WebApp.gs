@@ -41,6 +41,9 @@ function handle(request) {
       return addExpense(request.category, request.amount, request.detail);
     case 'month':
       return monthExpenses(request.month || monthTab(new Date()));
+    case 'recategorize':
+      return recategorize(request.month, request.row, request.detail,
+        request.from, request.to);
     default:
       throw new Error('Unknown action');
   }
@@ -144,9 +147,10 @@ function addExpense(category, amount, detail) {
 }
 
 // The rows of a monthly tab, newest first, for the app's month screen. Each
-// row has its date and due date as ISO strings, its detail, its category (the
-// first category column with an amount), the amount in pesos, the USD amount
-// and its status. A month with no tab gives no rows.
+// row has its sheet row number, its date and due date as ISO strings, its
+// detail, its category (the first category column with an amount), the
+// amount in pesos, the USD amount and its status. A month with no tab gives
+// no rows.
 function monthExpenses(month) {
   if (!MONTH_PATTERN.test(String(month))) throw new Error('Invalid month');
   const sheet = openSpreadsheet().getSheetByName(month);
@@ -161,10 +165,13 @@ function monthExpenses(month) {
   const categories = amountHeaders().filter((h) => tabHeaders.includes(h));
 
   const rows = values
-    .filter((row) => at(row, 'Fecha') instanceof Date)
-    .map((row) => {
+    // The header was shifted off: data starts on sheet row 2
+    .map((row, index) => ({ row, number: index + 2 }))
+    .filter(({ row }) => at(row, 'Fecha') instanceof Date)
+    .map(({ row, number }) => {
       const category = categories.find((h) => Number(at(row, h))) || '';
       return {
+        row: number,
         date: iso(at(row, 'Fecha')),
         detail: String(at(row, 'Detalle') || ''),
         category,
@@ -176,4 +183,48 @@ function monthExpenses(month) {
     })
     .reverse();
   return { month, rows };
+}
+
+// Moves a row's amount, and the note beside it, from one category column to
+// another; the TOTAL sums follow on their own. The app names the row by its
+// number, which a run can shift by writing rows meanwhile: the detail and an
+// amount in the old column must still match, or nothing is changed. Waits
+// for run() the same way addExpense does.
+function recategorize(month, rowNumber, detail, from, to) {
+  if (!MONTH_PATTERN.test(String(month))) throw new Error('Invalid month');
+  if (!amountHeaders().includes(from) || !amountHeaders().includes(to)) {
+    throw new Error('Unknown category');
+  }
+  rowNumber = Number(rowNumber);
+  if (!Number.isInteger(rowNumber) || rowNumber < 2) {
+    throw new Error('Invalid row');
+  }
+  if (from === to) return { busy: false };
+
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(0)) return { busy: true };
+  try {
+    const sheet = openSpreadsheet().getSheetByName(month);
+    if (!sheet || rowNumber > sheet.getLastRow()) {
+      throw new Error('Row changed, reload the month');
+    }
+    const tabHeaders = sheet.getRange(1, 1, 1, sheet.getLastColumn())
+      .getValues()[0].map(String);
+    const cell = (header) =>
+      sheet.getRange(rowNumber, tabHeaders.indexOf(header) + 1);
+    if (!tabHeaders.includes(to)) throw new Error('Unknown category');
+
+    const source = cell(from);
+    const amount = source.getValue();
+    if (String(cell('Detalle').getValue()) !== String(detail)
+      || !Number(amount)) {
+      throw new Error('Row changed, reload the month');
+    }
+    cell(to).setValue(amount).setNumberFormat(FORMAT_ARS)
+      .setNote(source.getNote());
+    source.clearContent().clearNote();
+  } finally {
+    lock.releaseLock();
+  }
+  return { busy: false };
 }

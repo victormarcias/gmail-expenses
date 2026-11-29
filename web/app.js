@@ -165,7 +165,8 @@ for (const name of ['gesturestart', 'gesturechange', 'gestureend']) {
 }
 
 // Pulling down from the top reloads the app: fresh data and, after a
-// publish, the new version. A field being touched never starts it.
+// publish, the new version. A touch on a field or on the open category
+// picker never starts it.
 const pull = $('pull');
 const PULL_TRIGGER = 70;
 let pullStart = null;
@@ -179,7 +180,8 @@ function showPull(distance) {
 }
 
 document.addEventListener('touchstart', (event) => {
-  if (window.scrollY > 0 || event.target.closest('input')) return;
+  if (window.scrollY > 0 || event.target.closest('input')
+    || !$('picker').hidden) return;
   pullStart = event.touches[0].clientY;
   pulled = 0;
   pull.classList.remove('back');
@@ -436,7 +438,9 @@ function renderMonth(rows) {
     const extra = row.usd ? ` · ${usd(row.usd)}` : '';
     const delay = Math.min(index, 12) * 30;
     html += `<div class="row" style="animation-delay:${delay}ms">
-      <span class="badge" style="background:${c.color}">${c.emoji}</span>
+      <button class="badge" data-index="${index}"
+        style="background:${c.color}"
+        aria-label="Cambiar categoría: ${escape(c.name)}">${c.emoji}</button>
       <span class="text"><b>${escape(row.detail)}</b>
         <span>${escape(row.category)}${due}${extra}</span></span>
       <span class="right"><span class="amount">${money(row.ars)}</span><br>
@@ -444,6 +448,79 @@ function renderMonth(rows) {
     </div>`;
   });
   $('rows').innerHTML = html;
+}
+
+// ---- Category picker -----------------------------------------------------
+
+// Tapping a row's icon opens a sheet with every category; picking one moves
+// the row's amount to that column in the sheet
+const picker = $('picker');
+
+$('rows').addEventListener('click', (event) => {
+  const badge = event.target.closest('.badge');
+  if (!badge) return;
+  const rows = monthCache[shownMonth];
+  if (rows) openPicker(rows[Number(badge.dataset.index)]);
+});
+
+function openPicker(row) {
+  // Rows without a category column (a manual edit in the sheet) can't move
+  if (!row || !row.category || !row.row) return;
+  $('picker-title').innerHTML =
+    `Cambiar categoría<span>${escape(row.detail)} · ${money(row.ars)}</span>`;
+  const grid = $('picker-grid');
+  grid.innerHTML = '';
+  grid.classList.add('has-choice');
+  config.categories.forEach((c, index) => {
+    const button = document.createElement('button');
+    button.className = 'cat';
+    button.textContent = c.emoji;
+    button.style.background = c.color;
+    button.style.animationDelay = `${index * 20}ms`;
+    button.setAttribute('aria-label', c.name);
+    button.setAttribute('aria-pressed', String(c.name === row.category));
+    button.addEventListener('click', () => recategorize(row, c.name));
+    grid.appendChild(button);
+  });
+  picker.hidden = false;
+  showTabbar(false);
+}
+
+function closePicker() {
+  picker.hidden = true;
+  showTabbar(true);
+}
+
+$('picker-cancel').addEventListener('click', closePicker);
+// A tap on the dimmed backdrop, outside the card, closes it too
+picker.addEventListener('click', (event) => {
+  if (event.target === picker) closePicker();
+});
+
+// The row changes on screen right away and goes back if the API refuses
+async function recategorize(row, to) {
+  closePicker();
+  const from = row.category;
+  if (to === from) return;
+  const month = shownMonth;
+  row.category = to;
+  renderMonth(monthCache[month]);
+  try {
+    let result;
+    do {
+      result = await api('recategorize',
+        { month, row: row.row, detail: row.detail, from, to });
+      if (result.busy) {
+        toast('Corrida automática en curso…');
+        await new Promise((resolve) => setTimeout(resolve, 3000));
+      }
+    } while (result.busy);
+    toast(`Movido a ${to}`);
+  } catch (error) {
+    row.category = from;
+    if (shownMonth === month) renderMonth(monthCache[month]);
+    toast(error.message, 'err');
+  }
 }
 
 // ---- Settings screen -----------------------------------------------------

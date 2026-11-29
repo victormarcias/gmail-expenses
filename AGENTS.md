@@ -15,7 +15,7 @@ local senders. Only the email body is read, never attachments.
 | `source/Parse.gs` | `parseMessage()`, amount/date parsing, DolarApi rate |
 | `source/Sheet.gs` | Monthly tab writing, headers matched by name, `TOTAL` row |
 | `source/Gmail.gs` | Gmail search and per-message labeling (advanced Gmail service) |
-| `source/WebApp.gs` | `doPost()` JSON API for `web/`, checked against `API_KEY` (Script Properties): `config`, `add`, `month` |
+| `source/WebApp.gs` | `doPost()` JSON API for `web/`, checked against `API_KEY` (Script Properties): `config`, `add`, `month`, `recategorize` |
 | `web/` | Manual entry PWA on GitHub Pages (`.github/workflows/pages.yml`): Agregar, Mes, Ajustes |
 | `setup.sh` | Guided install: clasp, project, push, then opens each browser step |
 | `deploy.sh` | `login.sh`, `clasp push`, then the web app (created, or moved to a new version), its URL and the project's URL; `--open` opens the project |

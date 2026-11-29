@@ -116,7 +116,8 @@ porque se asume que se pagan con débito o dinero en cuenta.
   Mientras la corrida automática escanea, muestra "Corrida automática en
   curso…" y agrega la fila cuando termina.
 - **Mes:** el total del mes, lo que falta pagar, una barra por categoría y
-  cada fila por día. Las flechas cambian de mes.
+  cada fila por día. Las flechas cambian de mes. Tocar el ícono de una fila
+  le elige otra categoría, y el monto pasa a esa columna.
 - **Ajustes:** la URL y la clave de la API.
 
 Tirar hacia abajo desde arriba de cualquier pantalla recarga la app.

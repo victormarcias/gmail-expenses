@@ -27,8 +27,8 @@ const DEMO_ROWS = [
   [4, 'Prepaga', 'Salud', 165000, false, 'Pagado'],
   [6, 'Viaje', 'Transporte', 36400, false, 'Pagado'],
   [7, 'Verdulería', 'Supermercado', 14200, false, 'Pagado'],
-].map(([daysAgo, detail, category, ars, due, status]) => ({
-  date: demoDate(daysAgo), detail, category, ars, usd: '',
+].map(([daysAgo, detail, category, ars, due, status], index) => ({
+  row: index + 2, date: demoDate(daysAgo), detail, category, ars, usd: '',
   due: due ? DEMO_DUE : '', status }));
 
 window.fetch = async (url, options) => {

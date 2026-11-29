@@ -14,8 +14,9 @@ and 1.1.0 is January 2027. An extra release within a month bumps the patch.
 
 - **Manual entry:** the page is now an installable app on GitHub Pages,
   with its own icon and no Google banner, and three screens: Agregar, Mes
-  (the month's total, a bar per category and every row) and Ajustes. The
-  script serves only its API, protected by the `API_KEY` Script Property.
+  (the month's total, a bar per category and every row, whose category
+  can be changed) and Ajustes. The script serves only its API, protected
+  by the `API_KEY` Script Property.
 - **Sheet:** a row with a due date goes to the tab of the month it's due,
   not the month the run happens in.
 

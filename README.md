@@ -112,7 +112,8 @@ or account money.
   catch a mistyped extra zero. While the automatic run is scanning, it shows
   "Corrida automática en curso…" and adds the row when it ends.
 - **Mes:** the month's total, what is still to pay, a bar per category and
-  every row by day. The arrows move between months.
+  every row by day. The arrows move between months. Tapping a row's icon
+  picks another category for it, and the amount moves to that column.
 - **Ajustes:** the API URL and key.
 
 Pulling down from the top of any screen reloads the app.
