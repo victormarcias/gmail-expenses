@@ -125,11 +125,42 @@ function go(screen) {
   }
   current = screen;
   window.scrollTo(0, 0);
+  showTabbar(true);
   if (screen === 'month') loadMonth();
 }
 
 for (const tab of document.querySelectorAll('.tabbar button')) {
   tab.addEventListener('click', () => go(tab.dataset.screen));
+}
+
+// The tab bar hides while scrolling down and comes back when scrolling up
+// or near the top. It also hides while a field has the keyboard open.
+const tabbar = document.querySelector('.tabbar');
+let lastScroll = 0;
+
+function showTabbar(visible) {
+  tabbar.classList.toggle('away', !visible);
+}
+
+window.addEventListener('scroll', () => {
+  const y = Math.max(0, window.scrollY);
+  const delta = y - lastScroll;
+  if (Math.abs(delta) < 8) return;
+  if (!document.activeElement.matches('input')) {
+    showTabbar(delta < 0 || y < 40);
+  }
+  lastScroll = y;
+}, { passive: true });
+
+document.addEventListener('focusin', (event) => {
+  if (event.target.matches('input')) showTabbar(false);
+});
+document.addEventListener('focusout', () => showTabbar(true));
+
+// iOS lets pinch zoom through even with the viewport locked: Safari's own
+// gesture events are cancelled so the screen never scales
+for (const name of ['gesturestart', 'gesturechange', 'gestureend']) {
+  document.addEventListener(name, (event) => event.preventDefault());
 }
 
 // A tap anywhere but a field closes the keyboard

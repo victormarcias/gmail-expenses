@@ -29,13 +29,16 @@
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { overscroll-behavior: none; }
+/* No zoom and no sideways scroll: the layout always fills the screen width
+   and stays centered. Only vertical panning is allowed. */
+html, body {
+  overscroll-behavior: none; overflow-x: hidden; touch-action: pan-y;
+}
 body {
   margin: 0; min-height: 100dvh;
   background: var(--bg); color: var(--text);
   font: 17px/1.35 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
-  touch-action: manipulation;
   user-select: none; -webkit-user-select: none;
 }
 input { user-select: text; -webkit-user-select: text; }
@@ -248,6 +251,12 @@ svg {
   background: var(--bar); border-top: 1px solid var(--line);
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
+  transition: transform .3s var(--ease);
+}
+/* Hidden while scrolling down or typing; back when scrolling up */
+.tabbar.away { transform: translateY(calc(100% + 1px)); }
+.toast:has(~ .tabbar.away) {
+  bottom: calc(env(safe-area-inset-bottom) + 16px);
 }
 .tabbar button {
   border: 0; background: none; padding: 6px 0;
