@@ -377,6 +377,7 @@ async function loadMonth() {
   const edits = monthEdits;
   const cached = monthCache[month];
   $('month-name').textContent = monthName(month);
+  $('month-loading').classList.add('on');
   if (cached) {
     renderMonth(cached);
   } else {
@@ -398,6 +399,9 @@ async function loadMonth() {
     if (cached) return toast(error.message, 'err');
     $('rows').innerHTML = `<p class="empty">${escape(error.message)}</p>`;
     $('month-total').textContent = '—';
+  } finally {
+    // An older month's answer doesn't hide the bar of the one on screen
+    if (month === shownMonth) $('month-loading').classList.remove('on');
   }
 }
 

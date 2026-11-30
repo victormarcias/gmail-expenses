@@ -16,8 +16,9 @@ and 1.1.0 is January 2027. An extra release within a month bumps the patch.
   with its own icon and no Google banner, and three screens: Agregar, Mes
   (the month's total, a bar per category and every row, whose category
   can be changed) and Ajustes. Mes opens with the copy saved on the phone
-  and updates when the fresh data arrives. The script serves only its API,
-  protected by the `API_KEY` Script Property.
+  and updates when the fresh data arrives, with a line showing it loads.
+  The script serves only its API, protected by the `API_KEY` Script
+  Property.
 - **Sheet:** a row with a due date goes to the tab of the month it's due,
   not the month the run happens in.
 
