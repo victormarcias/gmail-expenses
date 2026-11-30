@@ -16,8 +16,9 @@ Las versiones son `<años desde 2026>.<mes>.<parche>`: 0.11.0 es noviembre de
 - **Carga manual:** la página ahora es una app instalable en GitHub Pages,
   con ícono propio y sin el cartel de Google, y tres pantallas: Agregar, Mes
   (el total del mes, una barra por categoría y cada fila, con su categoría
-  editable) y Ajustes. El script sirve solo su API, protegida por la
-  Script Property `API_KEY`.
+  editable) y Ajustes. Mes abre con la copia guardada en el teléfono y se
+  actualiza cuando llegan los datos nuevos. El script sirve solo su API,
+  protegida por la Script Property `API_KEY`.
 - **Planilla:** una fila con vencimiento va a la pestaña del mes en que
   vence, no a la del mes en que corre.
 

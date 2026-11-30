@@ -315,7 +315,6 @@ async function save(chosen, value, detail) {
     amountInput.style.width = '';
     lastDigits = '';
     $('detail').value = '';
-    monthCache = {};
     setAdd('done');
     setTimeout(() => setAdd('idle'), 1600);
   } catch (error) {
@@ -347,7 +346,12 @@ for (const field of [amountInput, $('detail')]) {
 // ---- Month screen --------------------------------------------------------
 
 let shownMonth = config.month || localMonth(new Date());
-let monthCache = {};
+// Every month seen is kept on the device, so it shows at once on the next
+// open; a fresh copy from the API replaces it when it arrives
+let monthCache = store.get('months') || {};
+// Bumped by each category change, so a fetch that started before it can't
+// bring back the old category
+let monthEdits = 0;
 
 function localMonth(date) {
   const number = String(date.getMonth() + 1).padStart(2, '0');
@@ -370,19 +374,28 @@ $('next').addEventListener('click', () => {
 
 async function loadMonth() {
   const month = shownMonth;
+  const edits = monthEdits;
+  const cached = monthCache[month];
   $('month-name').textContent = monthName(month);
-  if (monthCache[month]) return renderMonth(monthCache[month]);
-
-  $('month-total').textContent = '…';
-  $('month-pending').textContent = '';
-  $('breakdown').innerHTML = '';
-  $('rows').innerHTML = '<div class="skeleton"></div>'.repeat(4);
+  if (cached) {
+    renderMonth(cached);
+  } else {
+    $('month-total').textContent = '…';
+    $('month-pending').textContent = '';
+    $('breakdown').innerHTML = '';
+    $('rows').innerHTML = '<div class="skeleton"></div>'.repeat(4);
+  }
   try {
     const data = await api('month', { month });
+    if (edits !== monthEdits) return;
+    const changed = JSON.stringify(data.rows) !== JSON.stringify(cached);
     monthCache[month] = data.rows;
-    if (month === shownMonth) renderMonth(data.rows);
+    store.set('months', monthCache);
+    if (changed && month === shownMonth) renderMonth(data.rows);
   } catch (error) {
     if (month !== shownMonth) return;
+    // With a saved copy on screen, only a toast says the refresh failed
+    if (cached) return toast(error.message, 'err');
     $('rows').innerHTML = `<p class="empty">${escape(error.message)}</p>`;
     $('month-total').textContent = '—';
   }
@@ -524,12 +537,17 @@ picker.addEventListener('click', (event) => {
 });
 
 // The row changes on screen right away and goes back if the API refuses
-async function recategorize(row, to) {
+async function recategorize(picked, to) {
   closePicker();
+  const month = shownMonth;
+  // A fresh copy may have replaced the rows while the picker was open
+  const row = monthCache[month]
+    .find((r) => r.row === picked.row) || picked;
   const from = row.category;
   if (to === from) return;
-  const month = shownMonth;
+  monthEdits++;
   row.category = to;
+  store.set('months', monthCache);
   renderMonth(monthCache[month]);
   try {
     let result;
@@ -544,6 +562,7 @@ async function recategorize(row, to) {
     toast(`Movido a ${to}`);
   } catch (error) {
     row.category = from;
+    store.set('months', monthCache);
     if (shownMonth === month) renderMonth(monthCache[month]);
     toast(error.message, 'err');
   }
