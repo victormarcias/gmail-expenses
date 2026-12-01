@@ -147,6 +147,14 @@ clave. Para instalarla en el celular:
 
 Cada `./deploy.sh` publica una versión nueva de la API, y la URL no cambia.
 
+## Arquitectura
+
+<p align="center">
+  <img src="images/architecture.svg" alt="Arquitectura: Gmail y un schedule
+  alimentan el mail scanner, el parser y el sheet writer en Apps Script, que
+  escriben en Google Sheets; la app de gastos agrega filas por la web API">
+</p>
+
 ## Instalación
 
 Necesita [Node.js](https://nodejs.org). Desde el repo, corré:

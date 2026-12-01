@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img"
+  aria-label="Gmail Expenses architecture diagram">
+<defs>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7"
+    markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" style="fill: var(--line)"/>
+  </marker>
+</defs>
+<style>
+svg {
+  --bg: #f6f7f9; --fg: #1c2230; --muted: #5d6677; --line: #8a93a5;
+  --panel: #ffffff; --zone: #eef1f6;
+  --in: #0f7c86; --in-bg: #e0f3f4;
+  --client: #3f7d1c; --client-bg: #e8f4dd;
+  --logic: #4f46c8; --logic-bg: #ebeafd;
+  --data: #a3640a; --data-bg: #fbf0dc;
+  --out: #b0306a; --out-bg: #fbe6ef;
+  --tool: #5f6773; --tool-bg: #eceef1;
+  --sans: system-ui, sans-serif;
+  --mono: ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { svg {
+  --bg: #12151b; --fg: #e6e9ef; --muted: #9aa3b4; --line: #6d7688;
+  --panel: #1b2029; --zone: #171b22;
+  --in: #5fd0d9; --in-bg: #12292c; --logic: #a5a0ff; --logic-bg: #1f1d3a;
+  --client: #9fd66f; --client-bg: #1c2b12;
+  --data: #f0b35a; --data-bg: #2e2412; --out: #ff8fc0; --out-bg: #33182a;
+  --tool: #aab1bd; --tool-bg: #23272f; color-scheme: dark } }
+svg text { font-family: var(--sans); fill: var(--fg); }
+.t { font-weight: 600; font-size: 15px; }
+.s { font-family: var(--mono); font-size: 11.5px; fill: var(--muted); }
+.lbl { font-size: 11.5px; fill: var(--muted); }
+.zl { font-size: 12px; font-weight: 600; letter-spacing: .08em;
+  fill: var(--muted); }
+.a { fill: none; stroke: var(--line); stroke-width: 1.6; }
+.d { stroke-dasharray: 6 4; }
+.lg { font-size: 11px; fill: var(--muted); }
+.halo { paint-order: stroke; stroke: var(--bg); stroke-width: 4px; }
+</style>
+<rect width="1200" height="720" style="fill: var(--bg)"/>
+
+<text class="zl" x="40" y="45">INPUTS</text>
+<text class="zl" x="920" y="45">OUTPUTS</text>
+<rect x="290" y="60" width="580" height="520" rx="14"
+  style="fill: var(--zone); stroke: var(--line); stroke-width: 1.5"/>
+<text class="zl" x="290" y="45">APPS SCRIPT</text>
+
+<g>
+  <rect x="40" y="100" width="190" height="70" rx="10"
+    style="fill: var(--in-bg); stroke: var(--in)"/>
+  <text class="t" x="56" y="130">Gmail</text>
+  <text class="s" x="56" y="152">expense emails</text>
+</g>
+<g>
+  <rect x="40" y="190" width="190" height="70" rx="10"
+    style="fill: var(--in-bg); stroke: var(--in)"/>
+  <text class="t" x="56" y="220">Schedule</text>
+  <text class="s" x="56" y="242">starts each run</text>
+</g>
+<g>
+  <rect x="40" y="490" width="190" height="70" rx="10"
+    style="fill: var(--client-bg); stroke: var(--client)"/>
+  <text class="t" x="56" y="520">Expense app</text>
+  <text class="s" x="56" y="542">add and review</text>
+</g>
+
+<g>
+  <rect x="320" y="100" width="240" height="70" rx="10"
+    style="fill: var(--logic-bg); stroke: var(--logic); stroke-width: 2"/>
+  <text class="t" x="336" y="130">Mail scanner</text>
+  <text class="s" x="336" y="152">finds new expense emails</text>
+</g>
+<g>
+  <rect x="320" y="240" width="240" height="70" rx="10"
+    style="fill: var(--logic-bg); stroke: var(--logic); stroke-width: 2"/>
+  <text class="t" x="336" y="270">Parser</text>
+  <text class="s" x="336" y="292">reads amounts and dates</text>
+</g>
+<g>
+  <rect x="320" y="370" width="240" height="70" rx="10"
+    style="fill: var(--logic-bg); stroke: var(--logic); stroke-width: 2"/>
+  <text class="t" x="336" y="400">Sheet writer</text>
+  <text class="s" x="336" y="422">adds rows to the month</text>
+</g>
+<g>
+  <rect x="320" y="490" width="240" height="70" rx="10"
+    style="fill: var(--logic-bg); stroke: var(--logic)"/>
+  <text class="t" x="336" y="520">Web API</text>
+  <text class="s" x="336" y="542">serves the expense app</text>
+</g>
+
+<g>
+  <rect x="600" y="100" width="240" height="70" rx="10"
+    style="fill: var(--data-bg); stroke: var(--data)"/>
+  <text class="t" x="616" y="130">Rules</text>
+  <text class="s" x="616" y="152">senders, categories, settings</text>
+</g>
+<g>
+  <rect x="600" y="240" width="240" height="70" rx="10"
+    style="fill: var(--data-bg); stroke: var(--data); stroke-width: 1.5;
+    stroke-dasharray: 6 4"/>
+  <text class="t" x="616" y="270">DolarApi</text>
+  <text class="s" x="616" y="292">dollar exchange rate</text>
+</g>
+<g>
+  <rect x="600" y="490" width="240" height="70" rx="10"
+    style="fill: var(--data-bg); stroke: var(--data)"/>
+  <text class="t" x="616" y="520">Apps Script config</text>
+  <text class="s" x="616" y="542">keeps ids and keys</text>
+</g>
+
+<g>
+  <rect x="920" y="370" width="240" height="70" rx="10"
+    style="fill: var(--out-bg); stroke: var(--out)"/>
+  <text class="t" x="936" y="400">Google Sheets</text>
+  <text class="s" x="936" y="422">one tab per month</text>
+</g>
+
+<g>
+  <rect x="290" y="630" width="580" height="60" rx="10"
+    style="fill: var(--tool-bg); stroke: var(--tool)"/>
+  <text class="t" x="306" y="656">Developer machine</text>
+  <text class="s" x="306" y="676">setup and deploy</text>
+</g>
+
+<!-- inputs -->
+<path class="a" d="M230 122H320" marker-end="url(#ar)"/>
+<text class="lbl halo" x="250" y="115">emails</text>
+<path class="a" d="M320 152H230" marker-end="url(#ar)"/>
+<text class="lbl halo" x="250" y="145">labels</text>
+<path class="a" d="M230 225H350V170" marker-end="url(#ar)"/>
+<path class="a" d="M230 525H320" marker-start="url(#ar)"
+  marker-end="url(#ar)"/>
+
+<!-- main path -->
+<path class="a" d="M440 170V240" marker-end="url(#ar)"/>
+<path class="a" d="M440 310V370" marker-end="url(#ar)"/>
+<text class="lbl halo" x="450" y="344">rows</text>
+<path class="a" d="M560 405H920" marker-end="url(#ar)"/>
+<path class="a" d="M440 490V440" marker-end="url(#ar)"/>
+<text class="lbl halo" x="450" y="470">manual rows</text>
+
+<!-- data -->
+<path class="a" d="M600 135H560" marker-end="url(#ar)"/>
+<path class="a" d="M600 275H560" marker-end="url(#ar)"/>
+<path class="a" d="M600 525H560" marker-end="url(#ar)"/>
+
+<!-- build -->
+<path class="a d" d="M580 630V580" marker-end="url(#ar)"/>
+<path class="a d" d="M290 660H135V560" marker-end="url(#ar)"/>
+
+<!-- legend -->
+<g class="legend">
+  <rect x="930" y="634" width="11" height="11" rx="3"
+    style="fill: var(--in-bg); stroke: var(--in); stroke-width: 1.3"/>
+  <text class="lg" x="947" y="644">Inputs</text>
+  <rect x="1012" y="634" width="11" height="11" rx="3"
+    style="fill: var(--client-bg); stroke: var(--client); stroke-width: 1.3"/>
+  <text class="lg" x="1029" y="644">Client</text>
+  <rect x="1094" y="634" width="11" height="11" rx="3"
+    style="fill: var(--logic-bg); stroke: var(--logic); stroke-width: 1.3"/>
+  <text class="lg" x="1111" y="644">Logic</text>
+  <rect x="930" y="660" width="11" height="11" rx="3"
+    style="fill: var(--data-bg); stroke: var(--data); stroke-width: 1.3"/>
+  <text class="lg" x="947" y="670">Data</text>
+  <rect x="1012" y="660" width="11" height="11" rx="3"
+    style="fill: var(--out-bg); stroke: var(--out); stroke-width: 1.3"/>
+  <text class="lg" x="1029" y="670">Outputs</text>
+  <rect x="1094" y="660" width="11" height="11" rx="3"
+    style="fill: none; stroke: var(--muted); stroke-dasharray: 3 2;
+    stroke-width: 1.3"/>
+  <text class="lg" x="1111" y="670">External</text>
+  <path class="a" d="M930 692H952" marker-end="url(#ar)"/>
+  <text class="lg" x="958" y="696">Runtime</text>
+  <path class="a d" d="M1012 692H1034" marker-end="url(#ar)"/>
+  <text class="lg" x="1040" y="696">Build</text>
+</g>
+</svg>

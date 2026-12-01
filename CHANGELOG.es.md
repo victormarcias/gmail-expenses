@@ -11,6 +11,10 @@ Las versiones son `<años desde 2026>.<mes>.<parche>`: 0.11.0 es noviembre de
 
 ## [Unreleased]
 
+### Agregado
+
+- **README:** una sección Arquitectura con un diagrama de los módulos.
+
 ### Cambiado
 
 - **Carga manual:** la página ahora es una app instalable en GitHub Pages,

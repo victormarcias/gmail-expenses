@@ -142,6 +142,14 @@ on the phone:
 Every `./deploy.sh` publishes a new version of the API, and the URL stays the
 same.
 
+## Architecture
+
+<p align="center">
+  <img src="images/architecture.svg" alt="Architecture: Gmail and a schedule
+  feed the mail scanner, parser and sheet writer in Apps Script, which write
+  to Google Sheets; the expense app adds rows through the web API">
+</p>
+
 ## Setup
 
 Needs [Node.js](https://nodejs.org). From the repo, run:

@@ -10,6 +10,10 @@ and 1.1.0 is January 2027. An extra release within a month bumps the patch.
 
 ## [Unreleased]
 
+### Added
+
+- **README:** an Architecture section with a diagram of the modules.
+
 ### Changed
 
 - **Manual entry:** the page is now an installable app on GitHub Pages,
