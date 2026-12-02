@@ -18,6 +18,9 @@ Las versiones son `<años desde 2026>.<mes>.<parche>`: 0.11.0 es noviembre de
 - **Carga manual:** la pantalla Agregar entra en cualquier teléfono: los
   botones de categoría toman la altura que deja la pantalla, y la pantalla
   scrollea un poco.
+- **Carga manual:** unos cuadrados de carga ocupan el lugar de las
+  categorías hasta la primera conexión, y la grilla se anima una sola vez en
+  cada apertura.
 - **README:** una sección Arquitectura con un diagrama de los módulos.
 
 ### Cambiado

@@ -22,31 +22,9 @@ const store = {
   },
 };
 
-// The categories the app starts with, so the grid shows before the first
-// connection. The API's list (source/WebApp.gs) replaces it once it answers.
-const DEFAULT_CATEGORIES = [
-  ['Hogar', '🏠', '#0891b2'],
-  ['Suscripciones', '🖥️', '#0891b2'],
-  ['Tarjetas', '💳', '#1e3a8a'],
-  ['Compras', '🎁', '#1e3a8a'],
-  ['Delivery', '🍔', '#dc2626'],
-  ['Supermercado', '🥑', '#dc2626'],
-  ['Salud', '💊', '#16a34a'],
-  ['Mascotas', '🐰', '#166534'],
-  ['Gustitos', '🍷', '#ec4899'],
-  ['Vacaciones', '🏖️', '#ec4899'],
-  ['Educación', '🎓', '#2563eb'],
-  ['Transporte', '🚗', '#7c3aed'],
-  ['Impuestos', '👮🏻‍♂️', '#2563eb'],
-  ['Business', '💼', '#3f3f46'],
-  ['Otros', '📦', '#71717a'],
-].map(([name, emoji, color]) => ({ name, emoji, color }));
-
 let settings = store.get('settings') || { url: '', key: '' };
-let config = store.get('config') || {};
-if (!config.categories || !config.categories.length) {
-  config = { categories: DEFAULT_CATEGORIES, maxAmount: 1000000 };
-}
+// The API's configuration, empty until the first connection
+let config = store.get('config') || { categories: [], maxAmount: 1000000 };
 
 // ---- API -----------------------------------------------------------------
 
@@ -280,7 +258,14 @@ amountInput.addEventListener('input', () => {
   refreshAdd();
 });
 
+// Loading squares shown while there are no categories yet
+const SKELETONS = 15;
+
 function renderCategories() {
+  if (!config.categories.length) {
+    grid.innerHTML = '<div class="skeleton"></div>'.repeat(SKELETONS);
+    return;
+  }
   grid.innerHTML = '';
   config.categories.forEach((c, index) => {
     const button = document.createElement('button');
@@ -615,9 +600,12 @@ $('save-settings').addEventListener('click', async () => {
 // ---- Start ---------------------------------------------------------------
 
 // Categories come from the API and are kept, so the grid shows at once and
-// offline; a fresh copy replaces them in the background
+// offline. A fresh copy is fetched in the background, and the grid is only
+// redrawn if the categories changed, so its animation doesn't play twice.
 async function refreshConfig() {
   const data = await api('config');
+  const changed = JSON.stringify(data.categories)
+    !== JSON.stringify(config.categories);
   config = {
     categories: data.categories,
     maxAmount: data.maxAmount,
@@ -625,7 +613,7 @@ async function refreshConfig() {
   };
   store.set('config', config);
   shownMonth = config.month;
-  renderCategories();
+  if (changed) renderCategories();
 }
 
 renderCategories();

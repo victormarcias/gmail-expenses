@@ -16,6 +16,8 @@ and 1.1.0 is January 2027. An extra release within a month bumps the patch.
   column.
 - **Manual entry:** the Agregar screen fits any phone: the category buttons
   take the height the screen leaves, and the screen scrolls a little.
+- **Manual entry:** loading squares stand for the categories until the
+  first connection, and the grid animates once on each open.
 - **README:** an Architecture section with a diagram of the modules.
 
 ### Changed
