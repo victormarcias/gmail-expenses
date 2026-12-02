@@ -144,7 +144,7 @@ let lastScroll = 0;
 new ResizeObserver(() => {
   document.documentElement.style
     .setProperty('--tabbar-h', `${tabbar.offsetHeight}px`);
-}).observe(tabbar);
+}).observe(tabbar, { box: 'border-box' });
 
 function showTabbar(visible) {
   tabbar.classList.toggle('away', !visible);
