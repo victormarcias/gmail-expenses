@@ -15,8 +15,9 @@ Las versiones son `<años desde 2026>.<mes>.<parche>`: 0.11.0 es noviembre de
 
 - **Categorías:** `Business`, una categoría de carga manual con su
   propia columna.
-- **Carga manual:** la pantalla Agregar entra en cualquier teléfono sin
-  scrollear: los botones de categoría toman la altura que deja la pantalla.
+- **Carga manual:** la pantalla Agregar entra en cualquier teléfono: los
+  botones de categoría toman la altura que deja la pantalla, y la pantalla
+  scrollea un poco.
 - **README:** una sección Arquitectura con un diagrama de los módulos.
 
 ### Cambiado

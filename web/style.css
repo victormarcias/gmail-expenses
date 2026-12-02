@@ -179,11 +179,14 @@ svg {
 .dots i:nth-child(3) { animation-delay: .3s; }
 @keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
 
-/* The add screen fills the screen with no scrolling: the category grid takes
-   whatever height the other rows leave, down to 30px. Its buttons are as tall
-   as they are wide when there is room, and shorter when there isn't. */
+/* The add screen fits in one screen height: the category grid takes whatever
+   height the other rows leave, down to 30px. Its buttons are as tall as they
+   are wide when there is room, and shorter when there isn't. Some empty room
+   below lets the page scroll. */
 #screen-add {
-  min-height: 100dvh; align-content: stretch;
+  --slack: 64px;
+  min-height: calc(100dvh + var(--slack)); align-content: stretch;
+  padding-bottom: calc(var(--tabbar-h, 96px) + 16px + var(--slack));
   grid-template-rows: auto auto 1fr auto auto auto;
 }
 #screen-add .grid {
