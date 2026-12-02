@@ -140,6 +140,12 @@ for (const tab of document.querySelectorAll('.tabbar button')) {
 const tabbar = document.querySelector('.tabbar');
 let lastScroll = 0;
 
+// The tab bar's height, for the screens to leave room under their content
+new ResizeObserver(() => {
+  document.documentElement.style
+    .setProperty('--tabbar-h', `${tabbar.offsetHeight}px`);
+}).observe(tabbar);
+
 function showTabbar(visible) {
   tabbar.classList.toggle('away', !visible);
 }
