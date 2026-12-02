@@ -13,10 +13,18 @@ Las versiones son `<años desde 2026>.<mes>.<parche>`: 0.11.0 es noviembre de
 
 ### Agregado
 
+- **Categorías:** `Business`, una categoría de carga manual con su
+  propia columna.
+- **Carga manual:** la pantalla Agregar entra en cualquier teléfono sin
+  scrollear: los botones de categoría toman la altura que deja la pantalla.
 - **README:** una sección Arquitectura con un diagrama de los módulos.
 
 ### Cambiado
 
+- **Categorías:** `Ocio` ahora es `Gustitos`, así que hay que renombrar su
+  encabezado en las pestañas mensuales existentes. Mascotas y Otros tienen
+  colores nuevos en el botón, y Mascotas un emoji nuevo.
+- **Carga manual:** la grilla de categorías tiene un orden nuevo.
 - **Carga manual:** la página ahora es una app instalable en GitHub Pages,
   con ícono propio y sin el cartel de Google, y tres pantallas: Agregar, Mes
   (el total del mes, una barra por categoría y cada fila, con su categoría

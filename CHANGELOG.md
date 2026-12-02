@@ -12,10 +12,18 @@ and 1.1.0 is January 2027. An extra release within a month bumps the patch.
 
 ### Added
 
+- **Categories:** `Business`, a manual entry category with its own
+  column.
+- **Manual entry:** the Agregar screen fits any phone without scrolling:
+  the category buttons take the height the screen leaves.
 - **README:** an Architecture section with a diagram of the modules.
 
 ### Changed
 
+- **Categories:** `Ocio` is now `Gustitos`, so rename its header in
+  the existing monthly tabs. Mascotas and Otros have new button colors, and
+  Mascotas a new emoji.
+- **Manual entry:** the category grid has a new order.
 - **Manual entry:** the page is now an installable app on GitHub Pages,
   with its own icon and no Google banner, and three screens: Agregar, Mes
   (the month's total, a bar per category and every row, whose category

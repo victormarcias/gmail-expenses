@@ -63,13 +63,14 @@ function checkKey(key) {
 // plain names. A category missing here shows its first letter.
 // Alphabetical.
 const CATEGORY_EMOJIS = {
+  'Business': '💼',
   'Compras': '🎁',
   'Delivery': '🍔',
   'Educación': '🎓',
+  'Gustitos': '🍷',
   'Hogar': '🏠',
   'Impuestos': '👮🏻‍♂️',
-  'Mascotas': '🐇',
-  'Ocio': '🍷',
+  'Mascotas': '🐰',
   'Otros': '📦',
   'Salud': '💊',
   'Supermercado': '🥑',
@@ -83,14 +84,15 @@ const CATEGORY_EMOJIS = {
 // color. A category missing here gets CATEGORY_COLOR_DEFAULT.
 // Alphabetical.
 const CATEGORY_COLORS = {
+  'Business': '#3f3f46',
   'Compras': '#1e3a8a',
   'Delivery': '#dc2626',
   'Educación': '#2563eb',
+  'Gustitos': '#ec4899',
   'Hogar': '#0891b2',
   'Impuestos': '#2563eb',
-  'Mascotas': '#f3b151',
-  'Ocio': '#ec4899',
-  'Otros': '#8b6b4f',
+  'Mascotas': '#166534',
+  'Otros': '#71717a',
   'Salud': '#16a34a',
   'Supermercado': '#dc2626',
   'Suscripciones': '#0891b2',

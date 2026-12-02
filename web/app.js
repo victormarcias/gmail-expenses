@@ -32,13 +32,14 @@ const DEFAULT_CATEGORIES = [
   ['Delivery', '🍔', '#dc2626'],
   ['Supermercado', '🥑', '#dc2626'],
   ['Salud', '💊', '#16a34a'],
-  ['Educación', '🎓', '#2563eb'],
-  ['Mascotas', '🐇', '#f3b151'],
-  ['Transporte', '🚗', '#7c3aed'],
-  ['Ocio', '🍷', '#ec4899'],
+  ['Mascotas', '🐰', '#166534'],
+  ['Gustitos', '🍷', '#ec4899'],
   ['Vacaciones', '🏖️', '#ec4899'],
+  ['Educación', '🎓', '#2563eb'],
+  ['Transporte', '🚗', '#7c3aed'],
   ['Impuestos', '👮🏻‍♂️', '#2563eb'],
-  ['Otros', '📦', '#8b6b4f'],
+  ['Business', '💼', '#3f3f46'],
+  ['Otros', '📦', '#71717a'],
 ].map(([name, emoji, color]) => ({ name, emoji, color }));
 
 let settings = store.get('settings') || { url: '', key: '' };

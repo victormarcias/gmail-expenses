@@ -272,11 +272,12 @@ const CATEGORIES = {
   },
   // Manual entry only (the web app): no senders of their own, so no email is
   // ever matched to them
-  'Ocio': { entries: [] },
+  'Gustitos': { entries: [] },
   'Mascotas': { entries: [] },
   'Impuestos': { entries: [] },
   'Educación': { entries: [] },
   'Vacaciones': { entries: [] },
+  'Business': { entries: [] },
   // No senders of its own: payment confirmations from senders that aren't
   // known ('Otros pagos', in PAYMENTS)
   'Otros': {
