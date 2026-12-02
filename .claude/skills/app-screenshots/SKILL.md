@@ -10,9 +10,11 @@ The scripts live next to this file. Run everything from the repo root.
 
 1. **Screenshots:** run `sh .claude/skills/app-screenshots/shoot.sh`. It
    copies `web/` to a temp folder, swaps the API for demo data
-   (`mock-before.js`, `mock-after.js`), takes phone-sized dark-mode shots of
-   the Agregar and Mes screens with headless Chrome (`shoot.mjs`), and saves
-   them at half size as `images/app-add.png` and `images/app-month.png`.
+   (`mock-before.js`, `mock-after.js`, and the categories that
+   `categories.js` reads from `source/Categories.gs`), takes phone-sized
+   dark-mode shots of the Agregar and Mes screens with headless Chrome
+   (`shoot.mjs`), and saves them at half size as `images/app-add.png` and
+   `images/app-month.png`.
 2. **Icons,** only if the user asks or `images/favicon.png` changed: run
    `python3 -I .claude/skills/app-screenshots/icons.py`. It rebuilds
    `web/icons/` (apple-touch-icon, 192, 512) from the favicon.

@@ -9,6 +9,7 @@ trap 'rm -rf "$demo"' EXIT
 
 cp -R web/. "$demo"
 cp "$skill/mock-before.js" "$skill/mock-after.js" "$demo"
+node "$skill/categories.js" source/Categories.gs > "$demo/categories.js"
 python3 -I - "$demo/index.html" <<'EOF'
 import sys, pathlib
 page = pathlib.Path(sys.argv[1])
@@ -17,7 +18,8 @@ text = page.read_text()
 if app not in text:
     sys.exit('index.html no longer loads app.js the expected way')
 page.write_text(text.replace(app,
-    '<script src="mock-before.js"></script>\n  ' + app
+    '<script src="categories.js"></script>\n  '
+    + '<script src="mock-before.js"></script>\n  ' + app
     + '\n  <script src="mock-after.js" defer></script>'))
 EOF
 

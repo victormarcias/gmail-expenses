@@ -33,9 +33,9 @@ an installable app with the month's totals (see
 ## The sheet
 
 One tab per month (`2026-11`). With the default categories, the columns are
-`Fecha`, `Detalle`, `Hogar`, `Suscripciones`, `Salud`, `Tarjetas`,
-`Transporte`, `Compras`, `Supermercado`, `Delivery`, `Gustitos`, `Mascotas`,
-`Impuestos`, `Educación`, `Vacaciones`, `Business`, `Otros`, `USD`,
+`Fecha`, `Detalle`, `Hogar`, `Suscripciones`, `Tarjetas`, `Compras`,
+`Delivery`, `Supermercado`, `Salud`, `Mascotas`, `Gustitos`, `Vacaciones`,
+`Educación`, `Transporte`, `Impuestos`, `Business`, `Otros`, `USD`,
 `Vencimiento` and `Estado`.
 
 - A row with a due date goes to the tab of the month **it's due**, when it's

@@ -168,30 +168,33 @@ const PREPAGAS = [
   'Hospital Britanico',
 ];
 
-// Each key is a column of the sheet, in this order, between Detalle and USD.
+// Each key is a category. Their order is that of the sheet's columns, between
+// Detalle and USD, and of the app's buttons, left to right and top to bottom.
 // To add a category, add a key here: tabs that already exist get the new
 // column appended at the end.
+//
+// `emoji` and `color` are the category's button in the app only: the sheet
+// columns keep the plain names. Related categories share a color. Without
+// them, the button shows the first letter on CATEGORY_COLOR_DEFAULT.
+//
+// A category with empty `entries` has no senders, so no email is matched
+// to it: it's for manual entry (the web app).
 //
 // Category defaults. `subject` must match for a message to be handled at all;
 // messages from a known sender whose subject doesn't match are left untouched.
 const CATEGORIES = {
   'Hogar': {
+    emoji: '🏠', color: '#0891b2',
     entries: BILLS,
   },
   'Suscripciones': {
+    emoji: '🖥️', color: '#0891b2',
     entries: SUBSCRIPTIONS,
     amount: AMOUNT_ARS,
     status: STATUS_PAID,
   },
-  'Salud': {
-    entries: PREPAGAS,
-    subject: /factura|disponible|cuota/i,
-    amount: AMOUNT_ARS,
-    due: DUE_DATE,
-    // Paid by automatic debit: the bill is already paid when it's due
-    status: STATUS_PAID,
-  },
   'Tarjetas': {
+    emoji: '💳', color: '#1e3a8a',
     entries: CREDIT_CARDS,
     // "Resumen" plus a card, in any order, so account statements are
     // ignored. Some card statements also say "cuenta", so that word alone
@@ -204,19 +207,8 @@ const CATEGORIES = {
     due: DUE_DATE,
     status: STATUS_TO_PAY,
   },
-  'Transporte': {
-    entries: [
-      {
-        name: 'Uber', from: 'uber.com', subject: /viaje|trip/i,
-        excludeSubject: /eats/i,
-      },
-      { name: 'Cabify', from: 'cabify.com', subject: /viaje|recibo|trip/i },
-    ],
-    amount: AMOUNT_ARS,
-    usd: AMOUNT_USD,
-    status: STATUS_PAID,
-  },
   'Compras': {
+    emoji: '🎁', color: '#1e3a8a',
     entries: [
       // Only debit / account money purchases: credit card ones are already
       // part of the card statement. skipIf marks the mail as processed without
@@ -232,25 +224,8 @@ const CATEGORIES = {
     amount: AMOUNT_ARS,
     status: STATUS_PAID,
   },
-  // Also gets the grocery orders rerouted from Delivery
-  'Supermercado': {
-    entries: [
-      // Supermarket chains' online orders. Short or common names go by
-      // domain, so they don't catch unrelated senders.
-      { name: 'Jumbo', from: 'jumbo.com.ar' },
-      { name: 'Disco', from: 'disco.com.ar' },
-      { name: 'Vea', from: 'vea.com.ar' },
-      { name: 'Coto', from: 'coto.com.ar' },
-      { name: 'Carrefour', from: 'carrefour.com.ar' },
-      { name: 'Día', from: 'supermercadosdia.com.ar' },
-      { name: 'ChangoMâs', from: 'changomas.com.ar' },
-      { name: 'La Anónima', from: 'laanonima.com.ar' },
-    ],
-    subject: /pedido|compra|orden|recibo/i,
-    amount: AMOUNT_ARS,
-    status: STATUS_PAID,
-  },
   'Delivery': {
+    emoji: '🍔', color: '#dc2626',
     entries: [
       // Its grocery store shares the sender and the subject: only the body
       // names it, so those orders are rerouted to Supermercado
@@ -270,17 +245,75 @@ const CATEGORIES = {
     amount: AMOUNT_ARS,
     status: STATUS_PAID,
   },
-  // Manual entry only (the web app): no senders of their own, so no email is
-  // ever matched to them
-  'Gustitos': { entries: [] },
-  'Mascotas': { entries: [] },
-  'Impuestos': { entries: [] },
-  'Educación': { entries: [] },
-  'Vacaciones': { entries: [] },
-  'Business': { entries: [] },
+  // Also gets the grocery orders rerouted from Delivery
+  'Supermercado': {
+    emoji: '🥑', color: '#dc2626',
+    entries: [
+      // Supermarket chains' online orders. Short or common names go by
+      // domain, so they don't catch unrelated senders.
+      { name: 'Jumbo', from: 'jumbo.com.ar' },
+      { name: 'Disco', from: 'disco.com.ar' },
+      { name: 'Vea', from: 'vea.com.ar' },
+      { name: 'Coto', from: 'coto.com.ar' },
+      { name: 'Carrefour', from: 'carrefour.com.ar' },
+      { name: 'Día', from: 'supermercadosdia.com.ar' },
+      { name: 'ChangoMâs', from: 'changomas.com.ar' },
+      { name: 'La Anónima', from: 'laanonima.com.ar' },
+    ],
+    subject: /pedido|compra|orden|recibo/i,
+    amount: AMOUNT_ARS,
+    status: STATUS_PAID,
+  },
+  'Salud': {
+    emoji: '💊', color: '#16a34a',
+    entries: PREPAGAS,
+    subject: /factura|disponible|cuota/i,
+    amount: AMOUNT_ARS,
+    due: DUE_DATE,
+    // Paid by automatic debit: the bill is already paid when it's due
+    status: STATUS_PAID,
+  },
+  'Mascotas': {
+    emoji: '🐰', color: '#166534',
+    entries: [],
+  },
+  'Gustitos': {
+    emoji: '🍷', color: '#ec4899',
+    entries: [],
+  },
+  'Vacaciones': {
+    emoji: '🏖️', color: '#ec4899',
+    entries: [],
+  },
+  'Educación': {
+    emoji: '🎓', color: '#2563eb',
+    entries: [],
+  },
+  'Transporte': {
+    emoji: '🚗', color: '#7c3aed',
+    entries: [
+      {
+        name: 'Uber', from: 'uber.com', subject: /viaje|trip/i,
+        excludeSubject: /eats/i,
+      },
+      { name: 'Cabify', from: 'cabify.com', subject: /viaje|recibo|trip/i },
+    ],
+    amount: AMOUNT_ARS,
+    usd: AMOUNT_USD,
+    status: STATUS_PAID,
+  },
+  'Impuestos': {
+    emoji: '👮🏻‍♂️', color: '#2563eb',
+    entries: [],
+  },
+  'Business': {
+    emoji: '💼', color: '#3f3f46',
+    entries: [],
+  },
   // No senders of its own: payment confirmations from senders that aren't
   // known ('Otros pagos', in PAYMENTS)
   'Otros': {
+    emoji: '📦', color: '#71717a',
     entries: [],
   },
 };

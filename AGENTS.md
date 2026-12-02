@@ -10,8 +10,8 @@ local senders. Only the email body is read, never attachments.
 | File | What it holds |
 |---|---|
 | `source/Main.gs` | `install()` (trigger), `run()`, `dryRun()`, `scanMessages()`, `sources()` |
-| `source/Config.gs` | Hand-edited settings: `RUN_EVERY_HOURS`, `DRY_RUN_*`, `USD_RATE`, `LABEL`, `WEB_APP_CATEGORY_ORDER` |
-| `source/Categories.gs` | Hand-edited senders, `CATEGORIES` (one sheet column each), `PAYMENTS`, generic patterns |
+| `source/Config.gs` | Hand-edited settings: `RUN_EVERY_HOURS`, `DRY_RUN_*`, `USD_RATE`, `LABEL` |
+| `source/Categories.gs` | Hand-edited senders, `CATEGORIES` (sheet column, app emoji and color; their order is the sheet's and the app's), `PAYMENTS`, generic patterns |
 | `source/Parse.gs` | `parseMessage()`, amount/date parsing, DolarApi rate |
 | `source/Sheet.gs` | Monthly tab writing, headers matched by name, `TOTAL` row |
 | `source/Gmail.gs` | Gmail search and per-message labeling (advanced Gmail service) |

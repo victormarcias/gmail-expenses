@@ -5,23 +5,7 @@
 localStorage.setItem('settings', JSON.stringify({
   url: 'https://script.google.com/macros/s/demo/exec', key: 'demo' }));
 
-const DEMO_CATEGORIES = [
-  ['Hogar', '🏠', '#0891b2'],
-  ['Suscripciones', '🖥️', '#0891b2'],
-  ['Tarjetas', '💳', '#1e3a8a'],
-  ['Compras', '🎁', '#1e3a8a'],
-  ['Delivery', '🍔', '#dc2626'],
-  ['Supermercado', '🥑', '#dc2626'],
-  ['Salud', '💊', '#16a34a'],
-  ['Mascotas', '🐰', '#166534'],
-  ['Gustitos', '🍷', '#ec4899'],
-  ['Vacaciones', '🏖️', '#ec4899'],
-  ['Educación', '🎓', '#2563eb'],
-  ['Transporte', '🚗', '#7c3aed'],
-  ['Impuestos', '👮🏻‍♂️', '#2563eb'],
-  ['Business', '💼', '#3f3f46'],
-  ['Otros', '📦', '#71717a'],
-].map(([name, emoji, color]) => ({ name, emoji, color }));
+// DEMO_CATEGORIES comes from categories.js, written by shoot.sh
 // Stored too, so the grid is there when the screenshot starts
 localStorage.setItem('config', JSON.stringify({
   categories: DEMO_CATEGORIES, maxAmount: 1000000 }));

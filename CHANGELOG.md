@@ -25,7 +25,9 @@ and 1.1.0 is January 2027. An extra release within a month bumps the patch.
 - **Categories:** `Ocio` is now `Gustitos`, so rename its header in
   the existing monthly tabs. Mascotas and Otros have new button colors, and
   Mascotas a new emoji.
-- **Manual entry:** the category grid has a new order.
+- **Categories:** each one's emoji and color are set next to it in
+  `Categories.gs`, whose order is that of the app's buttons and of the
+  columns of new monthly tabs.
 - **Manual entry:** the page is now an installable app on GitHub Pages,
   with its own icon and no Google banner, and three screens: Agregar, Mes
   (the month's total, a bar per category and every row, whose category

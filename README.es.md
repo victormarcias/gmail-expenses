@@ -33,9 +33,9 @@ celular, con una app instalable que muestra los totales del mes (ver
 ## La planilla
 
 Una pestaña por mes (`2026-11`). Con las categorías por defecto, las columnas
-son `Fecha`, `Detalle`, `Hogar`, `Suscripciones`, `Salud`, `Tarjetas`,
-`Transporte`, `Compras`, `Supermercado`, `Delivery`, `Gustitos`, `Mascotas`,
-`Impuestos`, `Educación`, `Vacaciones`, `Business`, `Otros`, `USD`,
+son `Fecha`, `Detalle`, `Hogar`, `Suscripciones`, `Tarjetas`, `Compras`,
+`Delivery`, `Supermercado`, `Salud`, `Mascotas`, `Gustitos`, `Vacaciones`,
+`Educación`, `Transporte`, `Impuestos`, `Business`, `Otros`, `USD`,
 `Vencimiento` y `Estado`.
 
 - Una fila con vencimiento va a la pestaña del mes **en que vence**, cuando

@@ -28,7 +28,9 @@ Las versiones son `<años desde 2026>.<mes>.<parche>`: 0.11.0 es noviembre de
 - **Categorías:** `Ocio` ahora es `Gustitos`, así que hay que renombrar su
   encabezado en las pestañas mensuales existentes. Mascotas y Otros tienen
   colores nuevos en el botón, y Mascotas un emoji nuevo.
-- **Carga manual:** la grilla de categorías tiene un orden nuevo.
+- **Categorías:** el emoji y el color de cada una se definen junto a ella en
+  `Categories.gs`, cuyo orden es el de los botones de la app y el de las
+  columnas de las pestañas mensuales nuevas.
 - **Carga manual:** la página ahora es una app instalable en GitHub Pages,
   con ícono propio y sin el cartel de Google, y tres pantallas: Agregar, Mes
   (el total del mes, una barra por categoría y cada fila, con su categoría
