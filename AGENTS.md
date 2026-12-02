@@ -19,6 +19,7 @@ local senders. Only the email body is read, never attachments.
 | `web/` | Manual entry PWA on GitHub Pages (`.github/workflows/pages.yml`): Agregar, Mes, Ajustes |
 | `setup.sh` | Guided install: clasp, project, push, then opens each browser step |
 | `deploy.sh` | `login.sh`, `clasp push`, then the web app (created, or moved to a new version), its URL and the project's URL; `--open` opens the project |
+| `preview.sh` | Serves `web/` on `localhost:8080` and opens it |
 | `login.sh` | Signs clasp in as `CLASP_ACCOUNT` from `.env` (git-ignored; template `.env.example`) |
 | `source/appsscript.json` | Time zone (Buenos Aires), Gmail advanced service, V8 |
 | `images/` | README logo, architecture diagram, square favicon (`favicon.png`, source of `web/icons/`) and screenshots |
