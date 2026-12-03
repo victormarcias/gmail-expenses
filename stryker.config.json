@@ -1,0 +1,9 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "command",
+  "commandRunner": { "command": "npx --no-install vitest run" },
+  "coverageAnalysis": "off",
+  "mutate": ["source/Parse.js", "source/Main.js"],
+  "reporters": ["clear-text", "progress"],
+  "thresholds": { "high": 90, "low": 70, "break": 50 }
+}

@@ -21,6 +21,9 @@ Las versiones son `<años desde 2026>.<mes>.<parche>`: 0.11.0 es noviembre de
 - **Carga manual:** unos cuadrados de carga ocupan el lugar de las
   categorías hasta la primera conexión, y la grilla se anima una sola vez en
   cada apertura.
+- **Tests:** `./tests/run-tests.sh` chequea la sintaxis de cada script y corre
+  los tests del parser y de las categorías. Un hook de pre-commit los corre
+  con un linter de tests, y mutation testing chequea cada pull request.
 - **README:** una sección Arquitectura con un diagrama de los módulos.
 
 ### Cambiado

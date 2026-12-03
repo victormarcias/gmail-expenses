@@ -209,6 +209,12 @@ Solo los IDs van en Script Properties.
 
 ### Probar cambios
 
+`./tests/run-tests.sh` chequea la sintaxis de cada script y corre los
+tests del parser y de las categorías, con mails inventados. Antes, corré
+`npm install` una vez: también instala un hook de pre-commit que los corre.
+`npm run test:mutation` corre mutation testing, que también se corre en cada
+pull request.
+
 Después de un cambio, corré `./deploy.sh --open` y después `dryRun()` desde
 el editor: loguea lo que haría `run()` con los mails sin label de la bandeja
 de entrada, más los que tienen label de las últimas `DRY_RUN_HOURS`, sin

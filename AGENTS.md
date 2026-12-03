@@ -17,8 +17,14 @@ local senders. Only the email body is read, never attachments.
 | `source/Gmail.gs` | Gmail search and per-message labeling (advanced Gmail service) |
 | `source/WebApp.gs` | `doPost()` JSON API for `web/`, checked against `API_KEY` (Script Properties): `config`, `add`, `month`, `recategorize` |
 | `web/` | Manual entry PWA on GitHub Pages (`.github/workflows/pages.yml`): Agregar, Mes, Ajustes |
+| `tests/` | Tests (Vitest), one `<module>.test.js` per `source/` module, with invented emails; `gas.js` holds the shared fakes |
 | `setup.sh` | Guided install: clasp, project, push, then opens each browser step |
 | `deploy.sh` | `login.sh`, `clasp push`, then the web app (created, or moved to a new version), its URL and the project's URL; `--open` opens the project |
+| `tests/run-tests.sh` | Syntax check of every script, then Vitest; all offline |
+| `tests/mutation.sh` | Mutation testing (Stryker, `stryker.config.json`) on a `.js` copy of `source/` |
+| `tests/hooks/pre-commit` | Runs the test linter and the tests on the staged content (`core.hooksPath`) |
+| `eslint.config.mjs` | Test linter (`@vitest/eslint-plugin`), on `tests/` only |
+| `.github/workflows/mutation.yml` | Mutation testing on every pull request |
 | `preview.sh` | Serves `web/` on `localhost:8080` and opens it |
 | `login.sh` | Signs clasp in as `CLASP_ACCOUNT` from `.env` (git-ignored; template `.env.example`) |
 | `source/appsscript.json` | Time zone (Buenos Aires), Gmail advanced service, V8 |
@@ -84,11 +90,33 @@ local senders. Only the email body is read, never attachments.
   moves the web app (the API) to a new version. `web/` goes up on its own
   through the Pages workflow when it changes on `develop`. The user runs it; editing in the web
   editor and locally at once makes one overwrite the other.
-- No test suite. Static check: copy a `.gs` to `.js` in the scratchpad and
-  run `node --check` on it. Real behavior is checked by the user with
+- Tests: see Testing below. Real behavior is checked by the user with
   `dryRun()`.
 - Releases are monthly, versioned `<years since 2026>.<month>.<patch>`
   (0.11.0 is 2026-11, 1.1.0 is 2027-01); an extra release in the same month
   bumps the patch. Pass the version to `/release` explicitly. Write each
   change under `[Unreleased]` in both changelogs as the work happens.
 - `AGENTS.md` may be staged with `git add` once checked for sensitive data.
+
+## Testing
+
+- Tests, fixtures and test scripts live in `tests/`.
+- Tests use Vitest and its `expect` assertions.
+- Every test asserts on a concrete value. Skipped or focused tests, trivial
+  assertions and existence checks as the only assertion don't count.
+- The unit under test is never mocked. Only external dependencies are:
+  network, database, clock and filesystem.
+- Every function covers the happy path, edge cases (empty, missing, zero,
+  negative) and errors (invalid input, failing dependency).
+- Every `skipIf` and every regex in `Categories.gs` has tests with text that
+  matches and text that doesn't.
+- A task is done when `npm run test:cov` passes and every new branch is
+  covered.
+- Thresholds, linter rules, hooks, mutation scope and reviewer instructions
+  change only after the user approves that exact change.
+- Commands, all offline: `npm test` (syntax check and tests),
+  `npm run lint:tests`, `npm run test:cov` and `npm run test:mutation`.
+  `npm install` gets the tools and sets the pre-commit hook.
+- Mutation covers `Parse.gs` and `Main.gs` and fails below
+  `thresholds.break`. `Categories.gs` (mostly data) stays out: logic that
+  grows there moves to its own module, inside the mutation scope.

@@ -204,6 +204,11 @@ Only IDs go in Script Properties.
 
 ### Testing changes
 
+`./tests/run-tests.sh` checks the syntax of every script and runs the parser
+and category tests, with invented emails. Run `npm install` once first: it
+also sets a pre-commit hook that runs them. `npm run test:mutation` runs
+mutation testing, which every pull request also gets.
+
 After a change, run `./deploy.sh --open`, then run `dryRun()` from the
 editor: it logs what `run()` would do with the unlabeled inbox emails, plus the
 labeled ones from the last `DRY_RUN_HOURS`, without labeling anything or
