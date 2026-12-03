@@ -1,3 +1,7 @@
+# Test dependencies
+node_modules/
+coverage/
+
 # Holds the scriptId
 .clasp.json
 

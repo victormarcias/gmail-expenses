@@ -1,0 +1,20 @@
+#!/bin/sh
+# Blocks the commit when the test linter or the tests fail on the staged
+# content.
+
+# GUI Git clients start with a short PATH
+PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+root=$PWD
+staged=$(mktemp -d) || exit 1
+trap 'rm -rf "$staged"' EXIT
+git checkout-index -a --prefix="$staged/" || exit 1
+for deps in node_modules .venv; do
+  [ -d "$root/$deps" ] && ln -s "$root/$deps" "$staged/$deps"
+done
+# Git commands run by the tests must not reach this repo
+unset $(git rev-parse --local-env-vars)
+cd "$staged" || exit 1
+
+npm run lint:tests && npm test

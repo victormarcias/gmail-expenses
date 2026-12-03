@@ -1,0 +1,16 @@
+{
+  "scripts": {
+    "test": "./tests/run-tests.sh",
+    "lint:tests": "eslint tests",
+    "test:cov": "vitest run --coverage",
+    "test:mutation": "./tests/mutation.sh",
+    "prepare": "git config core.hooksPath tests/hooks || true"
+  },
+  "devDependencies": {
+    "@stryker-mutator/core": "^10.1.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "@vitest/eslint-plugin": "^1.6.28",
+    "eslint": "^10.16.0",
+    "vitest": "^5.1.2"
+  }
+}
