@@ -376,7 +376,10 @@ async function flush() {
 
 window.addEventListener('online', flush);
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) flush();
+  if (document.hidden) return;
+  flush();
+  if (current === 'month') loadMonth();
+  else prefetchMonth();
 });
 
 addButton.addEventListener('click', (event) => {
@@ -444,6 +447,30 @@ $('next').addEventListener('click', () => {
   loadMonth();
 });
 
+// Months being asked for, so a screen opened meanwhile waits for the same
+// answer. A category change or a sent row makes the next one ask again.
+const requests = {};
+
+function fetchMonth(month) {
+  const key = `${month}:${monthEdits}`;
+  requests[key] ||= api('month', { month })
+    .finally(() => { delete requests[key]; });
+  return requests[key];
+}
+
+// Brings the current month before its screen is opened. A failure says
+// nothing: opening the screen asks again.
+async function prefetchMonth() {
+  const month = localMonth(new Date());
+  const edits = monthEdits;
+  try {
+    const data = await fetchMonth(month);
+    if (edits !== monthEdits) return;
+    monthCache[month] = data.rows;
+    store.set('months', monthCache);
+  } catch { }
+}
+
 async function loadMonth() {
   const month = shownMonth;
   const edits = monthEdits;
@@ -459,7 +486,7 @@ async function loadMonth() {
     $('rows').innerHTML = '<div class="skeleton"></div>'.repeat(4);
   }
   try {
-    const data = await api('month', { month });
+    const data = await fetchMonth(month);
     if (edits !== monthEdits) return;
     const changed = JSON.stringify(data.rows) !== JSON.stringify(cached);
     monthCache[month] = data.rows;
@@ -712,6 +739,7 @@ if (!settings.url || !settings.key) {
   go('settings');
 } else {
   refreshConfig().catch((error) => toast(error.message, 'err'));
+  prefetchMonth();
   flush();
 }
 

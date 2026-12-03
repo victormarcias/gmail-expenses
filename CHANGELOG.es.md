@@ -29,6 +29,8 @@ Las versiones son `<años desde 2026>.<mes>.<parche>`: 0.11.0 es noviembre de
 - **Carga manual:** un gasto se muestra como agregado al instante y se envía
   por atrás, guardado en el teléfono y reintentado hasta que la planilla lo
   tiene.
+- **Carga manual:** el mes actual se pide al abrir la app, antes de tocar
+  Mes.
 
 ### Cambiado
 
