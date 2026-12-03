@@ -31,13 +31,15 @@
     <section id="screen-add" class="screen" data-title="Agregar">
       <header class="top">
         <img class="logo" src="icons/icon-192.png" alt="">
-        <h1>Nuevo gasto</h1>
+        <div>
+          <h1>Nuevo gasto</h1>
+          <div id="chosen" class="chosen" aria-live="polite"></div>
+        </div>
         <span id="outbox" class="pill pay" aria-live="polite" hidden></span>
       </header>
 
       <div id="categories" class="grid" role="group"
            aria-label="Categoría"></div>
-      <div id="chosen" class="chosen" aria-live="polite"></div>
 
       <label class="amount-box">
         <span class="currency-code">ARS</span>

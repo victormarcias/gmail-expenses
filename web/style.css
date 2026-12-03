@@ -82,7 +82,7 @@ svg {
 .top h1 {
   margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -.02em;
 }
-.logo { width: 40px; height: 40px; border-radius: 10px; }
+.logo { width: 54px; height: 54px; border-radius: 13px; }
 .muted { color: var(--muted); font-size: 15px; }
 .center { text-align: center; }
 
@@ -171,23 +171,27 @@ svg {
 }
 @keyframes draw { from { stroke-dashoffset: 30; } }
 
-/* The add screen fits in one screen height: the category grid takes whatever
-   height the other rows leave, down to 30px. Its buttons are as tall as they
-   are wide when there is room, and shorter when there isn't. Some empty room
-   below lets the page scroll. */
+/* The add screen packs its rows 10px apart and fits in one screen height: the
+   category buttons are as tall as they are wide when there is room, and
+   shorter when there isn't, down to 30px. Some empty room below lets the page
+   scroll. */
 #screen-add {
   --slack: 64px;
-  min-height: calc(100dvh + var(--slack)); align-content: stretch;
+  gap: 10px; min-height: calc(100dvh + var(--slack));
   padding-bottom: calc(var(--tabbar-h, 96px) + 16px + var(--slack));
-  grid-template-rows: auto 1fr auto auto auto auto;
 }
-#screen-add .grid {
-  --gap: 10px; gap: var(--gap); container-type: inline-size;
-  grid-auto-rows: minmax(30px, 1fr);
+#screen-add .top { margin-bottom: 10px; }
+#screen-add .top .chosen {
+  text-align: left; font-size: 14px; font-weight: 500; min-height: 0;
 }
+#screen-add .top .pill { margin-left: auto; }
+#screen-add .amount-box { padding: 0; }
+#screen-add .grid { --gap: 10px; gap: var(--gap); container-type: inline-size; }
 #screen-add .cat, #screen-add .grid .skeleton {
-  aspect-ratio: auto; align-self: center; width: 100%; height: 100%;
-  max-height: calc((100cqw - 3 * var(--gap)) / 4);
+  aspect-ratio: auto; width: 100%;
+  /* Four rows share what the screen leaves after everything else */
+  height: max(30px, min((100cqw - 3 * var(--gap)) / 4,
+    (100dvh - env(safe-area-inset-top) - 470px) / 4));
 }
 
 /* Month screen */
