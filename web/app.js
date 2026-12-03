@@ -217,7 +217,6 @@ const CHECK = '<svg class="draw" viewBox="0 0 24 24">'
   + '<path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const ADD_STATES = {
   idle: 'Agregar',
-  loading: 'Agregando<span class="dots"><i></i><i></i><i></i></span>',
   done: `${CHECK} Agregado`,
 };
 
@@ -292,28 +291,93 @@ function choose(name) {
   refreshAdd();
 }
 
-// While the automatic run holds the sheet, the API writes nothing and says
-// so: the app tells why it waits and tries again every 3 seconds
-async function save(chosen, value, detail) {
-  try {
-    const result =
-      await api('add', { category: chosen, amount: value, detail });
-    if (result.busy) {
-      toast('Corrida automática en curso…');
-      setTimeout(() => save(chosen, value, detail), 3000);
-      return;
-    }
-    amountInput.value = '';
-    amountInput.style.width = '';
-    lastDigits = '';
-    $('detail').value = '';
-    setAdd('done');
-    setTimeout(() => setAdd('idle'), 1600);
-  } catch (error) {
-    setAdd('idle');
-    toast(error.message, 'err');
+// ---- Outbox --------------------------------------------------------------
+
+// An added expense is saved on the device and shown as done at once. It is
+// sent in the background, oldest first, and stays here until the API answers.
+// Its id lets the API ignore a row it already wrote.
+let outbox = store.get('outbox') || [];
+let sending = false;
+let warned = false;
+let retryTimer;
+// API errors that sending again can't fix
+const REJECTED = ['Unknown category', 'Invalid amount'];
+
+function setOutbox(items) {
+  outbox = items;
+  store.set('outbox', outbox);
+  const badge = $('outbox');
+  badge.hidden = !outbox.length;
+  badge.textContent = `${outbox.length} por enviar`;
+  if (current === 'month' && monthCache[shownMonth]) {
+    renderMonth(monthCache[shownMonth]);
   }
 }
+
+// An outbox item as a row of the month screen
+function pendingRow(item) {
+  return {
+    date: item.date,
+    detail: item.detail || 'Detalle',
+    category: item.category,
+    ars: item.amount,
+    status: 'Pagado',
+    pending: true,
+  };
+}
+
+// A sent row joins the saved month right away. A month fetched before it was
+// written is discarded and asked for again.
+function sent(item) {
+  const month = localMonth(new Date(item.date));
+  if (monthCache[month]) {
+    monthCache[month].unshift({ ...pendingRow(item), pending: false });
+    store.set('months', monthCache);
+  }
+  monthEdits++;
+  setOutbox(outbox.filter((other) => other.id !== item.id));
+  if (current === 'month') loadMonth();
+}
+
+// Sends the outbox. While the automatic run holds the sheet, the API writes
+// nothing and says so: it tries again in 3 seconds. After a failure it tries
+// again in 15, and only the first one is told.
+async function flush() {
+  if (sending) return;
+  sending = true;
+  clearTimeout(retryTimer);
+  let wait = 0;
+  while (outbox.length && !wait) {
+    const item = outbox[0];
+    try {
+      const result = await api('add', item);
+      if (result.busy) {
+        toast('Corrida automática en curso…');
+        wait = 3000;
+      } else {
+        warned = false;
+        sent(item);
+      }
+    } catch (error) {
+      if (REJECTED.includes(error.message)) {
+        setOutbox(outbox.filter((other) => other.id !== item.id));
+        toast(`No se guardó ${money(item.amount)} en ${item.category}`,
+          'err');
+      } else {
+        if (!warned) toast(`${error.message}: queda pendiente`, 'err');
+        warned = true;
+        wait = 15000;
+      }
+    }
+  }
+  sending = false;
+  if (wait) retryTimer = setTimeout(flush, wait);
+}
+
+window.addEventListener('online', flush);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) flush();
+});
 
 addButton.addEventListener('click', (event) => {
   // detail 0 is a click from the keyboard (Enter, Space): it needs no touch
@@ -321,8 +385,24 @@ addButton.addEventListener('click', (event) => {
   pressedAdd = false;
   const value = Number(digitsOf(amountInput.value) || 0);
   if (!(value > 0) || !category) return;
-  setAdd('loading');
-  save(category, value, $('detail').value);
+  if (!settings.url || !settings.key) {
+    toast('Faltan los Ajustes', 'err');
+    return;
+  }
+  setOutbox([...outbox, {
+    id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`,
+    date: new Date().toISOString(),
+    category,
+    amount: value,
+    detail: $('detail').value.trim(),
+  }]);
+  amountInput.value = '';
+  amountInput.style.width = '';
+  lastDigits = '';
+  $('detail').value = '';
+  setAdd('done');
+  setTimeout(() => setAdd('idle'), 1600);
+  flush();
 });
 
 // Enter only finishes the field and closes the keyboard: adding is always
@@ -397,7 +477,13 @@ async function loadMonth() {
   }
 }
 
-function renderMonth(rows) {
+function renderMonth(saved) {
+  // Rows still to be sent show on top and count in the totals
+  const rows = [
+    ...outbox.filter((item) => localMonth(new Date(item.date)) === shownMonth)
+      .map(pendingRow).reverse(),
+    ...saved,
+  ];
   const total = rows.reduce((sum, row) => sum + row.ars, 0);
   const pending = rows.filter((row) => row.status === 'Pagar')
     .reduce((sum, row) => sum + row.ars, 0);
@@ -442,12 +528,13 @@ function renderMonth(rows) {
     }
     const c = categoryOf(row.category);
     const due = row.due ? ` · vence ${shortDate(new Date(row.due))}` : '';
-    const pill = row.status === 'Pagar'
+    let pill = row.status === 'Pagar'
       ? '<span class="pill pay">A pagar</span>' : '';
+    if (row.pending) pill = '<span class="pill pay">Enviando</span>';
     const extra = row.usd ? ` · ${usd(row.usd)}` : '';
     const delay = Math.min(index, 12) * 30;
     html += `<div class="row" style="animation-delay:${delay}ms">
-      <button class="badge" data-index="${index}"
+      <button class="badge" data-row="${row.row || ''}"
         style="background:${c.color}"
         aria-label="Cambiar categoría: ${escape(c.name)}">${c.emoji}</button>
       <span class="text"><b>${escape(row.detail)}</b>
@@ -472,7 +559,9 @@ $('rows').addEventListener('click', (event) => {
   const badge = event.target.closest('.badge');
   if (!badge) return;
   const rows = monthCache[shownMonth];
-  if (rows) openPicker(rows[Number(badge.dataset.index)]);
+  // A row not sent or not reloaded yet has no sheet number to move
+  const number = Number(badge.dataset.row);
+  if (rows && number) openPicker(rows.find((row) => row.row === number));
 });
 
 function openPicker(row) {
@@ -589,6 +678,7 @@ $('save-settings').addEventListener('click', async () => {
   message.textContent = 'Probando…';
   try {
     await refreshConfig();
+    flush();
     message.textContent = '';
     toast('Conectado');
     go('add');
@@ -617,10 +707,12 @@ async function refreshConfig() {
 }
 
 renderCategories();
+setOutbox(outbox);
 if (!settings.url || !settings.key) {
   go('settings');
 } else {
   refreshConfig().catch((error) => toast(error.message, 'err'));
+  flush();
 }
 
 if ('serviceWorker' in navigator) {

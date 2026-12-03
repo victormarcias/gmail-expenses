@@ -114,8 +114,9 @@ or account money.
 - **Agregar:** pick a category, type the price and tap Agregar. It writes a
   `Pagado` row into the current month's tab, with the Detalle field as its
   detail (`Detalle` unless edited). Amounts over 1,000,000 are rejected, to
-  catch a mistyped extra zero. While the automatic run is scanning, it shows
-  "Corrida automática en curso…" and adds the row when it ends.
+  catch a mistyped extra zero. The expense shows as added at once and is sent
+  in the background: until the sheet has it, it is kept on the phone, counted
+  as "por enviar" and retried.
 - **Mes:** the month's total, what is still to pay, a bar per category and
   every row by day. The arrows move between months. Tapping a row's icon
   opens a category picker: after Confirmar, the amount moves to that

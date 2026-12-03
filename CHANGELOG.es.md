@@ -26,6 +26,9 @@ Las versiones son `<años desde 2026>.<mes>.<parche>`: 0.11.0 es noviembre de
   workflow de GitHub Actions los corren con un linter de tests, y mutation
   testing chequea cada pull request.
 - **README:** una sección Arquitectura con un diagrama de los módulos.
+- **Carga manual:** un gasto se muestra como agregado al instante y se envía
+  por atrás, guardado en el teléfono y reintentado hasta que la planilla lo
+  tiene.
 
 ### Cambiado
 

@@ -118,8 +118,9 @@ porque se asume que se pagan con débito o dinero en cuenta.
   Escribe una fila `Pagado` en la pestaña del mes actual, con el campo
   Detalle como detalle (`Detalle` si no se edita). Los montos de más de
   1.000.000 se rechazan, para atajar un cero de más tipeado por error.
-  Mientras la corrida automática escanea, muestra "Corrida automática en
-  curso…" y agrega la fila cuando termina.
+  El gasto se muestra como agregado al instante y se envía por atrás: hasta
+  que la planilla lo tiene, queda guardado en el teléfono, contado como "por
+  enviar" y se reintenta.
 - **Mes:** el total del mes, lo que falta pagar, una barra por categoría y
   cada fila por día. Las flechas cambian de mes. Tocar el ícono de una fila
   abre un selector de categoría: con Confirmar, el monto pasa a esa

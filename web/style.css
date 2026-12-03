@@ -159,7 +159,6 @@ svg {
 }
 .primary:active:not(:disabled) { transform: scale(.97); }
 .primary:disabled { opacity: .4; }
-.primary[data-state="loading"] { opacity: 1; background: var(--muted); }
 .primary[data-state="done"] { opacity: 1; background: var(--ok); }
 .state {
   display: inline-flex; align-items: center; gap: .4em;
@@ -171,13 +170,6 @@ svg {
   stroke-dasharray: 30; animation: draw .4s .05s var(--ease) backwards;
 }
 @keyframes draw { from { stroke-dashoffset: 30; } }
-.dots i {
-  display: inline-block; width: .3em; height: .3em; margin-left: .2em;
-  border-radius: 50%; background: currentColor; animation: blink 1s infinite;
-}
-.dots i:nth-child(2) { animation-delay: .15s; }
-.dots i:nth-child(3) { animation-delay: .3s; }
-@keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
 
 /* The add screen fits in one screen height: the category grid takes whatever
    height the other rows leave, down to 30px. Its buttons are as tall as they

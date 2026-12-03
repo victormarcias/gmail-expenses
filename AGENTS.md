@@ -57,6 +57,9 @@ local senders. Only the email body is read, never attachments.
   payment confirmation is a separate Pagado row, named after the payee and
   categorized by known sender name, or `PAYMENTS.category`.
   Brubank's invoices due work the same way, one Pagar row each (`items`).
+- The app queues each manual entry on the phone and sends it until the API
+  answers; `SENT_IDS` (Script Properties) keeps a retry from adding a row
+  twice.
 - `dryRun()` logs `OK` / `REVIEW` / `SKIP` / `IGNORED` per email without
   touching the sheet or labels: the way to test pattern changes.
 

@@ -23,6 +23,8 @@ and 1.1.0 is January 2027. An extra release within a month bumps the patch.
   workflow run them with a test linter, and mutation testing checks every
   pull request.
 - **README:** an Architecture section with a diagram of the modules.
+- **Manual entry:** an expense shows as added at once and is sent in the
+  background, kept on the phone and retried until the sheet has it.
 
 ### Changed
 

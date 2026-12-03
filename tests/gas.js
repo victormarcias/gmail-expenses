@@ -13,9 +13,9 @@ function sourceFile(name) {
     .find((file) => fs.existsSync(file));
 }
 
-// A fresh script. `rate` is what DolarApi answers (null: it's down) and
-// `saved` the Script Properties.
-function load({ rate = 1000, saved = {} } = {}) {
+// A fresh script. `rate` is what DolarApi answers (null: it's down), `saved`
+// the Script Properties, and `files` and `globals` more modules and services.
+function load({ rate = 1000, saved = {}, files = [], globals = {} } = {}) {
   const context = vm.createContext({
     // Mutation testing picks the active mutant from the environment
     process: { env: process.env },
@@ -34,7 +34,8 @@ function load({ rate = 1000, saved = {} } = {}) {
       }),
     },
   });
-  FILES.forEach((name) => {
+  Object.assign(context, globals);
+  [...FILES, ...files].forEach((name) => {
     const file = sourceFile(name);
     vm.runInContext(fs.readFileSync(file, 'utf8'), context, { filename: file });
   });

@@ -10,6 +10,13 @@ const MANUAL_DETAIL = 'Detalle';
 // Largest amount, in pesos, the app lets through and addExpense accepts
 const MAX_AMOUNT = 1000000;
 
+// How many ids of added rows are remembered, to tell a retry from a new one
+const SENT_IDS_KEPT = 20;
+
+// A row the app entered longer ago than this is written in date order instead
+// of at the bottom of its tab
+const LATE_AFTER_MS = 5 * 60 * 1000;
+
 // Tab names the month action accepts
 const MONTH_PATTERN = /^\d{4}-\d{2}$/;
 
@@ -38,7 +45,8 @@ function handle(request) {
         month: monthTab(new Date()),
       };
     case 'add':
-      return addExpense(request.category, request.amount, request.detail);
+      return addExpense(request.category, request.amount, request.detail,
+        request.id, request.date);
     case 'month':
       return monthExpenses(request.month || monthTab(new Date()));
     case 'recategorize':
@@ -71,11 +79,13 @@ function getCategories() {
   });
 }
 
-// Adds one paid row to the current month's tab, with the Detalle the app
-// sends. While run() holds the script lock, which it does for its whole scan,
-// nothing is written and the result is `{ busy: true }`, so the app waits and
-// tries again instead of failing.
-function addExpense(category, amount, detail) {
+// Adds one paid row, with the Detalle the app sends, to the tab of the month
+// of `date`, when the app entered it. The app sends a row again until it gets
+// an answer, so a row whose `id` was already written is not repeated. While
+// run() holds the script lock, which it does for its whole scan, nothing is
+// written and the result is `{ busy: true }`, so the app waits and tries
+// again instead of failing.
+function addExpense(category, amount, detail, id, date) {
   if (!amountHeaders().includes(category)) throw new Error('Unknown category');
   // A text would pass the check and land in the sheet as text, out of SUM
   amount = Number(amount);
@@ -85,19 +95,50 @@ function addExpense(category, amount, detail) {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(0)) return { busy: true };
   try {
-    const now = new Date();
-    writeManualRow(openSpreadsheet(), monthTab(now), {
-      date: now,
+    const sent = sentIds();
+    if (id && sent.includes(String(id))) return { busy: false };
+
+    const when = entryDate(date);
+    const late = Date.now() - when.getTime() > LATE_AFTER_MS;
+    const row = {
+      date: when,
       detail: String(detail || '').trim().slice(0, 100) || MANUAL_DETAIL,
       category,
       ars: amount,
       status: STATUS_PAID,
       note: '',
-    });
+    };
+    const spreadsheet = openSpreadsheet();
+    if (late) writeRows(spreadsheet, monthTab(when), [row]);
+    else writeManualRow(spreadsheet, monthTab(when), row);
+    if (id) {
+      // The row is saved for sure before its id is
+      SpreadsheetApp.flush();
+      saveSentIds([...sent, String(id)]);
+    }
   } finally {
     lock.releaseLock();
   }
   return { busy: false };
+}
+
+// The app's entry date, or now when it is missing, invalid or in the future
+function entryDate(date) {
+  const now = new Date();
+  const when = new Date(date || now);
+  return when <= now ? when : now;
+}
+
+// The ids of the latest rows added, kept in Script Properties
+function sentIds() {
+  const saved =
+    PropertiesService.getScriptProperties().getProperty('SENT_IDS');
+  return JSON.parse(saved || '[]');
+}
+
+function saveSentIds(ids) {
+  PropertiesService.getScriptProperties()
+    .setProperty('SENT_IDS', JSON.stringify(ids.slice(-SENT_IDS_KEPT)));
 }
 
 // The rows of a monthly tab, newest first, for the app's month screen. Each
