@@ -5,7 +5,8 @@ coverage/
 # Holds the scriptId
 .clasp.json
 
-# Apps Script autocomplete extension (VS Code)
+# VS Code settings and Apps Script autocomplete extension
+.vscode/
 .gas-sync/
 jsconfig.json
 

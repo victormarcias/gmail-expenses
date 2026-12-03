@@ -67,7 +67,7 @@ local senders. Only the email body is read, never attachments.
 - `FILE_ID` (the sheet's ID) and `API_KEY` live only in Script Properties.
   The app keeps the API URL and key in the phone's storage, never in `web/`.
 - `.gas-sync/` and `jsconfig.json` (VS Code Apps Script autocomplete) are
-  git-ignored; `.vscode/settings.json` hides them.
+  git-ignored, like `.vscode/`.
 
 ## Conventions
 
