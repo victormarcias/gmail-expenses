@@ -29,6 +29,8 @@ Las versiones son `<años desde 2026>.<mes>.<parche>`: 0.11.0 es noviembre de
 - **Carga manual:** un gasto se muestra como agregado al instante y se envía
   por atrás, guardado en el teléfono y reintentado hasta que la planilla lo
   tiene.
+- **Carga manual:** el precio va debajo de los botones de categoría, y la
+  barra de pestañas queda más abajo en teléfonos con indicador de inicio.
 - **Carga manual:** el mes actual se pide al abrir la app, antes de tocar
   Mes.
 

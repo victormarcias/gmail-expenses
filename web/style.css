@@ -179,7 +179,7 @@ svg {
   --slack: 64px;
   min-height: calc(100dvh + var(--slack)); align-content: stretch;
   padding-bottom: calc(var(--tabbar-h, 96px) + 16px + var(--slack));
-  grid-template-rows: auto auto 1fr auto auto auto;
+  grid-template-rows: auto 1fr auto auto auto auto;
 }
 #screen-add .grid {
   --gap: 10px; gap: var(--gap); container-type: inline-size;
@@ -327,7 +327,7 @@ button.badge:active { transform: scale(.9); }
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
   display: grid; grid-template-columns: repeat(3, 1fr);
-  padding: 6px 8px calc(env(safe-area-inset-bottom) + 6px);
+  padding: 6px 8px max(6px, env(safe-area-inset-bottom) - 9px);
   background: var(--bar); border-top: 1px solid var(--line);
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);

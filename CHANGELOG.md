@@ -25,6 +25,8 @@ and 1.1.0 is January 2027. An extra release within a month bumps the patch.
 - **README:** an Architecture section with a diagram of the modules.
 - **Manual entry:** an expense shows as added at once and is sent in the
   background, kept on the phone and retried until the sheet has it.
+- **Manual entry:** the price sits below the category buttons, and the tab
+  bar sits lower on phones with a home indicator.
 - **Manual entry:** the current month is fetched as the app opens, before
   Mes is tapped.
 
