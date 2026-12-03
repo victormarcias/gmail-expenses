@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="images/logo.png" alt="Gmail Expenses" width="240">
+  <img src="docs/logo.png" alt="Gmail Expenses" width="240">
 </p>
 
 # Gmail Expenses
@@ -124,10 +124,10 @@ porque se asume que se pagan con débito o dinero en cuenta.
 Tirar hacia abajo desde arriba de cualquier pantalla recarga la app.
 
 <p align="center">
-  <img src="images/app-add.png" alt="Pantalla Agregar: monto, grilla de
+  <img src="docs/app-add.png" alt="Pantalla Agregar: monto, grilla de
   categorías con Supermercado elegida, campo de detalle y botón Agregar"
   width="240">
-  <img src="images/app-month.png" alt="Pantalla Mes: total del mes, monto a
+  <img src="docs/app-month.png" alt="Pantalla Mes: total del mes, monto a
   pagar, una barra por categoría y las filas del día" width="240">
 </p>
 
@@ -150,7 +150,7 @@ Cada `./deploy.sh` publica una versión nueva de la API, y la URL no cambia.
 ## Arquitectura
 
 <p align="center">
-  <img src="images/architecture.svg" alt="Arquitectura: Gmail y un schedule
+  <img src="docs/architecture.svg" alt="Arquitectura: Gmail y un schedule
   alimentan el mail scanner, el parser y el sheet writer en Apps Script, que
   escriben en Google Sheets; la app de gastos agrega filas por la web API">
 </p>
@@ -172,16 +172,16 @@ página donde hay que hacer algo a mano:
 3. Agregar `FILE_ID` en *Project Settings → Script Properties* (el script
    copia el valor).
 
-   <img src="images/script-properties.png" alt="Script Properties con una
+   <img src="docs/script-properties.png" alt="Script Properties con una
    propiedad FILE_ID" width="480">
 
 4. Correr `install()` desde el editor y aceptar los permisos. Crea el trigger
    que llama a `run()` cada `RUN_EVERY_HOURS`.
 
-   <img src="images/run-function.png" alt="Menú de funciones del editor de
+   <img src="docs/run-function.png" alt="Menú de funciones del editor de
    Apps Script: install, run, dryRun y las demás funciones" width="480">
 
-   <img src="images/trigger.png" alt="Trigger de Apps Script: run,
+   <img src="docs/trigger.png" alt="Trigger de Apps Script: run,
    Time-driven, Hour timer, Every hour" width="480">
 
 Se puede correr de nuevo en cualquier momento: saltea lo que ya está hecho.

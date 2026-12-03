@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="images/logo.png" alt="Gmail Expenses" width="240">
+  <img src="docs/logo.png" alt="Gmail Expenses" width="240">
 </p>
 
 # Gmail Expenses
@@ -120,9 +120,9 @@ or account money.
 Pulling down from the top of any screen reloads the app.
 
 <p align="center">
-  <img src="images/app-add.png" alt="Agregar screen: amount, category grid
+  <img src="docs/app-add.png" alt="Agregar screen: amount, category grid
   with Supermercado chosen, detail field and Agregar button" width="240">
-  <img src="images/app-month.png" alt="Mes screen: month total, amount to
+  <img src="docs/app-month.png" alt="Mes screen: month total, amount to
   pay, a bar per category and the rows of the day" width="240">
 </p>
 
@@ -145,7 +145,7 @@ same.
 ## Architecture
 
 <p align="center">
-  <img src="images/architecture.svg" alt="Architecture: Gmail and a schedule
+  <img src="docs/architecture.svg" alt="Architecture: Gmail and a schedule
   feed the mail scanner, parser and sheet writer in Apps Script, which write
   to Google Sheets; the expense app adds rows through the web API">
 </p>
@@ -167,16 +167,16 @@ page where something has to be done by hand:
 3. Add `FILE_ID` in *Project Settings → Script Properties* (the script copies
    the value).
 
-   <img src="images/script-properties.png" alt="Script Properties with a
+   <img src="docs/script-properties.png" alt="Script Properties with a
    FILE_ID property" width="480">
 
 4. Run `install()` from the editor and accept the permissions. It creates
    the trigger that calls `run()` every `RUN_EVERY_HOURS`.
 
-   <img src="images/run-function.png" alt="Apps Script editor function
+   <img src="docs/run-function.png" alt="Apps Script editor function
    menu: install, run, dryRun and the other functions" width="480">
 
-   <img src="images/trigger.png" alt="Apps Script trigger: run, Time-driven,
+   <img src="docs/trigger.png" alt="Apps Script trigger: run, Time-driven,
    Hour timer, Every hour" width="480">
 
 It can be run again at any time: it skips what's already done. The browser

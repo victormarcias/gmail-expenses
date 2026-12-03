@@ -1,5 +1,5 @@
 #!/bin/sh
-# Retakes images/app-add.png and images/app-month.png from a demo copy of
+# Retakes docs/app-add.png and docs/app-month.png from a demo copy of
 # web/. Run from the repo root.
 set -e
 
@@ -26,7 +26,7 @@ EOF
 node "$skill/shoot.mjs" "$demo"
 
 # Half size, as every README screenshot
-python3 -I - "$demo" images <<'EOF'
+python3 -I - "$demo" docs <<'EOF'
 import sys
 from PIL import Image
 demo, images = sys.argv[1], sys.argv[2]
@@ -34,5 +34,5 @@ for screen in ('add', 'month'):
     shot = Image.open(f'{demo}/{screen}.png')
     shot = shot.resize((shot.width // 2, shot.height // 2), Image.LANCZOS)
     shot.save(f'{images}/app-{screen}.png', optimize=True)
-    print(f'images/app-{screen}.png')
+    print(f'docs/app-{screen}.png')
 EOF

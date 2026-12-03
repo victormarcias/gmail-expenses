@@ -1,4 +1,4 @@
-"""Rebuilds web/icons/ from images/favicon.png. Run from the repo root."""
+"""Rebuilds web/icons/ from assets/favicon.png. Run from the repo root."""
 from PIL import Image
 
 SIZES = {
@@ -7,7 +7,7 @@ SIZES = {
     'web/icons/icon-512.png': 512,
 }
 
-favicon = Image.open('images/favicon.png').convert('RGB')
+favicon = Image.open('assets/favicon.png').convert('RGB')
 for path, size in SIZES.items():
     favicon.resize((size, size), Image.LANCZOS).save(path, optimize=True)
     print(path)

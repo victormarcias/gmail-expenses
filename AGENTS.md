@@ -28,8 +28,9 @@ local senders. Only the email body is read, never attachments.
 | `preview.sh` | Serves `web/` on `localhost:8080` and opens it |
 | `scripts/login.sh` | Signs clasp in as `CLASP_ACCOUNT` from `.env` (git-ignored; template `.env.example`) |
 | `source/appsscript.json` | Time zone (Buenos Aires), Gmail advanced service, V8 |
-| `images/` | README logo, architecture diagram, square favicon (`favicon.png`, source of `web/icons/`) and screenshots |
-| `.claude/skills/app-screenshots/` | `/app-screenshots`: retakes `images/app-*.png` with demo data and rebuilds `web/icons/` |
+| `docs/` | README images: logo, architecture diagram and screenshots |
+| `assets/` | Square favicon (`favicon.png`), source of `web/icons/` |
+| `.claude/skills/app-screenshots/` | `/app-screenshots`: retakes `docs/app-*.png` with demo data and rebuilds `web/icons/` |
 | `CHANGELOG.md` | Keep a Changelog, Unreleased promoted monthly (`.es.md` mirrors it) |
 
 ## How it works
@@ -75,11 +76,11 @@ local senders. Only the email body is read, never attachments.
   explain; point to the file instead. It covers what the tool detects, the
   sheet, the emails, setup and testing. `#` title, `##` sections, `###`
   subsections. `README.es.md` mirrors it.
-- Screenshots: save to `images/<kebab-name>.png`, shrunk to 50% and with
+- Screenshots: save to `docs/<kebab-name>.png`, shrunk to 50% and with
   anything sensitive (IDs, emails, background fragments) pixelated then
   blurred, so it can't be recovered (Pillow is installed). The original in
   Downloads is left alone. Embed inside the matching setup step as
-  `<img src="images/x.png" alt="…" width="480">`, with no text explaining
+  `<img src="docs/x.png" alt="…" width="480">`, with no text explaining
   what the image already shows.
 - Setup is `./scripts/setup.sh` only (no manual copy-paste option). It's
   re-runnable: each step skips itself when done. It avoids leaving
