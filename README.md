@@ -4,6 +4,11 @@
 
 # Gmail Expenses
 
+[![Tests][tests-badge]][tests-runs]
+
+[tests-badge]: https://github.com/victormarcias/gmail-expenses/actions/workflows/tests.yml/badge.svg?branch=develop
+[tests-runs]: https://github.com/victormarcias/gmail-expenses/actions/workflows/tests.yml
+
 [Español](README.es.md)
 
 📧 Google Apps Script that reads expense emails from Gmail every hour and
@@ -206,7 +211,8 @@ Only IDs go in Script Properties.
 
 `./tests/run-tests.sh` checks the syntax of every script and runs the parser
 and category tests, with invented emails. Run `npm install` once first: it
-also sets a pre-commit hook that runs them. `npm run test:mutation` runs
+also sets a pre-commit hook that runs them, as does GitHub Actions on every
+push to `develop` and every pull request. `npm run test:mutation` runs
 mutation testing, which every pull request also gets.
 
 After a change, run `./deploy.sh --open`, then run `dryRun()` from the

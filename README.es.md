@@ -4,6 +4,11 @@
 
 # Gmail Expenses
 
+[![Tests][tests-badge]][tests-runs]
+
+[tests-badge]: https://github.com/victormarcias/gmail-expenses/actions/workflows/tests.yml/badge.svg?branch=develop
+[tests-runs]: https://github.com/victormarcias/gmail-expenses/actions/workflows/tests.yml
+
 [English](README.md)
 
 📧 Google Apps Script que lee los mails de gastos de Gmail cada hora y los
@@ -211,7 +216,8 @@ Solo los IDs van en Script Properties.
 
 `./tests/run-tests.sh` chequea la sintaxis de cada script y corre los
 tests del parser y de las categorías, con mails inventados. Antes, corré
-`npm install` una vez: también instala un hook de pre-commit que los corre.
+`npm install` una vez: también instala un hook de pre-commit que los corre,
+igual que GitHub Actions en cada push a `develop` y cada pull request.
 `npm run test:mutation` corre mutation testing, que también se corre en cada
 pull request.
 

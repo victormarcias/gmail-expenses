@@ -19,8 +19,9 @@ and 1.1.0 is January 2027. An extra release within a month bumps the patch.
 - **Manual entry:** loading squares stand for the categories until the
   first connection, and the grid animates once on each open.
 - **Tests:** `./tests/run-tests.sh` checks the syntax of every script and runs
-  the parser and category tests. A pre-commit hook runs them with a test
-  linter, and mutation testing checks every pull request.
+  the parser and category tests. A pre-commit hook and a GitHub Actions
+  workflow run them with a test linter, and mutation testing checks every
+  pull request.
 - **README:** an Architecture section with a diagram of the modules.
 
 ### Changed

@@ -24,6 +24,7 @@ local senders. Only the email body is read, never attachments.
 | `tests/mutation.sh` | Mutation testing (Stryker, `tests/stryker.config.json`) on a `.js` copy of `source/` |
 | `tests/hooks/pre-commit` | Runs the test linter and the tests on the staged content (`core.hooksPath`) |
 | `tests/eslint.config.mjs` | Test linter (`@vitest/eslint-plugin`), on `tests/` only |
+| `.github/workflows/tests.yml` | Test linter and tests on every push to `develop` and pull request |
 | `.github/workflows/mutation.yml` | Mutation testing on every pull request |
 | `preview.sh` | Serves `web/` on `localhost:8080` and opens it |
 | `scripts/login.sh` | Signs clasp in as `CLASP_ACCOUNT` from `.env` (git-ignored; template `.env.example`) |
