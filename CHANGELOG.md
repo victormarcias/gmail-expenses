@@ -29,8 +29,7 @@ and 1.1.0 is January 2027. An extra release within a month bumps the patch.
   title.
 - **Manual entry:** the price sits below the category buttons, and the tab
   bar sits lower on phones with a home indicator.
-- **Manual entry:** Ajustes shows the API's deploy version and when the app
-  was published.
+- **Manual entry:** Ajustes shows when the app was published.
 - **Manual entry:** the current month is fetched as the app opens, before
   Mes is tapped.
 

@@ -714,16 +714,16 @@ $('save-settings').addEventListener('click', async () => {
   }
 });
 
-// The API's deploy version, and when the page being shown was published
-function renderVersions() {
+// When the page being shown was published
+function renderPublished() {
   const published = new Date(document.lastModified);
+  const two = (number) => String(number).padStart(2, '0');
   const day = published.toLocaleDateString('es-AR', { weekday: 'short' })
     .slice(0, 3);
-  const time = published.toLocaleTimeString('es-AR',
-    { hour: '2-digit', minute: '2-digit', hour12: false });
-  const api = config.version ? `v${config.version}` : '—';
-  $('versions').textContent = `API ${api} · App `
-    + `${day[0].toUpperCase()}${day.slice(1)} ${shortDate(published)} ${time}`;
+  const date = `${two(published.getDate())}/${two(published.getMonth() + 1)}`;
+  const time = `${two(published.getHours())}:${two(published.getMinutes())}`;
+  $('published').textContent =
+    `${day[0].toUpperCase()}${day.slice(1)} ${date} ${time}`;
 }
 
 // ---- Start ---------------------------------------------------------------
@@ -739,16 +739,14 @@ async function refreshConfig() {
     categories: data.categories,
     maxAmount: data.maxAmount,
     month: data.month,
-    version: data.version,
   };
   store.set('config', config);
-  renderVersions();
   shownMonth = config.month;
   if (changed) renderCategories();
 }
 
 renderCategories();
-renderVersions();
+renderPublished();
 setOutbox(outbox);
 if (!settings.url || !settings.key) {
   go('settings');

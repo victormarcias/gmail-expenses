@@ -103,18 +103,6 @@ describe('addExpense', () => {
   });
 });
 
-describe('deployVersion', () => {
-  it('gives the version deploy.sh wrote', () => {
-    const { gas } = app();
-    gas.run('globalThis.DEPLOY_VERSION = 46');
-    expect(gas.run('handle')({ action: 'config' }).version).toBe(46);
-  });
-
-  it('is null for code pushed without it', () => {
-    expect(app().gas.run('deployVersion()')).toBeNull();
-  });
-});
-
 describe('entryDate', () => {
   const entry = (value) => app().gas.run('entryDate')(value).getTime();
 

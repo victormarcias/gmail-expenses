@@ -33,8 +33,7 @@ Las versiones son `<años desde 2026>.<mes>.<parche>`: 0.11.0 es noviembre de
   pantalla Agregar.
 - **Carga manual:** el precio va debajo de los botones de categoría, y la
   barra de pestañas queda más abajo en teléfonos con indicador de inicio.
-- **Carga manual:** Ajustes muestra la versión desplegada de la API y cuándo
-  se publicó la app.
+- **Carga manual:** Ajustes muestra cuándo se publicó la app.
 - **Carga manual:** el mes actual se pide al abrir la app, antes de tocar
   Mes.
 

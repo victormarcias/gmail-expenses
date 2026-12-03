@@ -43,7 +43,6 @@ function handle(request) {
         categories: getCategories(),
         maxAmount: MAX_AMOUNT,
         month: monthTab(new Date()),
-        version: deployVersion(),
       };
     case 'add':
       return addExpense(request.category, request.amount, request.detail,
@@ -56,12 +55,6 @@ function handle(request) {
     default:
       throw new Error('Unknown action');
   }
-}
-
-// The version deploy.sh wrote in Version.gs, or null for code pushed without
-// it
-function deployVersion() {
-  return typeof DEPLOY_VERSION === 'undefined' ? null : DEPLOY_VERSION;
 }
 
 // Compares the request's key with API_KEY. A missing API_KEY refuses
