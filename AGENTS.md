@@ -91,10 +91,11 @@ local senders. Only the email body is read, never attachments.
   `clasp create-script`'s overwritten `appsscript.json` and sample `Code.js`.
   Keep README's Setup in step with it.
 - Deploy: `./deploy.sh` (`rootDir` is `source/`; only its `*.gs`, `*.html`
-  and `appsscript.json` go up, per `.claspignore`). It pushes the code and
-  moves the web app (the API) to a new version. `web/` goes up on its own
-  through the Pages workflow when it changes on `develop`. The user runs it; editing in the web
-  editor and locally at once makes one overwrite the other.
+  and `appsscript.json` go up, per `.claspignore`). It writes the git-ignored
+  `source/Version.gs`, pushes the code and moves the web app (the API) to a
+  new version. `web/` goes up on its own through the Pages workflow when it
+  changes on `develop`. The user runs it; editing in the web editor and
+  locally at once makes one overwrite the other.
 - Tests: see Testing below. Real behavior is checked by the user with
   `dryRun()`.
 - Releases are monthly, versioned `<years since 2026>.<month>.<patch>`

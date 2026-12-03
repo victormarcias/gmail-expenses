@@ -714,6 +714,18 @@ $('save-settings').addEventListener('click', async () => {
   }
 });
 
+// The API's deploy version, and when the page being shown was published
+function renderVersions() {
+  const published = new Date(document.lastModified);
+  const day = published.toLocaleDateString('es-AR', { weekday: 'short' })
+    .slice(0, 3);
+  const time = published.toLocaleTimeString('es-AR',
+    { hour: '2-digit', minute: '2-digit', hour12: false });
+  const api = config.version ? `v${config.version}` : '—';
+  $('versions').textContent = `API ${api} · App `
+    + `${day[0].toUpperCase()}${day.slice(1)} ${shortDate(published)} ${time}`;
+}
+
 // ---- Start ---------------------------------------------------------------
 
 // Categories come from the API and are kept, so the grid shows at once and
@@ -727,13 +739,16 @@ async function refreshConfig() {
     categories: data.categories,
     maxAmount: data.maxAmount,
     month: data.month,
+    version: data.version,
   };
   store.set('config', config);
+  renderVersions();
   shownMonth = config.month;
   if (changed) renderCategories();
 }
 
 renderCategories();
+renderVersions();
 setOutbox(outbox);
 if (!settings.url || !settings.key) {
   go('settings');

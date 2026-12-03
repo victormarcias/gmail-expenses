@@ -26,6 +26,17 @@ case "${1:-}" in
 esac
 
 ./scripts/login.sh
+
+# The version this deploy creates, written into the code before it goes up so
+# the app can show it
+last=$(clasp list-versions | sed -nE 's/^([0-9]+) .*/\1/p' | sort -n |
+  tail -n 1)
+version=$((${last:-0} + 1))
+cat > source/Version.gs <<GS
+// Written by deploy.sh
+const DEPLOY_VERSION = $version;
+GS
+
 clasp push --force
 
 # The deployment made by this script, found by its description. Deployment

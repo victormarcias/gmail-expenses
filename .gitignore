@@ -2,6 +2,9 @@
 node_modules/
 coverage/
 
+# Written by deploy.sh
+source/Version.gs
+
 # Holds the scriptId
 .clasp.json
 

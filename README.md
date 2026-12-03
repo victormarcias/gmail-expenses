@@ -121,7 +121,8 @@ or account money.
   every row by day. The arrows move between months. Tapping a row's icon
   opens a category picker: after Confirmar, the amount moves to that
   column.
-- **Ajustes:** the API URL and key.
+- **Ajustes:** the API URL and key, the API's deploy version and when the
+  app was published.
 
 Pulling down from the top of any screen reloads the app.
 
