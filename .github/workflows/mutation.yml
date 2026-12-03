@@ -1,7 +1,7 @@
 name: Mutation
 
 # Fails a pull request whose mutation score drops below the floor in
-# stryker.config.json (thresholds.break).
+# tests/stryker.config.json (thresholds.break).
 on:
   pull_request:
 

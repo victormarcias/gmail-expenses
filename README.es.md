@@ -160,7 +160,7 @@ Cada `./deploy.sh` publica una versión nueva de la API, y la URL no cambia.
 Necesita [Node.js](https://nodejs.org). Desde el repo, corré:
 
 ```bash
-./setup.sh
+./scripts/setup.sh
 ```
 
 Instala [clasp](https://github.com/google/clasp) (la CLI de Google para Apps

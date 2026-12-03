@@ -4,10 +4,10 @@
 # be done in the browser. Safe to run again: it skips what's already done.
 # author: @victormarcias
 #
-# Usage: ./setup.sh
+# Usage: ./scripts/setup.sh
 
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 
 bold=$'\e[1m'
 dim=$'\e[2m'

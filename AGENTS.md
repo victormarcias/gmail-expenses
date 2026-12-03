@@ -18,15 +18,15 @@ local senders. Only the email body is read, never attachments.
 | `source/WebApp.gs` | `doPost()` JSON API for `web/`, checked against `API_KEY` (Script Properties): `config`, `add`, `month`, `recategorize` |
 | `web/` | Manual entry PWA on GitHub Pages (`.github/workflows/pages.yml`): Agregar, Mes, Ajustes |
 | `tests/` | Tests (Vitest), one `<module>.test.js` per `source/` module, with invented emails; `gas.js` holds the shared fakes |
-| `setup.sh` | Guided install: clasp, project, push, then opens each browser step |
-| `deploy.sh` | `login.sh`, `clasp push`, then the web app (created, or moved to a new version), its URL and the project's URL; `--open` opens the project |
+| `scripts/setup.sh` | Guided install: clasp, project, push, then opens each browser step |
+| `deploy.sh` | `scripts/login.sh`, `clasp push`, then the web app (created, or moved to a new version), its URL and the project's URL; `--open` opens the project |
 | `tests/run-tests.sh` | Syntax check of every script, then Vitest; all offline |
-| `tests/mutation.sh` | Mutation testing (Stryker, `stryker.config.json`) on a `.js` copy of `source/` |
+| `tests/mutation.sh` | Mutation testing (Stryker, `tests/stryker.config.json`) on a `.js` copy of `source/` |
 | `tests/hooks/pre-commit` | Runs the test linter and the tests on the staged content (`core.hooksPath`) |
-| `eslint.config.mjs` | Test linter (`@vitest/eslint-plugin`), on `tests/` only |
+| `tests/eslint.config.mjs` | Test linter (`@vitest/eslint-plugin`), on `tests/` only |
 | `.github/workflows/mutation.yml` | Mutation testing on every pull request |
 | `preview.sh` | Serves `web/` on `localhost:8080` and opens it |
-| `login.sh` | Signs clasp in as `CLASP_ACCOUNT` from `.env` (git-ignored; template `.env.example`) |
+| `scripts/login.sh` | Signs clasp in as `CLASP_ACCOUNT` from `.env` (git-ignored; template `.env.example`) |
 | `source/appsscript.json` | Time zone (Buenos Aires), Gmail advanced service, V8 |
 | `images/` | README logo, architecture diagram, square favicon (`favicon.png`, source of `web/icons/`) and screenshots |
 | `.claude/skills/app-screenshots/` | `/app-screenshots`: retakes `images/app-*.png` with demo data and rebuilds `web/icons/` |
@@ -81,7 +81,7 @@ local senders. Only the email body is read, never attachments.
   Downloads is left alone. Embed inside the matching setup step as
   `<img src="images/x.png" alt="…" width="480">`, with no text explaining
   what the image already shows.
-- Setup is `./setup.sh` only (no manual copy-paste option). It's
+- Setup is `./scripts/setup.sh` only (no manual copy-paste option). It's
   re-runnable: each step skips itself when done. It avoids leaving
   `clasp create-script`'s overwritten `appsscript.json` and sample `Code.js`.
   Keep README's Setup in step with it.

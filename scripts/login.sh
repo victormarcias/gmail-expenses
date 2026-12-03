@@ -4,10 +4,10 @@
 # named clasp user, so other projects' sessions are left alone.
 # author: @victormarcias
 #
-# Usage: ./login.sh   (deploy.sh runs it first)
+# Usage: ./scripts/login.sh   (deploy.sh runs it first)
 
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 
 [ -f .env ] || {
   echo "✖ .env is missing: copy .env.example and fill it" >&2

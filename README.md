@@ -155,7 +155,7 @@ same.
 Needs [Node.js](https://nodejs.org). From the repo, run:
 
 ```bash
-./setup.sh
+./scripts/setup.sh
 ```
 
 It installs [clasp](https://github.com/google/clasp) (Google's CLI for Apps

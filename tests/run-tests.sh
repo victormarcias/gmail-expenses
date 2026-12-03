@@ -15,7 +15,7 @@ for file in source/*.gs web/*.js; do
   node --check "$copy" || { echo "Syntax error: $file"; failed=1; }
 done
 
-for file in *.sh tests/*.sh; do
+for file in *.sh scripts/*.sh tests/*.sh; do
   bash -n "$file" || failed=1
 done
 

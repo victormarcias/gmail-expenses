@@ -12,7 +12,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 command -v clasp >/dev/null \
-  || { echo "✖ clasp is missing: run ./setup.sh" >&2; exit 1; }
+  || { echo "✖ clasp is missing: run ./scripts/setup.sh" >&2; exit 1; }
 
 clasp() { command clasp --user gmail-expenses "$@"; }
 
@@ -25,7 +25,7 @@ case "${1:-}" in
   *) echo "Usage: ./deploy.sh [--open]" >&2; exit 1 ;;
 esac
 
-./login.sh
+./scripts/login.sh
 clasp push --force
 
 # The deployment made by this script, found by its description. Deployment

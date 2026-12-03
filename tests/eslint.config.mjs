@@ -3,7 +3,7 @@ import vitest from '@vitest/eslint-plugin';
 
 export default [
   {
-    files: ['tests/**/*.test.js'],
+    files: ['**/*.test.js'],
     plugins: { vitest },
     rules: {
       ...vitest.configs.recommended.rules,
