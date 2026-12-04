@@ -17,23 +17,23 @@ cripto / blue, local senders. Only the email body is read, never attachments.
 | `source/Store.gs` | Expense documents, bill duplicates, `meta/config` |
 | `source/Firestore.gs` | Firestore REST calls with the script's OAuth token |
 | `source/Gmail.gs` | Gmail search and per-message labeling (advanced Gmail service) |
-| `web/` | PWA on Firebase Hosting, on the Firestore SDK: Agregar, Mes, Ajustes |
+| `public/` | PWA on Firebase Hosting, on the Firestore SDK: Agregar, Mes, Ajustes |
 | `firebase.json`, `firestore.rules.example` | Hosting and rules (real rules git-ignored) |
 | `tests/` | Tests (Vitest), one `<module>.test.js` per `source/` module, with invented emails; `gas.js` holds the shared fakes |
 | `scripts/setup.sh` | Guided install: clasp, project, push, then opens each browser step |
 | `deploy.sh` | `scripts/login.sh`, `clasp push`, then Firebase hosting and rules; `--open` opens the project |
 | `tests/run-tests.sh` | Syntax check of every script, then Vitest; all offline |
 | `tests/mutation.sh` | Mutation testing (Stryker, `tests/stryker.config.json`) on a `.js` copy of `source/` |
-| `tests/hooks/pre-commit` | Runs the test linter and the tests on the staged content, and retakes the app screenshots when `web/` is staged (`core.hooksPath`) |
+| `tests/hooks/pre-commit` | Runs the test linter and the tests on the staged content, and retakes the app screenshots when `public/` is staged (`core.hooksPath`) |
 | `tests/eslint.config.mjs` | Test linter (`@vitest/eslint-plugin`), on `tests/` only |
 | `.github/workflows/tests.yml` | Test linter and tests on every push to `develop` and pull request |
 | `.github/workflows/mutation.yml` | Mutation testing on every pull request |
-| `preview.sh` | `firebase serve` of `web/` on `localhost:8080` |
+| `preview.sh` | `firebase serve` of `public/` on `localhost:8080` |
 | `scripts/login.sh` | Signs clasp and Firebase in as `CLASP_ACCOUNT` from `.env` (git-ignored; template `.env.example`) |
 | `source/appsscript.json` | Time zone (Buenos Aires), Gmail advanced service, OAuth scopes, V8 |
 | `docs/` | README images: logo, architecture diagram and screenshots |
-| `assets/` | Square favicon (`favicon.png`), source of `web/icons/` |
-| `.claude/skills/app-screenshots/` | `/app-screenshots`: retakes `docs/app-*.png` with demo data and rebuilds `web/icons/` |
+| `assets/` | Square favicon (`favicon.png`), source of `public/icons/` |
+| `.claude/skills/app-screenshots/` | `/app-screenshots`: retakes `docs/app-*.png` with demo data and rebuilds `public/icons/` |
 | `CHANGELOG.md` | Keep a Changelog, Unreleased promoted monthly (`.es.md` mirrors it) |
 
 ## How it works
@@ -98,7 +98,7 @@ cripto / blue, local senders. Only the email body is read, never attachments.
   Keep README's Setup in step with it.
 - Deploy: `./deploy.sh` (`rootDir` is `source/`; only its `*.gs`, `*.html`
   and `appsscript.json` go up, per `.claspignore`). It pushes the code and
-  publishes `web/` and the rules to Firebase. The user runs it; editing in
+  publishes `public/` and the rules to Firebase. The user runs it; editing in
   the web editor and locally at once makes one overwrite the other.
 - Tests: see Testing below. Real behavior is checked by the user with
   `dryRun()`.

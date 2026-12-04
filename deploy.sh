@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Gmail Expenses: deploys everything. Uploads the code to Apps Script, and
-# publishes the app (web/) and the Firestore rules to Firebase. Prints the
+# publishes the app (public/) and the Firestore rules to Firebase. Prints the
 # app's URL and the Apps Script project URL. With --open it also opens the
 # project in the browser, to run dryRun() there.
 # author: @victormarcias

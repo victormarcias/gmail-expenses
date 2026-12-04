@@ -113,7 +113,7 @@ porque se asume que se pagan con débito o dinero en cuenta.
 
 ## Agregar un gasto a mano
 
-[web/](web) es una app instalable (PWA) con tres pantallas:
+[public/](public) es una app instalable (PWA) con tres pantallas:
 
 - **Agregar:** elegís la categoría, escribís el precio y tocás Agregar.
   Guarda un gasto `Pagado` en el mes actual, con el campo Detalle como
@@ -216,8 +216,8 @@ tests del parser y de las categorías, con mails inventados. Antes, corré
 `npm install` una vez: también instala un hook de pre-commit que los corre,
 igual que GitHub Actions en cada push a `develop` y cada pull request.
 `npm run test:mutation` corre mutation testing, que también se corre en cada
-pull request. Un commit que toca `web/` además vuelve a sacar las capturas de
-la app (necesita Google Chrome y Pillow).
+pull request. Un commit que toca `public/` además vuelve a sacar las capturas
+de la app (necesita Google Chrome y Pillow).
 
 Después de un cambio, corré `./deploy.sh --open` y después `dryRun()` desde
 el editor: loguea lo que haría `run()` con los mails sin label de la bandeja

@@ -8,7 +8,7 @@ trap 'rm -rf "$TMP"' EXIT
 
 failed=0
 
-for file in source/*.gs web/*.js; do
+for file in source/*.gs public/*.js; do
   # node --check only takes .js
   copy="$TMP/$(basename "${file%.*}").js"
   cp "$file" "$copy"

@@ -1,13 +1,13 @@
 #!/bin/sh
 # Retakes docs/app-add.png and docs/app-month.png from a demo copy of
-# web/. Run from the repo root.
+# public/. Run from the repo root.
 set -e
 
 skill=$(dirname "$0")
 demo=$(mktemp -d)
 trap 'rm -rf "$demo"' EXIT
 
-cp -R web/. "$demo"
+cp -R public/. "$demo"
 cp "$skill/mock-before.js" "$skill/mock-after.js" "$demo"
 node "$skill/categories.js" source/Categories.gs > "$demo/categories.js"
 python3 -I - "$demo/index.html" <<'EOF'

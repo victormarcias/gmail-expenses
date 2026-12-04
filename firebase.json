@@ -1,7 +1,7 @@
 {
   "firestore": { "rules": "firestore.rules" },
   "hosting": {
-    "public": "web",
+    "public": "public",
     "headers": [
       {
         "source": "**",

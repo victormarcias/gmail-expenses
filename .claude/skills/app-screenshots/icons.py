@@ -1,10 +1,10 @@
-"""Rebuilds web/icons/ from assets/favicon.png. Run from the repo root."""
+"""Rebuilds public/icons/ from assets/favicon.png. Run from the repo root."""
 from PIL import Image
 
 SIZES = {
-    'web/icons/apple-touch-icon.png': 180,
-    'web/icons/icon-192.png': 192,
-    'web/icons/icon-512.png': 512,
+    'public/icons/apple-touch-icon.png': 180,
+    'public/icons/icon-192.png': 192,
+    'public/icons/icon-512.png': 512,
 }
 
 favicon = Image.open('assets/favicon.png').convert('RGB')

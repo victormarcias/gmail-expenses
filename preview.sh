@@ -1,5 +1,5 @@
 #!/bin/bash
-# Serves web/ on http://localhost:8080 with the Firebase project's
+# Serves public/ on http://localhost:8080 with the Firebase project's
 # configuration, and opens it. Ctrl+C stops it.
 # Usage: ./preview.sh [port]
 

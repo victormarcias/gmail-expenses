@@ -109,7 +109,7 @@ or account money.
 
 ## Adding an expense by hand
 
-[web/](web) is an installable app (PWA) with three screens:
+[public/](public) is an installable app (PWA) with three screens:
 
 - **Agregar:** pick a category, type the price and tap Agregar. It saves a
   `Pagado` expense in the current month, with the Detalle field as its detail
@@ -208,7 +208,7 @@ and category tests, with invented emails. Run `npm install` once first: it
 also sets a pre-commit hook that runs them, as does GitHub Actions on every
 push to `develop` and every pull request. `npm run test:mutation` runs
 mutation testing, which every pull request also gets. A commit that touches
-`web/` also retakes the app screenshots (needs Google Chrome and Pillow).
+`public/` also retakes the app screenshots (needs Google Chrome and Pillow).
 
 After a change, run `./deploy.sh --open`, then run `dryRun()` from the
 editor: it logs what `run()` would do with the unlabeled inbox emails, plus the
