@@ -23,5 +23,8 @@ firestore.rules
 .firebaserc
 .firebase/
 
+# Firebase CLI logs
+*-debug.log
+
 # Browser steps setup.sh already finished
 .setup-done
