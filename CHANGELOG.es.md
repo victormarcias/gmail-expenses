@@ -14,7 +14,8 @@ Las versiones son `<años desde 2026>.<mes>.<parche>`: 0.11.0 es noviembre de
 ### Agregado
 
 - **Carga manual:** deslizar una fila de Mes a la izquierda la borra, con
-  opción de deshacer, y deslizar el editor hacia abajo lo cierra.
+  opción de deshacer, y deslizar el editor hacia abajo lo cierra. El editor
+  baja al cerrarse.
 - **Carga manual:** tocar cualquier parte de una fila abre su editor. Agregar
   deselecciona la categoría después de cargar. Agregar y el editor muestran la
   categoría elegida en su color. La barra de pestañas solo se oculta con el

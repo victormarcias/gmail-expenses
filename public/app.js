@@ -586,9 +586,19 @@ deleteButton.addEventListener('click', () => {
   closePicker();
 });
 
+// Time the sheet takes to slide down, as its transition in the styles
+const CLOSE_MS = 200;
+
 function closePicker() {
-  picker.hidden = true;
-  pickerRow = null;
+  if (picker.classList.contains('closing')) return;
+  picker.classList.add('closing');
+  card.classList.remove('dragging');
+  card.style.transform = 'translateY(100%)';
+  setTimeout(() => {
+    picker.hidden = true;
+    picker.classList.remove('closing');
+    pickerRow = null;
+  }, CLOSE_MS);
 }
 
 $('picker-cancel').addEventListener('click', closePicker);
@@ -634,12 +644,8 @@ function endDrag(close) {
   if (dragStart === null) return;
   dragStart = null;
   card.classList.remove('dragging');
-  if (!close) {
-    card.style.transform = '';
-    return;
-  }
-  card.style.transform = 'translateY(100%)';
-  setTimeout(closePicker, 200);
+  if (close) closePicker();
+  else card.style.transform = '';
 }
 
 card.addEventListener('touchend', () => endDrag(dragged > DISMISS_TRIGGER));

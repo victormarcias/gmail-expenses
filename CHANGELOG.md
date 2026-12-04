@@ -12,8 +12,8 @@ and 1.1.0 is January 2027. An extra release within a month bumps the patch.
 
 ### Added
 
-- **Manual entry:** swiping a row of Mes to the left deletes it, with an
-  undo, and swiping the editor down closes it.
+- **Manual entry:** swiping a row of Mes to the left deletes it, with an undo,
+  and swiping the editor down closes it. The editor slides down as it closes.
 - **Manual entry:** tapping anywhere on a row opens its editor. Agregar clears
   the category after adding. Agregar and the editor show the chosen category
   in its color. The tab bar only hides with the keyboard open, the amount is
