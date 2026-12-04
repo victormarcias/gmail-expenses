@@ -187,8 +187,8 @@ y después abre cada página donde hay que hacer algo a mano:
    Time-driven, Hour timer, Every hour" width="480">
 
 Se puede correr de nuevo en cualquier momento: saltea lo que ya está hecho.
-Los pasos del browser que terminó quedan en `.setup-done` (ignorado por git);
-borrarlo los repite.
+Los pasos del browser que terminó quedan en `scripts/.setup-done` (ignorado
+por git); borrarlo los repite.
 
 Después, cada cambio sube con `./deploy.sh` (inicia sesión como
 `CLASP_ACCOUNT` de `.env` si hace falta, corre `clasp push` y publica la app

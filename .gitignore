@@ -27,4 +27,4 @@ firestore.rules
 *-debug.log
 
 # Browser steps setup.sh already finished
-.setup-done
+scripts/.setup-done

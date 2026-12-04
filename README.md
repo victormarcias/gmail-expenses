@@ -179,8 +179,8 @@ code, then opens each page where something has to be done by hand:
    Hour timer, Every hour" width="480">
 
 It can be run again at any time: it skips what's already done. The browser
-steps it finished are kept in `.setup-done` (git-ignored); deleting it
-repeats them.
+steps it finished are kept in `scripts/.setup-done` (git-ignored); deleting
+it repeats them.
 
 After that, every change goes up with `./deploy.sh` (it signs in as
 `CLASP_ACCOUNT` from `.env` if needed, runs `clasp push` and publishes the

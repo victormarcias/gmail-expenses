@@ -43,7 +43,7 @@ script_id() {
 # to this git-ignored file and skipped on the next run. Project steps carry
 # the script ID, so a new project goes through them again. Deleting the
 # file repeats them all.
-DONE_FILE=.setup-done
+DONE_FILE=scripts/.setup-done
 done_before() { [[ -f $DONE_FILE ]] && grep -qxF "$1" "$DONE_FILE"; }
 mark_done() { printf '%s\n' "$1" >> "$DONE_FILE"; }
 
