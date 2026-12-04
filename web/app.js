@@ -716,9 +716,15 @@ const showAuthError = (error) => {
   $('settings-msg').textContent = error.message;
 };
 
+// A redirect only completes on the domain that handles the sign-in, so the
+// local preview signs in with a popup
+const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
+
 $('sign-in').addEventListener('click', () => {
-  auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider())
-    .catch(showAuthError);
+  const provider = new firebase.auth.GoogleAuthProvider();
+  const signIn = LOCAL
+    ? auth.signInWithPopup(provider) : auth.signInWithRedirect(provider);
+  signIn.catch(showAuthError);
 });
 $('sign-out').addEventListener('click', () => auth.signOut());
 auth.getRedirectResult().catch(showAuthError);
