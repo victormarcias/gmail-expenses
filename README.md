@@ -11,9 +11,9 @@
 
 [Español](README.es.md)
 
-📧 Google Apps Script that reads expense emails from Gmail every hour and
-writes them into a Google Sheet, one row per transaction. Made for Argentina:
-amounts like `$ 12.345,67`, dólar cripto / blue, local senders.
+📧 Google Apps Script that reads expense emails from Gmail every hour, saves one
+row per transaction in Firestore and exports them to a Google Sheet. Made for
+Argentina: amounts like `$ 12.345,67`, dólar cripto / blue, local senders.
 
 It only reads the email body, never PDF attachments.
 
@@ -37,11 +37,12 @@ an installable app with the month's totals (see
 
 ## The sheet
 
-One tab per month (`2026-11`). With the default categories, the columns are
-`Fecha`, `Detalle`, `Hogar`, `Suscripciones`, `Tarjetas`, `Compras`,
-`Delivery`, `Supermercado`, `Salud`, `Mascotas`, `Gustitos`, `Vacaciones`,
-`Educación`, `Transporte`, `Impuestos`, `Business`, `Otros`, `USD`,
-`Vencimiento` and `Estado`.
+The sheet is an export of Firestore: every run rewrites the tabs of the months
+that changed, so edits made in the sheet are lost. One tab per month
+(`2026-11`). With the default categories, the columns are `Fecha`, `Detalle`,
+`Hogar`, `Suscripciones`, `Tarjetas`, `Compras`, `Delivery`, `Supermercado`,
+`Salud`, `Mascotas`, `Gustitos`, `Vacaciones`, `Educación`, `Transporte`,
+`Impuestos`, `Business`, `Otros`, `USD`, `Vencimiento` and `Estado`.
 
 - A row with a due date goes to the tab of the month **it's due**, when it's
   paid. The rest go to the tab of the month the run happens in, not the
@@ -51,21 +52,21 @@ One tab per month (`2026-11`). With the default categories, the columns are
 - An email of the same thread that arrives within `ADJUSTED_RECEIPT_HOURS` of
   an earlier receipt from the same sender (an adjusted receipt) adds no row:
   the first amount stays.
-- A row with the same sender, due date and total as one already in its tab
-  (a bill or statement sent twice) is not written again.
+- A row with the same sender, due date and total as one already saved in its
+  month (a bill or statement sent twice) is not saved again.
 - `USD`: the original amount of USD charges. The same row also has the amount
   in pesos in its category, at the dollar set in `USD_RATE` (cripto by
   default) from [DolarApi](https://dolarapi.com).
   The rate used is in the cell's note; if DolarApi is down, the last rate that
   worked is used and the note says so.
   The conversion is a reference at the run day's rate, not the amount
-  actually paid: the real pesos amount is copied in by hand once known.
+  actually paid: the real pesos amount is typed in the app once known.
 - An email with both a pesos and a USD amount (a statement with both balances,
   from some banks) gives two rows: one with the pesos balance, and one with the
   USD balance and its conversion.
 - `Vencimiento`: due date for bills and statements.
-- `Estado`: Pagar / Pagado dropdown. Card statements and due notices come in
-  as Pagar; switch them by hand once paid.
+- `Estado`: Pagar / Pagado. Card statements and due notices come in as
+  Pagar; mark them Pagado in the app.
 - Payments: house and phone/internet bills come in as Pagar. Many services send
   no payment confirmation, so mark them Pagado by hand. Each payment or transfer
   confirmation from a `PAYMENTS` sender is a Pagado row named after the payee,
@@ -76,8 +77,7 @@ One tab per month (`2026-11`). With the default categories, the columns are
   picked up by their subject and go to `Otros` unless the payee is known;
   they're named after the payee in the subject, or the sender. Paid by credit
   card, it adds nothing: it's already in the statement.
-- `TOTAL` row at the bottom: sums for every category and `USD`. It's rebuilt
-  on every run, so rows added by hand are included.
+- `TOTAL` row at the bottom: sums for every category and `USD`.
 
 ## Emails
 
@@ -111,19 +111,18 @@ or account money.
 
 [web/](web) is an installable app (PWA) with three screens:
 
-- **Agregar:** pick a category, type the price and tap Agregar. It writes a
-  `Pagado` row into the current month's tab, with the Detalle field as its
-  detail (`Detalle` unless edited). Amounts over 1,000,000 are rejected, to
-  catch a mistyped extra zero. The expense shows as added at once and is sent
-  in the background: until the sheet has it, it is kept on the phone, counted
-  as "por enviar" and retried.
+- **Agregar:** pick a category, type the price and tap Agregar. It saves a
+  `Pagado` expense in the current month, with the Detalle field as its detail
+  (`Detalle` unless edited). Amounts over 1,000,000 are rejected, to catch a
+  mistyped extra zero.
 - **Mes:** the month's total, what is still to pay, a bar per category and
   every row by day. The arrows move between months. Tapping a row's icon
-  opens a category picker: after Confirmar, the amount moves to that
-  column.
-- **Ajustes:** the API URL and key, and when the app was published.
+  opens its editor: detail, amount, category, Pagado and delete.
+- **Ajustes:** sign in with Google, and when the app was published.
 
-Pulling down from the top of any screen reloads the app.
+The app works offline: it keeps the data on the phone and sends what was
+written once the connection returns. Pulling down from the top of any screen
+reloads it.
 
 <p align="center">
   <img src="docs/app-add.png" alt="Agregar screen: amount, category grid
@@ -132,28 +131,17 @@ Pulling down from the top of any screen reloads the app.
   pay, a bar per category and the rows of the day" width="240">
 </p>
 
-GitHub Pages hosts it (`.github/workflows/pages.yml` publishes `web/` on every
-change). The script is only its API ([WebApp.gs](source/WebApp.gs)): a web app
-anyone can reach, which answers only requests carrying the key. To install it
-on the phone:
-
-1. In the Apps Script project, add the Script Property `API_KEY` with a long
-   random value (`openssl rand -hex 24`).
-2. Run `./deploy.sh`. It uploads the code, creates the web app and copies
-   its URL (it ends in `/exec`).
-3. Open the Pages URL in Safari, then *Share → Add to Home Screen*.
-4. Open the app from the home screen and paste the URL and the key in
-   Ajustes. They are kept on the phone only.
-
-Every `./deploy.sh` publishes a new version of the API, and the URL stays the
-same.
+Firebase Hosting serves it, and `firestore.rules` (git-ignored, template
+[firestore.rules.example](firestore.rules.example)) lets only the owner read
+and write. To install it on the phone, run `./deploy.sh`, open the URL it
+prints in Safari, *Share → Add to Home Screen*, and sign in from Ajustes.
 
 ## Architecture
 
 <p align="center">
   <img src="docs/architecture.svg" alt="Architecture: Gmail and a schedule
-  feed the mail scanner, parser and sheet writer in Apps Script, which write
-  to Google Sheets; the expense app adds rows through the web API">
+  feed the mail scanner, parser and store in Apps Script, which saves to
+  Firestore and exports to Google Sheets; the expense app uses Firestore">
 </p>
 
 ## Setup
@@ -165,8 +153,8 @@ Needs [Node.js](https://nodejs.org). From the repo, run:
 ```
 
 It installs [clasp](https://github.com/google/clasp) (Google's CLI for Apps
-Script), creates the Apps Script project and uploads the code, then opens each
-page where something has to be done by hand:
+Script) and the Firebase CLI, creates the Apps Script project and uploads the
+code, then opens each page where something has to be done by hand:
 
 1. Turn on the Apps Script API.
 2. Create the sheet and paste its URL.
@@ -176,7 +164,11 @@ page where something has to be done by hand:
    <img src="docs/script-properties.png" alt="Script Properties with a
    FILE_ID property" width="480">
 
-4. Run `install()` from the editor and accept the permissions. It creates
+4. Create the Firebase project, with Firestore, Google sign-in and a web app.
+5. Connect it to Apps Script: add `FIREBASE_PROJECT_ID` to Script
+   Properties, switch the script to the Firebase project's Google Cloud
+   project and turn on the Gmail, Sheets and Firestore APIs.
+6. Run `install()` from the editor and accept the permissions. It creates
    the trigger that calls `run()` every `RUN_EVERY_HOURS`.
 
    <img src="docs/run-function.png" alt="Apps Script editor function
@@ -189,9 +181,9 @@ It can be run again at any time: it skips what's already done. The browser
 steps it finished are kept in `.setup-done` (git-ignored); deleting it
 repeats them.
 
-After that, every change goes up with `./deploy.sh` (it signs its own `clasp`
-user in as `CLASP_ACCOUNT` from `.env` if needed, runs `clasp push` and updates
-the web app). Copy `.env.example` to `.env` first. To process right
+After that, every change goes up with `./deploy.sh` (it signs in as
+`CLASP_ACCOUNT` from `.env` if needed, runs `clasp push` and publishes the
+app and the rules). Copy `.env.example` to `.env` first. To process right
 away, run `run()` from the editor.
 
 > ⚠️ Edit locally, not in the web editor: `clasp push` overwrites whatever

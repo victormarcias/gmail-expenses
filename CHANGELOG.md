@@ -35,6 +35,12 @@ and 1.1.0 is January 2027. An extra release within a month bumps the patch.
 
 ### Changed
 
+- **Storage:** expenses live in Firestore. The sheet is an export, rewritten
+  by each run for the months that changed.
+- **Manual entry:** the app reads and writes Firestore, signed in with
+  Google, and is served by Firebase Hosting. Mes shows at once and updates
+  live, and a row's amount, detail and status can be edited, or the row
+  deleted. The Apps Script API is removed.
 - **Categories:** `Ocio` is now `Gustitos`, so rename its header in
   the existing monthly tabs. Mascotas and Otros have new button colors, and
   Mascotas a new emoji.

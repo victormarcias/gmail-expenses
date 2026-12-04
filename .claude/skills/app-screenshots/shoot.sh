@@ -11,10 +11,12 @@ cp -R web/. "$demo"
 cp "$skill/mock-before.js" "$skill/mock-after.js" "$demo"
 node "$skill/categories.js" source/Categories.gs > "$demo/categories.js"
 python3 -I - "$demo/index.html" <<'EOF'
-import sys, pathlib
+import re, sys, pathlib
 page = pathlib.Path(sys.argv[1])
 app = '<script src="app.js" defer></script>'
 text = page.read_text()
+# The Firebase SDK only exists on Firebase Hosting: the mock stands in
+text = re.sub(r'<script defer\s+src="/__/[^"]+"></script>\s*', '', text)
 if app not in text:
     sys.exit('index.html no longer loads app.js the expected way')
 page.write_text(text.replace(app,

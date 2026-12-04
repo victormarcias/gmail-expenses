@@ -36,3 +36,9 @@ if [ "$current" != "$CLASP_ACCOUNT" ]; then
     exit 1
   }
 fi
+
+# The Firebase CLI keeps several accounts; deploy.sh picks this one
+firebase login:list 2>/dev/null | grep -qF "$CLASP_ACCOUNT" || {
+  echo "Signing the Firebase CLI in as $CLASP_ACCOUNT"
+  firebase login:add "$CLASP_ACCOUNT" || firebase login
+}

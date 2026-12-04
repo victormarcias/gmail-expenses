@@ -276,11 +276,11 @@ button.badge:active { transform: scale(.9); }
   background: var(--surface); border-radius: 24px 24px 0 0;
   animation: slide-up .3s var(--ease);
 }
-.sheet-title { margin: 0; text-align: center; font-weight: 600; }
-.sheet-title span {
-  display: block; color: var(--muted); font-size: 15px; font-weight: 400;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
+.sheet-card { max-height: 92dvh; overflow-y: auto; }
+.sheet .cat { aspect-ratio: auto; height: 48px; font-size: 24px; }
+.check { display: flex; align-items: center; gap: 10px; }
+.check input { width: 22px; height: 22px; }
+.danger { color: var(--err); }
 .secondary {
   padding: 14px; border: 0; border-radius: 14px;
   background: var(--surface-2); font-weight: 600;

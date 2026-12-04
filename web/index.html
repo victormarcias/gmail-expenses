@@ -17,6 +17,11 @@
   <link rel="icon" href="icons/icon-192.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="style.css">
+  <script defer src="/__/firebase/12.6.0/firebase-app-compat.js"></script>
+  <script defer src="/__/firebase/12.6.0/firebase-auth-compat.js"></script>
+  <script defer
+          src="/__/firebase/12.6.0/firebase-firestore-compat.js"></script>
+  <script defer src="/__/firebase/init.js"></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -35,7 +40,6 @@
           <h1>Nuevo gasto</h1>
           <div id="chosen" class="chosen" aria-live="polite"></div>
         </div>
-        <span id="outbox" class="pill pay" aria-live="polite" hidden></span>
       </header>
 
       <div id="categories" class="grid" role="group"
@@ -79,37 +83,38 @@
       <div id="rows" class="rows"></div>
     </section>
 
-    <!-- Connection to the Apps Script API -->
+    <!-- The Google account the expenses belong to -->
     <section id="screen-settings" class="screen" data-title="Ajustes" hidden>
       <header class="top"><h1>Ajustes</h1></header>
       <div class="card form">
-        <label>URL de la API
-          <input id="api-url" class="field" type="url" autocomplete="off"
-                 placeholder="https://script.google.com/macros/s/…/exec">
-        </label>
-        <label>Clave
-          <input id="api-key" class="field" type="password"
-                 autocomplete="off">
-        </label>
-        <button id="save-settings" class="primary">Guardar y probar</button>
+        <p id="account" class="muted center">Sin sesión</p>
+        <button id="sign-in" class="primary">Entrar con Google</button>
+        <button id="sign-out" class="secondary" hidden>Salir</button>
         <p id="settings-msg" class="muted center" aria-live="polite"></p>
       </div>
       <p id="published" class="muted center"></p>
     </section>
   </div>
 
-  <!-- Category picker for a row of the month -->
+  <!-- Editor of a row of the month -->
   <div id="picker" class="sheet" hidden>
     <div class="sheet-card" role="dialog" aria-modal="true"
-         aria-labelledby="picker-title">
-      <p id="picker-title" class="sheet-title"></p>
+         aria-label="Editar gasto">
+      <input id="edit-detail" class="field" autocomplete="off"
+             maxlength="100" aria-label="Detalle">
+      <input id="edit-amount" class="field" type="number" step="0.01"
+             inputmode="decimal" aria-label="Precio">
+      <label class="check">
+        <input id="edit-paid" type="checkbox"> Pagado
+      </label>
       <div id="picker-grid" class="grid" role="group"
            aria-label="Categoría"></div>
       <div id="picker-choice" class="chosen" aria-live="polite"></div>
       <div class="sheet-actions">
         <button id="picker-cancel" class="secondary">Cancelar</button>
-        <button id="picker-confirm" class="primary" disabled>Confirmar</button>
+        <button id="picker-confirm" class="primary">Guardar</button>
       </div>
+      <button id="edit-delete" class="secondary danger">Borrar</button>
     </div>
   </div>
 

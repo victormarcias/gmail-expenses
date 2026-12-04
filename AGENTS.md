@@ -1,9 +1,9 @@
 # Gmail Expenses — project guide
 
-Google Apps Script (V8) that reads expense emails from Gmail every hour and
-writes one row per transaction into a Google Sheet, one tab per month
-(`2026-11`). Made for Argentina: `$ 12.345,67` amounts, dólar cripto / blue,
-local senders. Only the email body is read, never attachments.
+Google Apps Script (V8) that reads expense emails from Gmail every hour, saves
+one row per transaction in Firestore and exports them to a Google Sheet, one
+tab per month (`2026-11`). Made for Argentina: `$ 12.345,67` amounts, dólar
+cripto / blue, local senders. Only the email body is read, never attachments.
 
 ## Files
 
@@ -13,22 +13,24 @@ local senders. Only the email body is read, never attachments.
 | `source/Config.gs` | Hand-edited settings: `RUN_EVERY_HOURS`, `DRY_RUN_*`, `USD_RATE`, `LABEL` |
 | `source/Categories.gs` | Hand-edited senders, `CATEGORIES` (sheet column, app emoji and color; their order is the sheet's and the app's), `PAYMENTS`, generic patterns |
 | `source/Parse.gs` | `parseMessage()`, amount/date parsing, DolarApi rate |
-| `source/Sheet.gs` | Monthly tab writing, headers matched by name, `TOTAL` row |
+| `source/Sheet.gs` | Export: rewrites the changed months' tabs, with `TOTAL` |
+| `source/Store.gs` | Expense documents, bill duplicates, `meta/config` |
+| `source/Firestore.gs` | Firestore REST calls with the script's OAuth token |
 | `source/Gmail.gs` | Gmail search and per-message labeling (advanced Gmail service) |
-| `source/WebApp.gs` | `doPost()` JSON API for `web/`, checked against `API_KEY` (Script Properties): `config`, `add`, `month`, `recategorize` |
-| `web/` | Manual entry PWA on GitHub Pages (`.github/workflows/pages.yml`): Agregar, Mes, Ajustes |
+| `web/` | PWA on Firebase Hosting, on the Firestore SDK: Agregar, Mes, Ajustes |
+| `firebase.json`, `firestore.rules.example` | Hosting and rules (real rules git-ignored) |
 | `tests/` | Tests (Vitest), one `<module>.test.js` per `source/` module, with invented emails; `gas.js` holds the shared fakes |
 | `scripts/setup.sh` | Guided install: clasp, project, push, then opens each browser step |
-| `deploy.sh` | `scripts/login.sh`, `clasp push`, then the web app (created, or moved to a new version), its URL and the project's URL; `--open` opens the project |
+| `deploy.sh` | `scripts/login.sh`, `clasp push`, then Firebase hosting and rules; `--open` opens the project |
 | `tests/run-tests.sh` | Syntax check of every script, then Vitest; all offline |
 | `tests/mutation.sh` | Mutation testing (Stryker, `tests/stryker.config.json`) on a `.js` copy of `source/` |
 | `tests/hooks/pre-commit` | Runs the test linter and the tests on the staged content (`core.hooksPath`) |
 | `tests/eslint.config.mjs` | Test linter (`@vitest/eslint-plugin`), on `tests/` only |
 | `.github/workflows/tests.yml` | Test linter and tests on every push to `develop` and pull request |
 | `.github/workflows/mutation.yml` | Mutation testing on every pull request |
-| `preview.sh` | Serves `web/` on `localhost:8080` and opens it |
-| `scripts/login.sh` | Signs clasp in as `CLASP_ACCOUNT` from `.env` (git-ignored; template `.env.example`) |
-| `source/appsscript.json` | Time zone (Buenos Aires), Gmail advanced service, V8 |
+| `preview.sh` | `firebase serve` of `web/` on `localhost:8080` |
+| `scripts/login.sh` | Signs clasp and Firebase in as `CLASP_ACCOUNT` from `.env` (git-ignored; template `.env.example`) |
+| `source/appsscript.json` | Time zone (Buenos Aires), Gmail advanced service, OAuth scopes, V8 |
 | `docs/` | README images: logo, architecture diagram and screenshots |
 | `assets/` | Square favicon (`favicon.png`), source of `web/icons/` |
 | `.claude/skills/app-screenshots/` | `/app-screenshots`: retakes `docs/app-*.png` with demo data and rebuilds `web/icons/` |
@@ -40,11 +42,15 @@ local senders. Only the email body is read, never attachments.
   sender whose subject matches, plus `anySender` payment confirmations found
   by `query`. Each one gives rows, no rows (`skipIf`) or a review reason
   (logged). Every handled email gets the `Gmail Expenses` label.
-- A row with a due date goes to the tab of its due month (`rowTab()`); the
-  rest go to the tab of the month the run happens in, not the email's month.
+- A row with a due date goes to the month it's due (`rowTab()`); the
+  rest go to the month the run happens in, not the email's.
+- Firestore is the source of truth: `expenses/{id}` documents, deleted ones
+  only marked (`deleted`). An email row's id is `<message id>-<index>`.
+- `exportSheet()` rewrites the tabs of the months with an `updatedAt` after
+  `EXPORTED_AT`.
 - A row with a due date whose sender, due date and total match a row already
-  in its tab is dropped (`withoutDuplicates()`); its email is still labeled.
-- Rows are written before labels, so a failed write retries next run.
+  in its month is dropped (`withoutDuplicates()`); its email is still labeled.
+- Rows are saved before labels, so a failed save retries next run.
 - An email less than `ADJUSTED_RECEIPT_HOURS` after an earlier one of its
   Gmail thread is an adjusted receipt: labeled, no row, so the first
   email's amount is the one that counts.
@@ -53,13 +59,12 @@ local senders. Only the email body is read, never attachments.
 - USD amounts: own `USD` column, plus the peso conversion in the category,
   with the rate in a cell note. A statement with both balances gives 2 rows.
 - Bills of `BILLS` (phone, internet and TV included) are read as
-  `BILL_PATTERNS`: a Pagar row with the due date, marked Pagado by hand. A
+  `BILL_PATTERNS`: a Pagar row with the due date, marked Pagado in the app. A
   payment confirmation is a separate Pagado row, named after the payee and
   categorized by known sender name, or `PAYMENTS.category`.
   Brubank's invoices due work the same way, one Pagar row each (`items`).
-- The app queues each manual entry on the phone and sends it until the API
-  answers; `SENT_IDS` (Script Properties) keeps a retry from adding a row
-  twice.
+- The app writes straight to Firestore, whose offline cache sends the
+  pending writes later. The script publishes the categories in `meta/config`.
 - `dryRun()` logs `OK` / `REVIEW` / `SKIP` / `IGNORED` per email without
   touching the sheet or labels: the way to test pattern changes.
 
@@ -67,8 +72,9 @@ local senders. Only the email body is read, never attachments.
 
 - `.clasp.json` (scriptId) and `.env` (account): git-ignored.
   `/commit` stops if either shows up.
-- `FILE_ID` (the sheet's ID) and `API_KEY` live only in Script Properties.
-  The app keeps the API URL and key in the phone's storage, never in `web/`.
+- `FILE_ID` and `FIREBASE_PROJECT_ID` live only in Script Properties.
+  `.firebaserc` and `firestore.rules` (owner's email) are git-ignored.
+  The app gets the Firebase config from Hosting's `/__/` URLs.
 - `.gas-sync/` and `jsconfig.json` (VS Code Apps Script autocomplete) are
   git-ignored, like `.vscode/`.
 
@@ -92,9 +98,8 @@ local senders. Only the email body is read, never attachments.
   Keep README's Setup in step with it.
 - Deploy: `./deploy.sh` (`rootDir` is `source/`; only its `*.gs`, `*.html`
   and `appsscript.json` go up, per `.claspignore`). It pushes the code and
-  moves the web app (the API) to a new version. `web/` goes up on its own
-  through the Pages workflow when it changes on `develop`. The user runs it; editing in the web
-  editor and locally at once makes one overwrite the other.
+  publishes `web/` and the rules to Firebase. The user runs it; editing in
+  the web editor and locally at once makes one overwrite the other.
 - Tests: see Testing below. Real behavior is checked by the user with
   `dryRun()`.
 - Releases are monthly, versioned `<years since 2026>.<month>.<patch>`

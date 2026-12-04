@@ -19,7 +19,7 @@ function load({ rate = 1000, saved = {}, files = [], globals = {} } = {}) {
   const context = vm.createContext({
     // Mutation testing picks the active mutant from the environment
     process: { env: process.env },
-    console: { log() {}, error() {} },
+    console: { log() {}, warn() {}, error() {} },
     PropertiesService: {
       getScriptProperties: () => ({
         getProperty: (key) => saved[key] || null,

@@ -1,55 +1,27 @@
-// Gmail Expenses: manual entry app. Talks to the Apps Script API (doPost in
-// source/WebApp.gs) with the URL and key saved in Ajustes. Both live only in
-// this device's storage; nothing secret ships with the page.
+// Gmail Expenses: manual entry app. Reads and writes the expenses in
+// Firestore, signed in with Google. The Firebase project's configuration
+// comes from the reserved URLs of Firebase Hosting, so none ships here.
 'use strict';
 
 const $ = (id) => document.getElementById(id);
 
-// ---- Storage -------------------------------------------------------------
+// ---- Firebase ------------------------------------------------------------
 
-// Storage can be unavailable (private mode, cleared data): every read and
-// write falls back quietly, and the app asks for the settings again.
-const store = {
-  get(name) {
-    try {
-      return JSON.parse(localStorage.getItem(name));
-    } catch {
-      return null;
-    }
-  },
-  set(name, value) {
-    try { localStorage.setItem(name, JSON.stringify(value)); } catch { }
-  },
-};
+const auth = firebase.auth();
+const db = firebase.firestore();
+// Documents are kept on the device: screens show at once, and writes made
+// offline are sent when the connection returns
+db.enablePersistence({ synchronizeTabs: true }).catch(() => { });
+const expenses = db.collection('expenses');
+const serverTime = () => firebase.firestore.FieldValue.serverTimestamp();
 
-let settings = store.get('settings') || { url: '', key: '' };
-// The API's configuration, empty until the first connection
-let config = store.get('config') || { categories: [], maxAmount: 1000000 };
+// Largest amount, in pesos, the app lets through
+const MAX_AMOUNT = 1000000;
+// Detalle used when the field is left empty
+const MANUAL_DETAIL = 'Detalle';
 
-// ---- API -----------------------------------------------------------------
-
-// text/plain keeps the request "simple", so the browser sends no CORS
-// preflight, which Apps Script can't answer
-async function api(action, args = {}) {
-  if (!settings.url || !settings.key) throw new Error('Faltan los Ajustes');
-  let response;
-  try {
-    response = await fetch(settings.url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ key: settings.key, action, ...args }),
-    });
-  } catch {
-    throw new Error('Sin conexión');
-  }
-  const data = await response.json().catch(() => null);
-  if (!data) throw new Error('Respuesta inválida de la API');
-  if (!data.ok) {
-    throw new Error(data.error === 'Unauthorized'
-      ? 'Clave incorrecta' : data.error);
-  }
-  return data;
-}
+let user = null;
+let categories = [];
 
 // ---- Formatting ----------------------------------------------------------
 
@@ -68,7 +40,7 @@ const shortDate = (date) => date.toLocaleDateString('es-AR',
   { day: '2-digit', month: '2-digit' });
 const escape = (text) => String(text).replace(/[&<>"']/g,
   (c) => `&#${c.charCodeAt(0)};`);
-const categoryOf = (name) => config.categories.find((c) => c.name === name)
+const categoryOf = (name) => categories.find((c) => c.name === name)
   || { name, emoji: name.charAt(0) || '•', color: '#52525b' };
 
 // ---- Toast ---------------------------------------------------------------
@@ -106,7 +78,7 @@ function go(screen) {
   current = screen;
   window.scrollTo(0, 0);
   showTabbar(true);
-  if (screen === 'month') loadMonth();
+  if (screen === 'month') renderMonth();
 }
 
 for (const tab of document.querySelectorAll('.tabbar button')) {
@@ -245,7 +217,7 @@ function flash(element, name) {
 amountInput.addEventListener('input', () => {
   let digits = digitsOf(amountInput.value);
   const box = amountInput.parentElement;
-  if (Number(digits) > config.maxAmount) {
+  if (Number(digits) > MAX_AMOUNT) {
     digits = lastDigits;
     flash(box, 'shake');
   } else if (digits !== lastDigits) {
@@ -261,12 +233,12 @@ amountInput.addEventListener('input', () => {
 const SKELETONS = 15;
 
 function renderCategories() {
-  if (!config.categories.length) {
+  if (!categories.length) {
     grid.innerHTML = '<div class="skeleton"></div>'.repeat(SKELETONS);
     return;
   }
   grid.innerHTML = '';
-  config.categories.forEach((c, index) => {
+  categories.forEach((c, index) => {
     const button = document.createElement('button');
     button.className = 'cat';
     button.textContent = c.emoji;
@@ -291,96 +263,13 @@ function choose(name) {
   refreshAdd();
 }
 
-// ---- Outbox --------------------------------------------------------------
+// ---- Writing -------------------------------------------------------------
 
-// An added expense is saved on the device and shown as done at once. It is
-// sent in the background, oldest first, and stays here until the API answers.
-// Its id lets the API ignore a row it already wrote.
-let outbox = store.get('outbox') || [];
-let sending = false;
-let warned = false;
-let retryTimer;
-// API errors that sending again can't fix
-const REJECTED = ['Unknown category', 'Invalid amount'];
-
-function setOutbox(items) {
-  outbox = items;
-  store.set('outbox', outbox);
-  const badge = $('outbox');
-  badge.hidden = !outbox.length;
-  badge.textContent = `${outbox.length} por enviar`;
-  if (current === 'month' && monthCache[shownMonth]) {
-    renderMonth(monthCache[shownMonth]);
-  }
+// A write shows at once from the device's copy; the promise only settles once
+// the server has it, so nothing waits for it. A refusal is told.
+function save(write) {
+  write.catch((error) => toast(`No se guardó: ${error.code}`, 'err'));
 }
-
-// An outbox item as a row of the month screen
-function pendingRow(item) {
-  return {
-    date: item.date,
-    detail: item.detail || 'Detalle',
-    category: item.category,
-    ars: item.amount,
-    status: 'Pagado',
-    pending: true,
-  };
-}
-
-// A sent row joins the saved month right away. A month fetched before it was
-// written is discarded and asked for again.
-function sent(item) {
-  const month = localMonth(new Date(item.date));
-  if (monthCache[month]) {
-    monthCache[month].unshift({ ...pendingRow(item), pending: false });
-    store.set('months', monthCache);
-  }
-  monthEdits++;
-  setOutbox(outbox.filter((other) => other.id !== item.id));
-  if (current === 'month') loadMonth();
-}
-
-// Sends the outbox. While the automatic run holds the sheet, the API writes
-// nothing and says so: it tries again in 3 seconds. After a failure it tries
-// again in 15, and only the first one is told.
-async function flush() {
-  if (sending) return;
-  sending = true;
-  clearTimeout(retryTimer);
-  let wait = 0;
-  while (outbox.length && !wait) {
-    const item = outbox[0];
-    try {
-      const result = await api('add', item);
-      if (result.busy) {
-        toast('Corrida automática en curso…');
-        wait = 3000;
-      } else {
-        warned = false;
-        sent(item);
-      }
-    } catch (error) {
-      if (REJECTED.includes(error.message)) {
-        setOutbox(outbox.filter((other) => other.id !== item.id));
-        toast(`No se guardó ${money(item.amount)} en ${item.category}`,
-          'err');
-      } else {
-        if (!warned) toast(`${error.message}: queda pendiente`, 'err');
-        warned = true;
-        wait = 15000;
-      }
-    }
-  }
-  sending = false;
-  if (wait) retryTimer = setTimeout(flush, wait);
-}
-
-window.addEventListener('online', flush);
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) return;
-  flush();
-  if (current === 'month') loadMonth();
-  else prefetchMonth();
-});
 
 addButton.addEventListener('click', (event) => {
   // detail 0 is a click from the keyboard (Enter, Space): it needs no touch
@@ -388,24 +277,30 @@ addButton.addEventListener('click', (event) => {
   pressedAdd = false;
   const value = Number(digitsOf(amountInput.value) || 0);
   if (!(value > 0) || !category) return;
-  if (!settings.url || !settings.key) {
-    toast('Faltan los Ajustes', 'err');
+  if (!user) {
+    toast('Falta iniciar sesión', 'err');
     return;
   }
-  setOutbox([...outbox, {
-    id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`,
-    date: new Date().toISOString(),
+  const now = new Date();
+  save(expenses.add({
+    month: localMonth(now),
+    date: now,
+    detail: $('detail').value.trim() || MANUAL_DETAIL,
     category,
-    amount: value,
-    detail: $('detail').value.trim(),
-  }]);
+    ars: value,
+    usd: null,
+    due: null,
+    status: 'Pagado',
+    note: '',
+    deleted: false,
+    updatedAt: serverTime(),
+  }));
   amountInput.value = '';
   amountInput.style.width = '';
   lastDigits = '';
   $('detail').value = '';
   setAdd('done');
   setTimeout(() => setAdd('idle'), 1600);
-  flush();
 });
 
 // Enter only finishes the field and closes the keyboard: adding is always
@@ -420,13 +315,11 @@ for (const field of [amountInput, $('detail')]) {
 
 // ---- Month screen --------------------------------------------------------
 
-let shownMonth = config.month || localMonth(new Date());
-// Every month seen is kept on the device, so it shows at once on the next
-// open; a fresh copy from the API replaces it when it arrives
-let monthCache = store.get('months') || {};
-// Bumped by each category change, so a fetch that started before it can't
-// bring back the old category
-let monthEdits = 0;
+let shownMonth = localMonth(new Date());
+// The rows of the shown month, newest first, or null until they arrive
+let monthRows = null;
+let monthError = '';
+let stopMonth = () => { };
 
 function localMonth(date) {
   const number = String(date.getMonth() + 1).padStart(2, '0');
@@ -440,77 +333,65 @@ function shiftMonth(month, by) {
 
 $('prev').addEventListener('click', () => {
   shownMonth = shiftMonth(shownMonth, -1);
-  loadMonth();
+  watchMonth();
 });
 $('next').addEventListener('click', () => {
   shownMonth = shiftMonth(shownMonth, 1);
-  loadMonth();
+  watchMonth();
 });
 
-// Months being asked for, so a screen opened meanwhile waits for the same
-// answer. A category change or a sent row makes the next one ask again.
-const requests = {};
-
-function fetchMonth(month) {
-  const key = `${month}:${monthEdits}`;
-  requests[key] ||= api('month', { month })
-    .finally(() => { delete requests[key]; });
-  return requests[key];
+// A Firestore document as a row of the month screen
+function toRow(doc) {
+  const data = doc.data();
+  const date = (value) => (value ? value.toDate() : null);
+  return {
+    ...data,
+    id: doc.id,
+    date: date(data.date),
+    due: date(data.due),
+    pending: doc.metadata.hasPendingWrites,
+  };
 }
 
-// Brings the current month before its screen is opened. A failure says
-// nothing: opening the screen asks again.
-async function prefetchMonth() {
-  const month = localMonth(new Date());
-  const edits = monthEdits;
-  try {
-    const data = await fetchMonth(month);
-    if (edits !== monthEdits) return;
-    monthCache[month] = data.rows;
-    store.set('months', monthCache);
-  } catch { }
+// Follows the shown month: the device's copy comes first, and every change,
+// local or from the server, draws the screen again
+function watchMonth() {
+  stopMonth();
+  monthRows = null;
+  monthError = '';
+  renderMonth();
+  if (!user) return;
+  stopMonth = expenses.where('month', '==', shownMonth).onSnapshot(
+    { includeMetadataChanges: true },
+    (snapshot) => {
+      // An empty copy on the device says nothing until the server answers
+      if (snapshot.empty && snapshot.metadata.fromCache
+        && navigator.onLine) return;
+      monthRows = snapshot.docs.map(toRow)
+        .filter((row) => !row.deleted)
+        .sort((a, b) => b.date - a.date);
+      renderMonth();
+    },
+    (error) => {
+      monthError = error.code === 'permission-denied'
+        ? 'Esta cuenta no tiene acceso' : error.message;
+      renderMonth();
+    });
 }
 
-async function loadMonth() {
-  const month = shownMonth;
-  const edits = monthEdits;
-  const cached = monthCache[month];
-  $('month-name').textContent = monthName(month);
-  $('month-loading').classList.add('on');
-  if (cached) {
-    renderMonth(cached);
-  } else {
-    $('month-total').textContent = '…';
+function renderMonth() {
+  $('month-name').textContent = monthName(shownMonth);
+  $('month-loading').classList.toggle('on', !monthRows && !monthError);
+  if (!monthRows) {
+    $('month-total').textContent = monthError ? '—' : '…';
     $('month-pending').textContent = '';
     $('breakdown').innerHTML = '';
-    $('rows').innerHTML = '<div class="skeleton"></div>'.repeat(4);
+    $('rows').innerHTML = monthError
+      ? `<p class="empty">${escape(monthError)}</p>`
+      : '<div class="skeleton"></div>'.repeat(4);
+    return;
   }
-  try {
-    const data = await fetchMonth(month);
-    if (edits !== monthEdits) return;
-    const changed = JSON.stringify(data.rows) !== JSON.stringify(cached);
-    monthCache[month] = data.rows;
-    store.set('months', monthCache);
-    if (changed && month === shownMonth) renderMonth(data.rows);
-  } catch (error) {
-    if (month !== shownMonth) return;
-    // With a saved copy on screen, only a toast says the refresh failed
-    if (cached) return toast(error.message, 'err');
-    $('rows').innerHTML = `<p class="empty">${escape(error.message)}</p>`;
-    $('month-total').textContent = '—';
-  } finally {
-    // An older month's answer doesn't hide the bar of the one on screen
-    if (month === shownMonth) $('month-loading').classList.remove('on');
-  }
-}
-
-function renderMonth(saved) {
-  // Rows still to be sent show on top and count in the totals
-  const rows = [
-    ...outbox.filter((item) => localMonth(new Date(item.date)) === shownMonth)
-      .map(pendingRow).reverse(),
-    ...saved,
-  ];
+  const rows = monthRows;
   const total = rows.reduce((sum, row) => sum + row.ars, 0);
   const pending = rows.filter((row) => row.status === 'Pagar')
     .reduce((sum, row) => sum + row.ars, 0);
@@ -547,23 +428,23 @@ function renderMonth(saved) {
   let lastDay = '';
   let html = '';
   rows.forEach((row, index) => {
-    const date = new Date(row.date);
+    const { date } = row;
     const day = date.toDateString();
     if (day !== lastDay) {
       html += `<p class="day">${escape(dayName(date))}</p>`;
       lastDay = day;
     }
     const c = categoryOf(row.category);
-    const due = row.due ? ` · vence ${shortDate(new Date(row.due))}` : '';
+    const due = row.due ? ` · vence ${shortDate(row.due)}` : '';
     let pill = row.status === 'Pagar'
       ? '<span class="pill pay">A pagar</span>' : '';
     if (row.pending) pill = '<span class="pill pay">Enviando</span>';
     const extra = row.usd ? ` · ${usd(row.usd)}` : '';
     const delay = Math.min(index, 12) * 30;
     html += `<div class="row" style="animation-delay:${delay}ms">
-      <button class="badge" data-row="${row.row || ''}"
+      <button class="badge" data-row="${row.id}"
         style="background:${c.color}"
-        aria-label="Cambiar categoría: ${escape(c.name)}">${c.emoji}</button>
+        aria-label="Editar: ${escape(row.detail)}">${c.emoji}</button>
       <span class="text"><b>${escape(row.detail)}</b>
         <span>${escape(row.category)}${due}${extra}</span></span>
       <span class="right"><span class="amount">${money(row.ars)}</span><br>
@@ -573,67 +454,92 @@ function renderMonth(saved) {
   $('rows').innerHTML = html;
 }
 
-// ---- Category picker -----------------------------------------------------
+// ---- Row editor ----------------------------------------------------------
 
-// Tapping a row's icon opens a sheet with every category. Picking one only
-// marks it; Confirmar moves the row's amount to that column in the sheet.
+// Tapping a row's icon opens a sheet to change its detail, amount, category
+// and status, or to delete it
 const picker = $('picker');
 const confirmButton = $('picker-confirm');
+const editDetail = $('edit-detail');
+const editAmount = $('edit-amount');
+const editPaid = $('edit-paid');
+const deleteButton = $('edit-delete');
 let pickerRow = null;
 let pickerChoice = '';
 
 $('rows').addEventListener('click', (event) => {
   const badge = event.target.closest('.badge');
-  if (!badge) return;
-  const rows = monthCache[shownMonth];
-  // A row not sent or not reloaded yet has no sheet number to move
-  const number = Number(badge.dataset.row);
-  if (rows && number) openPicker(rows.find((row) => row.row === number));
+  if (!badge || !monthRows) return;
+  const row = monthRows.find((r) => r.id === badge.dataset.row);
+  if (row) openPicker(row);
 });
 
 function openPicker(row) {
-  // Rows without a category column (a manual edit in the sheet) can't move
-  if (!row || !row.category || !row.row) return;
-  $('picker-title').innerHTML =
-    `Cambiar categoría<span>${escape(row.detail)} · ${money(row.ars)}</span>`;
+  pickerRow = row;
+  editDetail.value = row.detail;
+  editAmount.value = row.ars;
+  editPaid.checked = row.status === 'Pagado';
+  deleteButton.textContent = 'Borrar';
+  delete deleteButton.dataset.armed;
   const grid = $('picker-grid');
   grid.innerHTML = '';
   grid.classList.add('has-choice');
-  config.categories.forEach((c, index) => {
+  categories.forEach((c, index) => {
     const button = document.createElement('button');
     button.className = 'cat';
     button.textContent = c.emoji;
     button.style.background = c.color;
     button.style.animationDelay = `${index * 20}ms`;
     button.setAttribute('aria-label', c.name);
-    button.setAttribute('aria-pressed', String(c.name === row.category));
     button.addEventListener('click', () => pick(c.name));
     grid.appendChild(button);
   });
-  pickerRow = row;
   pick(row.category);
   picker.hidden = false;
   showTabbar(false);
 }
 
-// Marks a category and says where the row would go. Confirmar only works
-// for a category other than the row's own.
 function pick(name) {
   pickerChoice = name;
   for (const button of $('picker-grid').children) {
     button.setAttribute('aria-pressed',
       String(button.getAttribute('aria-label') === name));
   }
-  const changed = name !== pickerRow.category;
-  $('picker-choice').textContent =
-    changed ? `${pickerRow.category} → ${name}` : pickerRow.category;
-  confirmButton.disabled = !changed;
+  $('picker-choice').textContent = name;
+}
+
+function update(id, changes) {
+  save(expenses.doc(id).update({ ...changes, updatedAt: serverTime() }));
 }
 
 confirmButton.addEventListener('click', () => {
-  if (pickerRow && pickerChoice !== pickerRow.category) {
-    recategorize(pickerRow, pickerChoice);
+  const ars = Number(editAmount.value);
+  if (!(ars > 0)) {
+    toast('Monto inválido', 'err');
+    return;
   }
+  const changes = {
+    detail: editDetail.value.trim() || MANUAL_DETAIL,
+    category: pickerChoice,
+    ars,
+    status: editPaid.checked ? 'Pagado' : 'Pagar',
+  };
+  // The conversion note only holds for the amount it explains
+  if (ars !== pickerRow.ars) changes.note = '';
+  update(pickerRow.id, changes);
+  closePicker();
+});
+
+// Deleting takes two taps. The row is only marked, so the next export
+// removes it from the sheet too.
+deleteButton.addEventListener('click', () => {
+  if (!deleteButton.dataset.armed) {
+    deleteButton.dataset.armed = 'yes';
+    deleteButton.textContent = 'Tocá de nuevo para borrar';
+    return;
+  }
+  update(pickerRow.id, { deleted: true });
+  closePicker();
 });
 
 function closePicker() {
@@ -648,71 +554,18 @@ picker.addEventListener('click', (event) => {
   if (event.target === picker) closePicker();
 });
 
-// The row changes on screen right away and goes back if the API refuses
-async function recategorize(picked, to) {
-  closePicker();
-  const month = shownMonth;
-  // A fresh copy may have replaced the rows while the picker was open
-  const row = monthCache[month]
-    .find((r) => r.row === picked.row) || picked;
-  const from = row.category;
-  if (to === from) return;
-  monthEdits++;
-  row.category = to;
-  store.set('months', monthCache);
-  renderMonth(monthCache[month]);
-  try {
-    let result;
-    do {
-      result = await api('recategorize',
-        { month, row: row.row, detail: row.detail, from, to });
-      if (result.busy) {
-        toast('Corrida automática en curso…');
-        await new Promise((resolve) => setTimeout(resolve, 3000));
-      }
-    } while (result.busy);
-    toast(`Movido a ${to}`);
-  } catch (error) {
-    row.category = from;
-    store.set('months', monthCache);
-    if (shownMonth === month) renderMonth(monthCache[month]);
-    toast(error.message, 'err');
-  }
-}
-
 // ---- Settings screen -----------------------------------------------------
 
-$('api-url').value = settings.url;
-$('api-key').value = settings.key;
+const showAuthError = (error) => {
+  $('settings-msg').textContent = error.message;
+};
 
-$('save-settings').addEventListener('click', async () => {
-  const message = $('settings-msg');
-  const url = $('api-url').value.trim();
-  const key = $('api-key').value.trim();
-  // Each field says what is wrong with it, since the two are easy to swap
-  const problem = !url ? 'Falta la URL de la API'
-    : !/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)
-      ? 'La URL tiene que ser la de Apps Script, terminada en /exec'
-      : !key ? 'Falta la clave'
-        : /^https?:/.test(key) ? 'En Clave va la API_KEY, no una URL'
-          : '';
-  if (problem) {
-    message.textContent = problem;
-    return;
-  }
-  settings = { url, key };
-  store.set('settings', settings);
-  message.textContent = 'Probando…';
-  try {
-    await refreshConfig();
-    flush();
-    message.textContent = '';
-    toast('Conectado');
-    go('add');
-  } catch (error) {
-    message.textContent = error.message;
-  }
+$('sign-in').addEventListener('click', () => {
+  auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider())
+    .catch(showAuthError);
 });
+$('sign-out').addEventListener('click', () => auth.signOut());
+auth.getRedirectResult().catch(showAuthError);
 
 // When the page being shown was published
 function renderPublished() {
@@ -728,33 +581,43 @@ function renderPublished() {
 
 // ---- Start ---------------------------------------------------------------
 
-// Categories come from the API and are kept, so the grid shows at once and
-// offline. A fresh copy is fetched in the background, and the grid is only
-// redrawn if the categories changed, so its animation doesn't play twice.
-async function refreshConfig() {
-  const data = await api('config');
-  const changed = JSON.stringify(data.categories)
-    !== JSON.stringify(config.categories);
-  config = {
-    categories: data.categories,
-    maxAmount: data.maxAmount,
-    month: data.month,
-  };
-  store.set('config', config);
-  shownMonth = config.month;
-  if (changed) renderCategories();
+let stopConfig = () => { };
+
+// Categories come from the document the script keeps, and show from the
+// device's copy
+function watchConfig() {
+  stopConfig = db.doc('meta/config').onSnapshot((doc) => {
+    const next = doc.exists ? doc.data().categories : [];
+    // Redrawn only on a change, so the grid's animation doesn't play twice
+    if (JSON.stringify(next) === JSON.stringify(categories)) return;
+    categories = next;
+    renderCategories();
+    renderMonth();
+  }, (error) => toast(error.code, 'err'));
 }
 
 renderCategories();
 renderPublished();
-setOutbox(outbox);
-if (!settings.url || !settings.key) {
-  go('settings');
-} else {
-  refreshConfig().catch((error) => toast(error.message, 'err'));
-  prefetchMonth();
-  flush();
-}
+renderMonth();
+
+auth.onAuthStateChanged((signedIn) => {
+  user = signedIn;
+  $('sign-in').hidden = !!user;
+  $('sign-out').hidden = !user;
+  $('account').textContent = user ? user.email : 'Sin sesión';
+  stopConfig();
+  if (user) {
+    watchConfig();
+    watchMonth();
+    if (current === 'settings') go('add');
+  } else {
+    stopMonth();
+    categories = [];
+    monthRows = null;
+    renderCategories();
+    go('settings');
+  }
+});
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => { });

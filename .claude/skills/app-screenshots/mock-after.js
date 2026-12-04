@@ -2,12 +2,15 @@
 // Agregar form with a demo expense.
 'use strict';
 
-if (new URLSearchParams(location.search).get('screen') === 'month') {
-  go('month');
-} else {
-  choose('Supermercado');
-  const amount = $('amount');
-  amount.value = '45800';
-  amount.dispatchEvent(new Event('input'));
-  $('detail').value = 'Verdulería';
-}
+// Waits for the stubbed sign-in and categories
+setTimeout(() => {
+  if (new URLSearchParams(location.search).get('screen') === 'month') {
+    go('month');
+  } else {
+    choose('Supermercado');
+    const amount = $('amount');
+    amount.value = '45800';
+    amount.dispatchEvent(new Event('input'));
+    $('detail').value = 'Verdulería';
+  }
+}, 100);

@@ -16,5 +16,12 @@ jsconfig.json
 # Account the deploy must run as
 .env
 
+# Holds the owner's email
+firestore.rules
+
+# Holds the Firebase project's ID
+.firebaserc
+.firebase/
+
 # Browser steps setup.sh already finished
 .setup-done

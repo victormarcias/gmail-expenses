@@ -11,9 +11,9 @@
 
 [English](README.md)
 
-📧 Google Apps Script que lee los mails de gastos de Gmail cada hora y los
-escribe en una Google Sheet, una fila por transacción. Hecho para Argentina:
-montos como `$ 12.345,67`, dólar cripto / blue, remitentes locales.
+📧 Google Apps Script que lee los mails de gastos de Gmail cada hora, guarda una
+fila por transacción en Firestore y las exporta a una Google Sheet. Hecho para
+Argentina: montos como `$ 12.345,67`, dólar cripto / blue, remitentes locales.
 
 Solo lee el cuerpo del mail, nunca los PDF adjuntos.
 
@@ -37,6 +37,8 @@ celular, con una app instalable que muestra los totales del mes (ver
 
 ## La planilla
 
+La planilla es un export de Firestore: cada corrida reescribe las pestañas
+de los meses que cambiaron, así que lo editado en la planilla se pierde.
 Una pestaña por mes (`2026-11`). Con las categorías por defecto, las columnas
 son `Fecha`, `Detalle`, `Hogar`, `Suscripciones`, `Tarjetas`, `Compras`,
 `Delivery`, `Supermercado`, `Salud`, `Mascotas`, `Gustitos`, `Vacaciones`,
@@ -50,22 +52,22 @@ son `Fecha`, `Detalle`, `Hogar`, `Suscripciones`, `Tarjetas`, `Compras`,
 - Un mail del mismo hilo que llega dentro de `ADJUSTED_RECEIPT_HOURS` de un
   recibo anterior del mismo remitente (un recibo ajustado) no agrega fila:
   queda el primer monto.
-- Una fila con el mismo remitente, vencimiento y total que otra ya escrita en
-  su pestaña (una factura o resumen enviado dos veces) no se vuelve a escribir.
+- Una fila con el mismo remitente, vencimiento y total que otra ya guardada
+  en su mes (una factura o resumen enviado dos veces) no se vuelve a guardar.
 - `USD`: el monto original de los cargos en USD. La misma fila tiene también el
   monto en pesos en su categoría, al dólar que fija `USD_RATE` (cripto por
   defecto) de [DolarApi](https://dolarapi.com).
   La cotización usada está en la nota de la celda; si DolarApi está caída,
   se usa la última que funcionó y la nota lo aclara.
   La conversión es una referencia a la cotización del día de la corrida, no
-  el monto realmente pagado: el monto real en pesos se copia a mano al
+  el monto realmente pagado: el monto real en pesos se escribe en la app al
   conocerlo.
 - Un mail con un monto en pesos y otro en USD (un resumen con ambos saldos, de
   algunos bancos) da dos filas: una con el saldo en pesos y otra con el saldo
   en USD y su conversión.
 - `Vencimiento`: fecha de vencimiento de facturas y resúmenes.
-- `Estado`: desplegable Pagar / Pagado. Los resúmenes de tarjeta y los avisos
-  de vencimiento entran como Pagar; pasalos a mano a Pagado cuando los pagues.
+- `Estado`: Pagar / Pagado. Los resúmenes de tarjeta y los avisos de
+  vencimiento entran como Pagar; marcalos Pagado en la app.
 - Pagos: las facturas de la casa y de teléfono/internet entran como Pagar.
   Muchos servicios no mandan confirmación de pago, así que marcalos Pagado a
   mano. Cada confirmación de pago o transferencia de un remitente de `PAYMENTS`
@@ -78,8 +80,7 @@ son `Fecha`, `Detalle`, `Hogar`, `Suscripciones`, `Tarjetas`, `Compras`,
   `Otros`, salvo que se conozca al destinatario; se nombran con el destinatario
   del asunto, o con el remitente. Si se pagó con tarjeta de crédito, no agrega
   nada: ya está en el resumen.
-- Fila `TOTAL` al final: sumas de cada categoría y de `USD`. Se rearma en cada
-  corrida, así que las filas agregadas a mano se incluyen.
+- Fila `TOTAL` al final: sumas de cada categoría y de `USD`.
 
 ## Mails
 
@@ -115,19 +116,17 @@ porque se asume que se pagan con débito o dinero en cuenta.
 [web/](web) es una app instalable (PWA) con tres pantallas:
 
 - **Agregar:** elegís la categoría, escribís el precio y tocás Agregar.
-  Escribe una fila `Pagado` en la pestaña del mes actual, con el campo
-  Detalle como detalle (`Detalle` si no se edita). Los montos de más de
-  1.000.000 se rechazan, para atajar un cero de más tipeado por error.
-  El gasto se muestra como agregado al instante y se envía por atrás: hasta
-  que la planilla lo tiene, queda guardado en el teléfono, contado como "por
-  enviar" y se reintenta.
+  Guarda un gasto `Pagado` en el mes actual, con el campo Detalle como
+  detalle (`Detalle` si no se edita). Los montos de más de 1.000.000 se
+  rechazan, para atajar un cero de más tipeado por error.
 - **Mes:** el total del mes, lo que falta pagar, una barra por categoría y
   cada fila por día. Las flechas cambian de mes. Tocar el ícono de una fila
-  abre un selector de categoría: con Confirmar, el monto pasa a esa
-  columna.
-- **Ajustes:** la URL y la clave de la API, y cuándo se publicó la app.
+  abre su editor: detalle, monto, categoría, Pagado y borrar.
+- **Ajustes:** iniciar sesión con Google, y cuándo se publicó la app.
 
-Tirar hacia abajo desde arriba de cualquier pantalla recarga la app.
+La app funciona offline: guarda los datos en el celular y envía lo escrito
+cuando vuelve la conexión. Tirar hacia abajo desde arriba de cualquier
+pantalla la recarga.
 
 <p align="center">
   <img src="docs/app-add.png" alt="Pantalla Agregar: monto, grilla de
@@ -137,28 +136,18 @@ Tirar hacia abajo desde arriba de cualquier pantalla recarga la app.
   pagar, una barra por categoría y las filas del día" width="240">
 </p>
 
-La aloja GitHub Pages (`.github/workflows/pages.yml` publica `web/` en cada
-cambio). El script es solo su API ([WebApp.gs](source/WebApp.gs)): una web
-app que cualquiera puede alcanzar, y que solo responde a pedidos con la
-clave. Para instalarla en el celular:
-
-1. En el proyecto de Apps Script, agregá la Script Property `API_KEY` con un
-   valor largo y aleatorio (`openssl rand -hex 24`).
-2. Corré `./deploy.sh`. Sube el código, crea la web app y copia su URL
-   (termina en `/exec`).
-3. Abrí la URL de Pages en Safari y después *Compartir → Agregar a pantalla
-   de inicio*.
-4. Abrí la app desde la pantalla de inicio y pegá la URL y la clave en
-   Ajustes. Quedan guardadas solo en el celular.
-
-Cada `./deploy.sh` publica una versión nueva de la API, y la URL no cambia.
+La sirve Firebase Hosting, y `firestore.rules` (ignorado por git, template
+[firestore.rules.example](firestore.rules.example)) deja leer y escribir solo
+al dueño. Para instalarla en el celular, corré `./deploy.sh`, abrí en Safari
+la URL que imprime, *Compartir → Agregar a pantalla de inicio*, e iniciá
+sesión desde Ajustes.
 
 ## Arquitectura
 
 <p align="center">
   <img src="docs/architecture.svg" alt="Arquitectura: Gmail y un schedule
-  alimentan el mail scanner, el parser y el sheet writer en Apps Script, que
-  escriben en Google Sheets; la app de gastos agrega filas por la web API">
+  alimentan el mail scanner, el parser y el store en Apps Script, que guarda
+  en Firestore y exporta a Google Sheets; la app de gastos usa Firestore">
 </p>
 
 ## Instalación
@@ -170,8 +159,8 @@ Necesita [Node.js](https://nodejs.org). Desde el repo, corré:
 ```
 
 Instala [clasp](https://github.com/google/clasp) (la CLI de Google para Apps
-Script), crea el proyecto de Apps Script y sube el código, y después abre cada
-página donde hay que hacer algo a mano:
+Script) y la CLI de Firebase, crea el proyecto de Apps Script y sube el código,
+y después abre cada página donde hay que hacer algo a mano:
 
 1. Activar la Apps Script API.
 2. Crear la planilla y pegar su URL.
@@ -181,7 +170,12 @@ página donde hay que hacer algo a mano:
    <img src="docs/script-properties.png" alt="Script Properties con una
    propiedad FILE_ID" width="480">
 
-4. Correr `install()` desde el editor y aceptar los permisos. Crea el trigger
+4. Crear el proyecto de Firebase, con Firestore, login con Google y una web
+   app.
+5. Conectarlo con Apps Script: agregar `FIREBASE_PROJECT_ID` en Script
+   Properties, cambiar el script al proyecto de Google Cloud de Firebase y
+   activar las APIs de Gmail, Sheets y Firestore.
+6. Correr `install()` desde el editor y aceptar los permisos. Crea el trigger
    que llama a `run()` cada `RUN_EVERY_HOURS`.
 
    <img src="docs/run-function.png" alt="Menú de funciones del editor de
@@ -194,10 +188,10 @@ Se puede correr de nuevo en cualquier momento: saltea lo que ya está hecho.
 Los pasos del browser que terminó quedan en `.setup-done` (ignorado por git);
 borrarlo los repite.
 
-Después, cada cambio sube con `./deploy.sh` (inicia sesión de su propio
-usuario de `clasp` como `CLASP_ACCOUNT` de `.env` si hace falta, corre
-`clasp push` y actualiza la web app). Antes copiá `.env.example` a `.env`. Para
-procesar de inmediato, corré `run()` desde el editor.
+Después, cada cambio sube con `./deploy.sh` (inicia sesión como
+`CLASP_ACCOUNT` de `.env` si hace falta, corre `clasp push` y publica la app
+y las reglas). Antes copiá `.env.example` a `.env`. Para procesar de
+inmediato, corré `run()` desde el editor.
 
 > ⚠️ Editá en local, no en el editor web: `clasp push` pisa lo que se haya
 > cambiado ahí.

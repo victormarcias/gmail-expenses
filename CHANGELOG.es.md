@@ -39,6 +39,12 @@ Las versiones son `<años desde 2026>.<mes>.<parche>`: 0.11.0 es noviembre de
 
 ### Cambiado
 
+- **Datos:** los gastos viven en Firestore. La planilla es un export que cada
+  corrida reescribe en los meses que cambiaron.
+- **Carga manual:** la app lee y escribe en Firestore, con login de Google, y
+  la sirve Firebase Hosting. Mes se ve al instante y se actualiza en vivo, y
+  se puede editar monto, detalle y estado de una fila, o borrarla. Se quita
+  la API de Apps Script.
 - **Categorías:** `Ocio` ahora es `Gustitos`, así que hay que renombrar su
   encabezado en las pestañas mensuales existentes. Mascotas y Otros tienen
   colores nuevos en el botón, y Mascotas un emoji nuevo.

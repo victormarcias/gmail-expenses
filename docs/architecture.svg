@@ -79,14 +79,15 @@ svg text { font-family: var(--sans); fill: var(--fg); }
 <g>
   <rect x="320" y="370" width="240" height="70" rx="10"
     style="fill: var(--logic-bg); stroke: var(--logic); stroke-width: 2"/>
-  <text class="t" x="336" y="400">Sheet writer</text>
-  <text class="s" x="336" y="422">adds rows to the month</text>
+  <text class="t" x="336" y="400">Store and export</text>
+  <text class="s" x="336" y="422">saves rows, writes tabs</text>
 </g>
 <g>
   <rect x="320" y="490" width="240" height="70" rx="10"
-    style="fill: var(--logic-bg); stroke: var(--logic)"/>
-  <text class="t" x="336" y="520">Web API</text>
-  <text class="s" x="336" y="542">serves the expense app</text>
+    style="fill: var(--data-bg); stroke: var(--data); stroke-width: 1.5;
+    stroke-dasharray: 6 4"/>
+  <text class="t" x="336" y="520">Firestore</text>
+  <text class="s" x="336" y="542">every expense</text>
 </g>
 
 <g>
@@ -137,13 +138,14 @@ svg text { font-family: var(--sans); fill: var(--fg); }
 <path class="a" d="M440 310V370" marker-end="url(#ar)"/>
 <text class="lbl halo" x="450" y="344">rows</text>
 <path class="a" d="M560 405H920" marker-end="url(#ar)"/>
-<path class="a" d="M440 490V440" marker-end="url(#ar)"/>
-<text class="lbl halo" x="450" y="470">manual rows</text>
+<path class="a" d="M440 490V440" marker-start="url(#ar)"
+  marker-end="url(#ar)"/>
+<text class="lbl halo" x="450" y="470">expenses</text>
 
 <!-- data -->
 <path class="a" d="M600 135H560" marker-end="url(#ar)"/>
 <path class="a" d="M600 275H560" marker-end="url(#ar)"/>
-<path class="a" d="M600 525H560" marker-end="url(#ar)"/>
+<path class="a" d="M600 525H580V425H560" marker-end="url(#ar)"/>
 
 <!-- build -->
 <path class="a d" d="M580 630V580" marker-end="url(#ar)"/>

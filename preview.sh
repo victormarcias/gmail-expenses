@@ -1,9 +1,10 @@
 #!/bin/bash
-# Serves web/ on http://localhost:8080 and opens it. Ctrl+C stops it.
+# Serves web/ on http://localhost:8080 with the Firebase project's
+# configuration, and opens it. Ctrl+C stops it.
 # Usage: ./preview.sh [port]
 
-cd "$(dirname "$0")/web" || exit 1
+cd "$(dirname "$0")" || exit 1
 PORT="${1:-8080}"
 
-(sleep 1 && open "http://localhost:$PORT") &
-python3 -m http.server "$PORT"
+(sleep 3 && open "http://localhost:$PORT") &
+firebase serve --only hosting --port "$PORT"

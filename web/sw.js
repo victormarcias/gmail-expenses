@@ -1,7 +1,7 @@
 // Gmail Expenses: service worker. Keeps the app's own files so it opens
 // offline. Online, each file comes fresh from the network, so a new version
 // shows at once; the kept copy is used only when the network fails. Requests
-// to the API (other origins) are never touched.
+// to other origins are never touched. The Firebase SDK files are kept too.
 'use strict';
 
 const CACHE = 'gastos';
@@ -13,6 +13,10 @@ const FILES = [
   'manifest.webmanifest',
   'icons/apple-touch-icon.png',
   'icons/icon-192.png',
+  '/__/firebase/12.6.0/firebase-app-compat.js',
+  '/__/firebase/12.6.0/firebase-auth-compat.js',
+  '/__/firebase/12.6.0/firebase-firestore-compat.js',
+  '/__/firebase/init.js',
 ];
 
 self.addEventListener('install', (event) => {
@@ -26,8 +30,9 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-  if (request.method !== 'GET'
-    || new URL(request.url).origin !== self.location.origin) return;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== self.location.origin
+    || url.pathname.startsWith('/__/auth/')) return;
 
   event.respondWith(caches.open(CACHE).then(async (cache) => {
     try {

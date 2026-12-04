@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Gmail Expenses: guided setup. Installs clasp, creates (or links) the Apps
-# Script project, uploads the code and walks through the steps that can only
-# be done in the browser. Safe to run again: it skips what's already done.
+# Gmail Expenses: guided setup. Installs clasp and the Firebase CLI, creates
+# (or links) the Apps Script project, uploads the code and walks through the
+# steps that can only be done in the browser. Safe to run again: it skips what's already done.
 # author: @victormarcias
 #
 # Usage: ./scripts/setup.sh
@@ -57,6 +57,13 @@ if command -v clasp >/dev/null; then
 else
   info "Installing it with npm…"
   npm install -g @google/clasp
+fi
+
+if command -v firebase >/dev/null; then
+  info "Firebase CLI installed ($(firebase --version))."
+else
+  info "Installing the Firebase CLI with npm…"
+  npm install -g firebase-tools
 fi
 
 # Its own named clasp user, so other projects' sessions are left alone
@@ -127,7 +134,46 @@ else
   mark_done "sheet $(script_id)"
 fi
 
-# 4. The trigger ---------------------------------------------------------------
+# 4. Firebase ------------------------------------------------------------------
+
+step "Firebase project"
+if [[ -f .firebaserc ]]; then
+  info "Linked."
+else
+  info "Create a project with the same Google account, without Analytics."
+  info "In it: create the Firestore database (production mode), turn on the"
+  info "Google provider in Authentication, and add a web app."
+  open_url "https://console.firebase.google.com"
+  read -rp "  Paste the project ID: " project
+  [[ -n "$project" ]] || fail "The project ID is needed."
+  sed "s/your-project-id/$project/" .firebaserc.example > .firebaserc
+fi
+project=$(sed -nE 's/.*"default" *: *"([^"]+)".*/\1/p' .firebaserc)
+
+if [[ ! -f firestore.rules ]]; then
+  read -rp "  Google account that signs in to the app: " owner
+  [[ -n "$owner" ]] || fail "The account is needed."
+  sed "s/OWNER@example.com/$owner/" firestore.rules.example \
+    > firestore.rules
+fi
+
+step "Connecting Apps Script to Firebase"
+if done_before "firebase $(script_id) $project"; then
+  info "Already connected."
+else
+  info "1. In Script Properties, add FIREBASE_PROJECT_ID."
+  info "2. In Project Settings → Google Cloud Platform project, change it"
+  info "   to the Firebase project's number. Its OAuth consent screen has"
+  info "   to be set up, and published (In production)."
+  info "3. Turn on the Gmail, Sheets and Firestore APIs in that project."
+  copy "$project"
+  open_url "https://script.google.com/home/projects/$(script_id)/settings"
+  open_url "https://console.cloud.google.com/apis/library?project=$project"
+  pause
+  mark_done "firebase $(script_id) $project"
+fi
+
+# 5. The trigger ---------------------------------------------------------------
 
 step "Trigger"
 if done_before "trigger $(script_id)"; then
@@ -140,5 +186,5 @@ else
   mark_done "trigger $(script_id)"
 fi
 
-printf '\n%s✔ Done.%s From now on, every change is a clasp push.\n' \
+printf '\n%s✔ Done.%s Publish the app with ./deploy.sh\n' \
   "$bold" "$reset"

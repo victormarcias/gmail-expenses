@@ -1,5 +1,6 @@
-// Gmail Expenses: reads expense emails every hour and writes one row per
-// transaction into a Google Sheet, one tab per month.
+// Gmail Expenses: reads expense emails every hour, saves one row per
+// transaction in Firestore and exports them to a Google Sheet, one tab per
+// month.
 // author: @victormarcias
 //
 // Usage (from the Apps Script editor):
@@ -42,7 +43,7 @@ function run() {
     const spreadsheet = openSpreadsheet();
     const label = labelId();
     const deadline = Date.now() + TIME_BUDGET_MS;
-    const rows = [];
+    const entries = [];
     const handled = [];
 
     // Unreadable emails are labeled too: the log is the only trace of them
@@ -51,21 +52,19 @@ function run() {
         const email = `${logName(source, message)} "${message.getSubject()}"`;
         console.error(`${email}: ${result.review}`);
       } else {
-        rows.push(...result.rows);
+        result.rows.forEach((row, index) => {
+          entries.push({ id: `${id}-${index}`, row });
+        });
       }
       handled.push(id);
     }, deadline).finished;
 
-    // Rows first, labels after: if writing fails, the emails stay unlabeled
+    // Rows first, labels after: if saving fails, the emails stay unlabeled
     // and the next run retries them instead of losing them.
-    const byTab = {};
-    rows.forEach((row) => {
-      const tab = rowTab(row);
-      (byTab[tab] = byTab[tab] || []).push(row);
-    });
-    Object.keys(byTab).forEach(
-      (tab) => writeRows(spreadsheet, tab, byTab[tab]));
+    saveRows(entries);
     markMessages(handled, label);
+    saveConfig();
+    exportSheet(spreadsheet);
 
     if (!finished) {
       console.warn(`Time budget reached after ${handled.length} emails: `
