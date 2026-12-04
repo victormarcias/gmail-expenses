@@ -18,6 +18,8 @@ and 1.1.0 is January 2027. An extra release within a month bumps the patch.
   the category after adding and shows it in its color. The tab bar only hides
   with the keyboard open, the amount is easier to see, sign-in is the white
   Google button and Ajustes reads `Último build`.
+- **Manual entry:** a change to a row of Mes doesn't replay the animations
+  of the bars and rows.
 - **Categories:** `Business`, a manual entry category with its own
   column.
 - **Manual entry:** the Agregar screen fits any phone: the category buttons

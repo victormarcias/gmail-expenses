@@ -20,6 +20,8 @@ Las versiones son `<años desde 2026>.<mes>.<parche>`: 0.11.0 es noviembre de
   barra de pestañas solo se oculta con el teclado abierto, el monto se ve
   mejor, el inicio de sesión es el botón blanco de Google y Ajustes dice
   `Último build`.
+- **Carga manual:** un cambio en una fila de Mes no repite las animaciones de
+  las barras ni de las filas.
 - **Categorías:** `Business`, una categoría de carga manual con su
   propia columna.
 - **Carga manual:** la pantalla Agregar entra en cualquier teléfono: los

@@ -246,6 +246,7 @@ svg {
   transform-origin: left; animation: grow .6s var(--ease) backwards;
 }
 @keyframes grow { from { transform: scaleX(0); } }
+.still .bar i, .still .row { animation: none; }
 .amount { font-variant-numeric: tabular-nums; font-weight: 600; }
 
 .rows { display: grid; gap: 8px; }

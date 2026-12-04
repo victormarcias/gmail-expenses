@@ -89,7 +89,12 @@ function go(screen) {
   }
   current = screen;
   window.scrollTo(0, 0);
-  if (screen === 'month') renderMonth();
+  if (screen === 'month') {
+    // Showing the screen plays the animations again
+    $('breakdown').classList.remove('still');
+    $('rows').classList.remove('still');
+    renderMonth();
+  }
 }
 
 for (const tab of document.querySelectorAll('.tabbar button')) {
@@ -397,12 +402,30 @@ function watchMonth() {
     });
 }
 
+// Writes a list of the Mes screen only when it changed. Its animation plays
+// for a month just shown, not for changes to it.
+function draw(element, html) {
+  if (element.drawn === html) return;
+  element.classList.toggle('still', element.month === shownMonth);
+  element.drawn = html;
+  element.month = shownMonth;
+  element.innerHTML = html;
+}
+
+// The next draw() writes and animates again
+function forget(element) {
+  element.drawn = element.month = null;
+  element.classList.remove('still');
+}
+
 function renderMonth() {
   $('month-name').textContent = monthName(shownMonth);
   $('month-loading').classList.toggle('on', !monthRows && !monthError);
   if (!monthRows) {
     $('month-total').textContent = monthError ? '—' : '…';
     $('month-pending').textContent = '';
+    forget($('breakdown'));
+    forget($('rows'));
     $('breakdown').innerHTML = '';
     $('rows').innerHTML = monthError
       ? `<p class="empty">${escape(monthError)}</p>`
@@ -425,7 +448,7 @@ function renderMonth() {
   }
   const sorted = Object.entries(byCategory).sort((a, b) => b[1] - a[1]);
   const max = sorted.length ? sorted[0][1] : 1;
-  $('breakdown').innerHTML = sorted.map(([name, sum], index) => {
+  draw($('breakdown'), sorted.map(([name, sum], index) => {
     const c = categoryOf(name);
     return `<div class="bar-row">
       <span>${c.emoji}</span>
@@ -435,10 +458,10 @@ function renderMonth() {
       </span>
       <span class="amount">${money(sum)}</span>
     </div>`;
-  }).join('');
+  }).join(''));
 
   if (!rows.length) {
-    $('rows').innerHTML = '<p class="empty">Sin gastos este mes</p>';
+    draw($('rows'), '<p class="empty">Sin gastos este mes</p>');
     return;
   }
 
@@ -471,7 +494,7 @@ function renderMonth() {
       </div>
     </div>`;
   });
-  $('rows').innerHTML = html;
+  draw($('rows'), html);
 }
 
 // ---- Row editor ----------------------------------------------------------
