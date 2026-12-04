@@ -13,6 +13,13 @@ Las versiones son `<años desde 2026>.<mes>.<parche>`: 0.11.0 es noviembre de
 
 ### Agregado
 
+- **Carga manual:** deslizar una fila de Mes a la izquierda la borra, con
+  opción de deshacer, y deslizar el editor hacia abajo lo cierra.
+- **Carga manual:** tocar cualquier parte de una fila abre su editor. Agregar
+  deselecciona la categoría después de cargar y la muestra en su color. La
+  barra de pestañas solo se oculta con el teclado abierto, el monto se ve
+  mejor, el inicio de sesión es el botón blanco de Google y Ajustes dice
+  `Último build`.
 - **Categorías:** `Business`, una categoría de carga manual con su
   propia columna.
 - **Carga manual:** la pantalla Agregar entra en cualquier teléfono: los

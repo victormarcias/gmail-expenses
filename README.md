@@ -113,12 +113,13 @@ or account money.
 
 - **Agregar:** pick a category, type the price and tap Agregar. It saves a
   `Pagado` expense in the current month, with the Detalle field as its detail
-  (`Detalle` unless edited). Amounts over 1,000,000 are rejected, to catch a
-  mistyped extra zero.
+  (`Detalle` unless edited), and clears the form. Amounts over 1,000,000 are
+  rejected, to catch a mistyped extra zero.
 - **Mes:** the month's total, what is still to pay, a bar per category and
-  every row by day. The arrows move between months. Tapping a row's icon
-  opens its editor: detail, amount, category, Pagado and delete.
-- **Ajustes:** sign in with Google, and when the app was published.
+  every row by day. The arrows move between months. Tapping a row opens its
+  editor: detail, amount, category, Pagado and delete. Swiping the editor
+  down closes it. Swiping a row to the left deletes it, with an undo.
+- **Ajustes:** sign in with Google, and the last build's date.
 
 The app works offline: it keeps the data on the phone and sends what was
 written once the connection returns. Pulling down from the top of any screen

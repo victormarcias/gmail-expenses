@@ -98,7 +98,7 @@ svg {
 }
 .currency-code {
   font-size: 11px; font-weight: 600; letter-spacing: .04em;
-  color: var(--muted); opacity: .45;
+  color: var(--muted); opacity: .75;
 }
 .currency { font-size: 34px; font-weight: 600; color: var(--muted); }
 #amount {
@@ -107,7 +107,9 @@ svg {
   letter-spacing: -.03em; text-align: left; outline: none; padding: 0;
   font-variant-numeric: tabular-nums;
 }
-#amount::placeholder { color: var(--surface-2); }
+#amount::placeholder {
+  color: color-mix(in srgb, var(--muted) 55%, transparent);
+}
 .amount-box.bump { animation: bump .3s var(--spring); }
 @keyframes bump { 50% { transform: scale(1.04); } }
 .amount-box.shake { animation: shake .35s; }
@@ -176,13 +178,16 @@ svg {
    shorter when there isn't, down to 30px. Some empty room below lets the page
    scroll. */
 #screen-add {
-  --slack: 64px;
+  --slack: 32px;
   gap: 10px; min-height: calc(100dvh + var(--slack));
   padding-bottom: calc(var(--tabbar-h, 96px) + 16px + var(--slack));
 }
 #screen-add .top { margin-bottom: 10px; }
 #screen-add .top .chosen {
   text-align: left; font-size: 14px; font-weight: 500; min-height: 0;
+  /* Blended with the text color, so dark categories stay legible */
+  color: color-mix(in srgb, var(--chosen, var(--text)) 70%, var(--text));
+  transition: color .35s var(--ease);
 }
 #screen-add .top .pill { margin-left: auto; }
 #screen-add .amount-box { padding: 0; }
@@ -251,7 +256,17 @@ svg {
   align-items: center; background: var(--surface);
   border-radius: 14px; padding: 12px;
   animation: rise .4s var(--ease) backwards;
+  cursor: pointer; transition: transform .2s var(--ease);
 }
+.row.dragging { transition: none; }
+/* Behind a row being swiped */
+.swipe { position: relative; border-radius: 14px; overflow: hidden; }
+.swipe.swiping { background: var(--err); }
+.swipe.swiping::after {
+  content: 'Borrar'; position: absolute; right: 18px; top: 50%;
+  transform: translateY(-50%); color: #fff; font-weight: 600;
+}
+.swipe .row { position: relative; z-index: 1; }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
 .row .badge {
   width: 40px; height: 40px; border-radius: 12px;
@@ -259,6 +274,7 @@ svg {
 }
 button.badge { border: 0; padding: 0; }
 button.badge:active { transform: scale(.9); }
+.row:active { background: var(--surface-2); }
 .row .badge { transition: transform .2s var(--spring); }
 .row .text { min-width: 0; }
 
@@ -275,6 +291,13 @@ button.badge:active { transform: scale(.9); }
   padding: 18px 16px calc(env(safe-area-inset-bottom) + 16px);
   background: var(--surface); border-radius: 24px 24px 0 0;
   animation: slide-up .3s var(--ease);
+  transition: transform .2s var(--ease); overscroll-behavior: contain;
+}
+.sheet-card.dragging { transition: none; }
+.handle {
+  justify-self: center; width: 64px; height: 17px; margin: -12px 0 -6px;
+  padding: 6px 14px; border: 0; background: var(--muted);
+  background-clip: content-box; border-radius: 99px; opacity: .6;
 }
 .sheet-card { max-height: 92dvh; overflow-y: auto; }
 .sheet .cat { aspect-ratio: auto; height: 48px; font-size: 24px; }
@@ -314,6 +337,16 @@ button.badge:active { transform: scale(.9); }
 .form { display: grid; gap: 14px; }
 .form label { display: grid; gap: 6px; font-size: 14px; color: var(--muted); }
 
+/* The classic white Google sign-in button */
+.google {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  width: 100%; padding: 15px; border: 1px solid #747775;
+  border-radius: 16px; background: #fff; color: #1f1f1f; font-weight: 500;
+  transition: transform .15s;
+}
+.google:active { transform: scale(.97); }
+.google svg { width: 20px; height: 20px; stroke: none; }
+
 /* Floating message above the tab bar */
 .toast {
   position: fixed; left: 50%; z-index: 20;
@@ -326,6 +359,14 @@ button.badge:active { transform: scale(.9); }
 }
 .toast.show { transform: translate(-50%, 0); opacity: 1; }
 .toast.err { background: var(--err); color: #fff; }
+.toast.action {
+  display: flex; align-items: center; gap: 16px; white-space: nowrap;
+}
+.toast.show.action { pointer-events: auto; }
+.toast button {
+  border: 0; background: none; padding: 0; color: var(--accent);
+  font-weight: 700;
+}
 
 /* Frosted tab bar, like a native one */
 .tabbar {
@@ -337,7 +378,7 @@ button.badge:active { transform: scale(.9); }
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   transition: transform .3s var(--ease);
 }
-/* Hidden while scrolling down or typing; back when scrolling up */
+/* Hidden while the keyboard is open */
 .tabbar.away { transform: translateY(calc(100% + 1px)); }
 .toast:has(~ .tabbar.away) {
   bottom: calc(env(safe-area-inset-bottom) + 16px);

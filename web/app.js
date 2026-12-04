@@ -46,12 +46,24 @@ const categoryOf = (name) => categories.find((c) => c.name === name)
 // ---- Toast ---------------------------------------------------------------
 
 let toastTimer;
-function toast(text, kind = '') {
+// An `action`, as `{ label, run }`, adds a button and keeps the toast longer
+function toast(text, kind = '', action = null) {
   const element = $('toast');
+  const hide = () => { element.className = 'toast'; };
   element.textContent = text;
   element.className = `toast show ${kind}`;
+  if (action) {
+    const button = document.createElement('button');
+    button.textContent = action.label;
+    button.addEventListener('click', () => {
+      hide();
+      action.run();
+    });
+    element.appendChild(button);
+    element.classList.add('action');
+  }
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { element.className = 'toast'; }, 2600);
+  toastTimer = setTimeout(hide, action ? 5000 : 2600);
 }
 
 // ---- Navigation ----------------------------------------------------------
@@ -77,7 +89,6 @@ function go(screen) {
   }
   current = screen;
   window.scrollTo(0, 0);
-  showTabbar(true);
   if (screen === 'month') renderMonth();
 }
 
@@ -85,10 +96,9 @@ for (const tab of document.querySelectorAll('.tabbar button')) {
   tab.addEventListener('click', () => go(tab.dataset.screen));
 }
 
-// The tab bar hides while scrolling down and comes back when scrolling up
-// or near the top. It also hides while a field has the keyboard open.
+// The tab bar only hides while a field has the keyboard open
 const tabbar = document.querySelector('.tabbar');
-let lastScroll = 0;
+const TYPING = 'input:not([type="checkbox"])';
 
 // The tab bar's height, for the screens to leave room under their content
 new ResizeObserver(() => {
@@ -100,18 +110,8 @@ function showTabbar(visible) {
   tabbar.classList.toggle('away', !visible);
 }
 
-window.addEventListener('scroll', () => {
-  const y = Math.max(0, window.scrollY);
-  const delta = y - lastScroll;
-  if (Math.abs(delta) < 8) return;
-  if (!document.activeElement.matches('input')) {
-    showTabbar(delta < 0 || y < 40);
-  }
-  lastScroll = y;
-}, { passive: true });
-
 document.addEventListener('focusin', (event) => {
-  if (event.target.matches('input')) showTabbar(false);
+  if (event.target.matches(TYPING)) showTabbar(false);
 });
 document.addEventListener('focusout', () => showTabbar(true));
 
@@ -151,17 +151,22 @@ document.addEventListener('touchmove', (event) => {
   showPull(pulled);
 }, { passive: true });
 
+function cancelPull() {
+  pullStart = null;
+  pull.classList.add('back');
+  pull.removeAttribute('style');
+  pull.classList.remove('ready');
+}
+
 document.addEventListener('touchend', () => {
   if (pullStart === null) return;
-  pullStart = null;
   if (pulled >= PULL_TRIGGER) {
+    pullStart = null;
     pull.classList.add('loading');
     location.reload();
     return;
   }
-  pull.classList.add('back');
-  pull.removeAttribute('style');
-  pull.classList.remove('ready');
+  cancelPull();
 });
 
 // A tap anywhere but a field closes the keyboard
@@ -259,8 +264,19 @@ function choose(name) {
       String(button.getAttribute('aria-label') === category));
   }
   grid.classList.toggle('has-choice', !!category);
-  $('chosen').textContent = category;
+  showChosen();
   refreshAdd();
+}
+
+// The chosen category's name under the title, in its color
+function showChosen() {
+  const chosen = $('chosen');
+  chosen.textContent = category;
+  if (category) {
+    chosen.style.setProperty('--chosen', categoryOf(category).color);
+  } else {
+    chosen.style.removeProperty('--chosen');
+  }
 }
 
 // ---- Writing -------------------------------------------------------------
@@ -299,6 +315,8 @@ addButton.addEventListener('click', (event) => {
   amountInput.style.width = '';
   lastDigits = '';
   $('detail').value = '';
+  // Choosing the chosen category again deselects it
+  choose(category);
   setAdd('done');
   setTimeout(() => setAdd('idle'), 1600);
 });
@@ -441,14 +459,16 @@ function renderMonth() {
     if (row.pending) pill = '<span class="pill pay">Enviando</span>';
     const extra = row.usd ? ` · ${usd(row.usd)}` : '';
     const delay = Math.min(index, 12) * 30;
-    html += `<div class="row" style="animation-delay:${delay}ms">
-      <button class="badge" data-row="${row.id}"
-        style="background:${c.color}"
-        aria-label="Editar: ${escape(row.detail)}">${c.emoji}</button>
-      <span class="text"><b>${escape(row.detail)}</b>
-        <span>${escape(row.category)}${due}${extra}</span></span>
-      <span class="right"><span class="amount">${money(row.ars)}</span><br>
-        ${pill}</span>
+    html += `<div class="swipe">
+      <div class="row" data-row="${row.id}"
+        style="animation-delay:${delay}ms">
+        <button class="badge" style="background:${c.color}"
+          aria-label="Editar: ${escape(row.detail)}">${c.emoji}</button>
+        <span class="text"><b>${escape(row.detail)}</b>
+          <span>${escape(row.category)}${due}${extra}</span></span>
+        <span class="right"><span class="amount">${money(row.ars)}</span><br>
+          ${pill}</span>
+      </div>
     </div>`;
   });
   $('rows').innerHTML = html;
@@ -456,9 +476,10 @@ function renderMonth() {
 
 // ---- Row editor ----------------------------------------------------------
 
-// Tapping a row's icon opens a sheet to change its detail, amount, category
-// and status, or to delete it
+// Tapping a row opens a sheet to change its detail, amount, category and
+// status, or to delete it. Swiping the sheet down closes it.
 const picker = $('picker');
+const card = picker.querySelector('.sheet-card');
 const confirmButton = $('picker-confirm');
 const editDetail = $('edit-detail');
 const editAmount = $('edit-amount');
@@ -468,9 +489,10 @@ let pickerRow = null;
 let pickerChoice = '';
 
 $('rows').addEventListener('click', (event) => {
-  const badge = event.target.closest('.badge');
-  if (!badge || !monthRows) return;
-  const row = monthRows.find((r) => r.id === badge.dataset.row);
+  const element = event.target.closest('.row');
+  // The click that may follow a swipe opens nothing
+  if (!element || !monthRows || swiped) return;
+  const row = monthRows.find((r) => r.id === element.dataset.row);
   if (row) openPicker(row);
 });
 
@@ -495,8 +517,8 @@ function openPicker(row) {
     grid.appendChild(button);
   });
   pick(row.category);
+  resetCard();
   picker.hidden = false;
-  showTabbar(false);
 }
 
 function pick(name) {
@@ -530,8 +552,8 @@ confirmButton.addEventListener('click', () => {
   closePicker();
 });
 
-// Deleting takes two taps. The row is only marked, so the next export
-// removes it from the sheet too.
+// Deleting from the editor takes two taps. The row is only marked, so the
+// next export removes it from the sheet too.
 deleteButton.addEventListener('click', () => {
   if (!deleteButton.dataset.armed) {
     deleteButton.dataset.armed = 'yes';
@@ -545,14 +567,125 @@ deleteButton.addEventListener('click', () => {
 function closePicker() {
   picker.hidden = true;
   pickerRow = null;
-  showTabbar(true);
 }
 
 $('picker-cancel').addEventListener('click', closePicker);
-// A tap on the dimmed backdrop, outside the card, closes it too
+// A tap on the dimmed backdrop, outside the card, closes it too, and so
+// does one on the drag handle
 picker.addEventListener('click', (event) => {
   if (event.target === picker) closePicker();
 });
+$('picker-handle').addEventListener('click', closePicker);
+
+// ---- Swipe down to close the editor --------------------------------------
+
+// Travel, in pixels, past which letting go closes the editor
+const DISMISS_TRIGGER = 90;
+let dragStart = null;
+let dragged = 0;
+
+function resetCard() {
+  dragStart = null;
+  dragged = 0;
+  card.classList.remove('dragging');
+  card.style.transform = '';
+}
+
+card.addEventListener('touchstart', (event) => {
+  // A card scrolled down scrolls back up first, and fields keep their drags
+  if (card.scrollTop > 0 || event.target.closest(TYPING)) return;
+  dragStart = event.touches[0].clientY;
+  dragged = 0;
+}, { passive: true });
+
+card.addEventListener('touchmove', (event) => {
+  if (dragStart === null) return;
+  dragged = Math.max(0, event.touches[0].clientY - dragStart);
+  if (!dragged) return;
+  // Not passive: the card follows the finger instead of scrolling
+  event.preventDefault();
+  card.classList.add('dragging');
+  card.style.transform = `translateY(${dragged}px)`;
+}, { passive: false });
+
+function endDrag(close) {
+  if (dragStart === null) return;
+  dragStart = null;
+  card.classList.remove('dragging');
+  if (!close) {
+    card.style.transform = '';
+    return;
+  }
+  card.style.transform = 'translateY(100%)';
+  setTimeout(closePicker, 200);
+}
+
+card.addEventListener('touchend', () => endDrag(dragged > DISMISS_TRIGGER));
+card.addEventListener('touchcancel', () => endDrag(false));
+
+// ---- Swipe left to delete a row ------------------------------------------
+
+// Share of the row's width past which letting go deletes it
+const DELETE_TRIGGER = .35;
+let swipe = null;
+let swiped = false;
+
+function removeRow(id) {
+  update(id, { deleted: true });
+  toast('Gasto borrado', '', {
+    label: 'Deshacer',
+    run: () => update(id, { deleted: false }),
+  });
+}
+
+$('rows').addEventListener('pointerdown', (event) => {
+  swiped = false;
+  const row = event.target.closest('.row');
+  if (!row || !event.isPrimary || event.button !== 0) return;
+  swipe = {
+    row, pointer: event.pointerId,
+    x: event.clientX, y: event.clientY, dx: 0, on: false,
+  };
+});
+
+$('rows').addEventListener('pointermove', (event) => {
+  if (!swipe || event.pointerId !== swipe.pointer) return;
+  const dx = event.clientX - swipe.x;
+  const dy = event.clientY - swipe.y;
+  if (!swipe.on) {
+    if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+    // Only a mostly horizontal move to the left is a swipe
+    if (dx >= 0 || Math.abs(dy) > Math.abs(dx)) {
+      swipe = null;
+      return;
+    }
+    swipe.on = true;
+    swiped = true;
+    cancelPull();
+    swipe.row.setPointerCapture(event.pointerId);
+    swipe.row.classList.add('dragging');
+    swipe.row.parentElement.classList.add('swiping');
+  }
+  swipe.dx = Math.min(0, dx);
+  swipe.row.style.transform = `translateX(${swipe.dx}px)`;
+});
+
+function endSwipe(release) {
+  if (!swipe) return;
+  const { row, dx, on } = swipe;
+  swipe = null;
+  if (!on) return;
+  row.classList.remove('dragging');
+  if (release && -dx > row.offsetWidth * DELETE_TRIGGER) {
+    row.style.transform = 'translateX(-100%)';
+    setTimeout(() => removeRow(row.dataset.row), 180);
+    return;
+  }
+  row.style.transform = '';
+}
+
+$('rows').addEventListener('pointerup', () => endSwipe(true));
+$('rows').addEventListener('pointercancel', () => endSwipe(false));
 
 // ---- Settings screen -----------------------------------------------------
 
@@ -576,7 +709,7 @@ function renderPublished() {
   const date = `${two(published.getDate())}/${two(published.getMonth() + 1)}`;
   const time = `${two(published.getHours())}:${two(published.getMinutes())}`;
   $('published').textContent =
-    `${day[0].toUpperCase()}${day.slice(1)} ${date} ${time}`;
+    `Último build: ${day[0].toUpperCase()}${day.slice(1)} ${date} ${time}`;
 }
 
 // ---- Start ---------------------------------------------------------------
@@ -592,6 +725,7 @@ function watchConfig() {
     if (JSON.stringify(next) === JSON.stringify(categories)) return;
     categories = next;
     renderCategories();
+    showChosen();
     renderMonth();
   }, (error) => toast(error.code, 'err'));
 }

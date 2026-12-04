@@ -12,6 +12,12 @@ and 1.1.0 is January 2027. An extra release within a month bumps the patch.
 
 ### Added
 
+- **Manual entry:** swiping a row of Mes to the left deletes it, with an
+  undo, and swiping the editor down closes it.
+- **Manual entry:** tapping anywhere on a row opens its editor. Agregar clears
+  the category after adding and shows it in its color. The tab bar only hides
+  with the keyboard open, the amount is easier to see, sign-in is the white
+  Google button and Ajustes reads `Último build`.
 - **Categories:** `Business`, a manual entry category with its own
   column.
 - **Manual entry:** the Agregar screen fits any phone: the category buttons
