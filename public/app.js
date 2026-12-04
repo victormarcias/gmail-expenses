@@ -269,18 +269,17 @@ function choose(name) {
       String(button.getAttribute('aria-label') === category));
   }
   grid.classList.toggle('has-choice', !!category);
-  showChosen();
+  paintChosen($('chosen'), category);
   refreshAdd();
 }
 
-// The chosen category's name under the title, in its color
-function showChosen() {
-  const chosen = $('chosen');
-  chosen.textContent = category;
-  if (category) {
-    chosen.style.setProperty('--chosen', categoryOf(category).color);
+// A chosen category's name, in its color
+function paintChosen(element, name) {
+  element.textContent = name;
+  if (name) {
+    element.style.setProperty('--chosen', categoryOf(name).color);
   } else {
-    chosen.style.removeProperty('--chosen');
+    element.style.removeProperty('--chosen');
   }
 }
 
@@ -550,7 +549,7 @@ function pick(name) {
     button.setAttribute('aria-pressed',
       String(button.getAttribute('aria-label') === name));
   }
-  $('picker-choice').textContent = name;
+  paintChosen($('picker-choice'), name);
 }
 
 function update(id, changes) {
@@ -754,7 +753,7 @@ function watchConfig() {
     if (JSON.stringify(next) === JSON.stringify(categories)) return;
     categories = next;
     renderCategories();
-    showChosen();
+    paintChosen($('chosen'), category);
     renderMonth();
   }, (error) => toast(error.code, 'err'));
 }

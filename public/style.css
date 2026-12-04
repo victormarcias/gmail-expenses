@@ -137,7 +137,9 @@ svg {
 @keyframes pop-in { from { opacity: 0; transform: scale(.6); } }
 .chosen {
   text-align: center; font-weight: 600; min-height: 1.4em;
-  transition: opacity .2s;
+  /* Blended with the text color, so dark categories stay legible */
+  color: color-mix(in srgb, var(--chosen, var(--text)) 70%, var(--text));
+  transition: opacity .2s, color .35s var(--ease);
 }
 .chosen:empty::before {
   content: 'Elegí una categoría'; color: var(--muted); font-weight: 400;
@@ -185,9 +187,6 @@ svg {
 #screen-add .top { margin-bottom: 10px; }
 #screen-add .top .chosen {
   text-align: left; font-size: 14px; font-weight: 500; min-height: 0;
-  /* Blended with the text color, so dark categories stay legible */
-  color: color-mix(in srgb, var(--chosen, var(--text)) 70%, var(--text));
-  transition: color .35s var(--ease);
 }
 #screen-add .top .pill { margin-left: auto; }
 #screen-add .amount-box { padding: 0; }
