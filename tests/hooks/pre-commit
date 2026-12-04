@@ -1,20 +1,28 @@
 #!/bin/sh
 # Blocks the commit when the test linter or the tests fail on the staged
-# content.
+# content. When web/ is staged, it also retakes the app screenshots from
+# that content and adds them to the commit.
 
 # GUI Git clients start with a short PATH
-PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+PATH="/usr/local/bin:/opt/homebrew/bin:$PATH"
 cd "$(git rev-parse --show-toplevel)" || exit 1
 
 root=$PWD
 staged=$(mktemp -d) || exit 1
 trap 'rm -rf "$staged"' EXIT
+web=$(git diff --cached --name-only -- web)
 git checkout-index -a --prefix="$staged/" || exit 1
 for deps in node_modules .venv; do
   [ -d "$root/$deps" ] && ln -s "$root/$deps" "$staged/$deps"
 done
-# Git commands run by the tests must not reach this repo
-unset $(git rev-parse --local-env-vars)
-cd "$staged" || exit 1
+(
+  # Git commands run by the tests must not reach this repo
+  unset $(git rev-parse --local-env-vars)
+  cd "$staged" || exit 1
+  npm run lint:tests && npm test || exit 1
+  [ -z "$web" ] || sh .claude/skills/app-screenshots/shoot.sh
+) || exit 1
 
-npm run lint:tests && npm test
+[ -z "$web" ] && exit 0
+cp "$staged"/docs/app-add.png "$staged"/docs/app-month.png docs/ || exit 1
+git add docs/app-add.png docs/app-month.png

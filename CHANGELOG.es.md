@@ -25,6 +25,8 @@ Las versiones son `<años desde 2026>.<mes>.<parche>`: 0.11.0 es noviembre de
   los tests del parser y de las categorías. Un hook de pre-commit y un
   workflow de GitHub Actions los corren con un linter de tests, y mutation
   testing chequea cada pull request.
+- **Capturas:** un commit que toca `web/` vuelve a sacar las capturas de la
+  app.
 - **README:** una sección Arquitectura con un diagrama de los módulos.
 - **Carga manual:** un gasto se muestra como agregado al instante y se envía
   por atrás, guardado en el teléfono y reintentado hasta que la planilla lo
