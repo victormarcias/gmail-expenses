@@ -42,6 +42,7 @@ function run() {
   try {
     const spreadsheet = openSpreadsheet();
     const label = labelId();
+    loadSettings();
     const deadline = Date.now() + TIME_BUDGET_MS;
     const entries = [];
     const handled = [];
@@ -84,6 +85,7 @@ function dryRun() {
     Utilities.formatDate(date, Session.getScriptTimeZone(), 'dd/MM/yyyy');
   const indent = '\n         ';
   let count = 0;
+  loadSettings();
 
   const { unmatched } = scanMessages(since, (source, id, message, result) => {
     count++;

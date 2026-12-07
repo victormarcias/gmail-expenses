@@ -79,9 +79,11 @@ and 1.1.0 is January 2027. An extra release within a month bumps the patch.
   confirmation adds no row.
 - **Payments:** a payment confirmation with the same name and amount as a bill
   marks it Pagado instead of adding a row.
-- **Adjusted receipts:** the window after the first receipt is 15 minutes.
+- **Adjusted receipts:** the window after the first receipt is 15 minutes,
+  and Ajustes changes it.
 - **Links:** `scripts/links.sh` prints every link of the project, as does
   `deploy.sh`.
+- **Archiving:** Ajustes can archive the handled emails.
 - **Amounts:** pesos and USD are saved and shown without cents.
 
 ## [0.11.0] - 2026-11-26

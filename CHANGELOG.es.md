@@ -86,9 +86,10 @@ Las versiones son `<años desde 2026>.<mes>.<parche>`: 0.11.0 es noviembre de
 - **Pagos:** una confirmación de pago con el mismo nombre y monto que una
   factura la marca Pagado en lugar de agregar una fila.
 - **Recibos ajustados:** la ventana después del primer recibo es de 15
-  minutos.
+  minutos, y se cambia en Ajustes.
 - **Links:** `scripts/links.sh` muestra todos los links del proyecto, igual que
   `deploy.sh`.
+- **Archivado:** en Ajustes se puede archivar los mails procesados.
 - **Montos:** los pesos y los USD se guardan y se muestran sin centavos.
 
 ## [0.11.0] - 2026-11-26

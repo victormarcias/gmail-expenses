@@ -103,6 +103,25 @@
           </svg>
           Entrar con Google
         </button>
+        <div id="settings-fields" class="settings" hidden>
+          <label>
+            <span>
+              Recibo ajustado (minutos)
+              <small>Otro recibo del mismo hilo dentro de este tiempo corrige
+                al primero y no suma.</small>
+            </span>
+            <input id="adjusted-minutes" class="field" type="number" min="0"
+                   step="1" inputmode="numeric">
+          </label>
+          <label>
+            <span>
+              Archivar mails procesados
+              <small>Los correos ya leídos y procesados se archivan
+                automáticamente.</small>
+            </span>
+            <input id="archive-handled" type="checkbox">
+          </label>
+        </div>
         <button id="sign-out" class="secondary" hidden>Salir</button>
         <p id="settings-msg" class="muted center" aria-live="polite"></p>
       </div>

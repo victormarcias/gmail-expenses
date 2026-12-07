@@ -49,7 +49,7 @@ that changed, so edits made in the sheet are lost. One tab per month
   email's.
 - One row per transaction, sorted by email date (`Fecha`), with the sender's
   name in `Detalle` and the amount in its category column.
-- An email of the same thread that arrives within `ADJUSTED_RECEIPT_MINUTES` of
+- An email of the same thread that arrives within the minutes set in Ajustes of
   an earlier receipt from the same sender (an adjusted receipt) adds no row:
   the first amount stays.
 - A row with the same sender, due date and total as one already saved in its
@@ -84,7 +84,8 @@ that changed, so edits made in the sheet are lost. One tab per month
 ## Emails
 
 - Every handled email is labeled `Gmail Expenses`, marked as read and left in
-  the inbox. Delete them once they're in the sheet.
+  the inbox, or archived if set so in Ajustes. Delete them once they're in the
+  sheet.
 - If the amount couldn't be read, it's labeled all the same, with no row: the
   reason is only in the run's log (*Executions* in the Apps Script editor).
   After fixing the patterns, remove the label and the next run picks it up
@@ -121,7 +122,8 @@ or account money.
   every row by day. The arrows move between months. Tapping a row opens its
   editor: detail, amount, category, Pagado and delete. Swiping the editor
   down closes it. Swiping a row to the left deletes it, with an undo.
-- **Ajustes:** sign in with Google, and the last build's date.
+- **Ajustes:** sign in with Google, the adjusted receipt window, whether to
+  archive handled emails and the last build's date.
 
 The app works offline: it keeps the data on the phone and sends what was
 written once the connection returns. Pulling down from the top of any screen

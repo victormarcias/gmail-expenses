@@ -48,6 +48,14 @@ function saveDocuments(documents) {
   }
 }
 
+// The data of the document at `path`, or null if there is none
+function getDocument(path) {
+  const root = documentsRoot();
+  const [answer] = firestorePost(`${root}:batchGet`,
+    { documents: [`${root}/${path}`] });
+  return answer.found ? fromFields(answer.found.fields) : null;
+}
+
 // The documents of a collection whose `field` compares to `value` with `op`
 // (a Firestore operator, such as EQUAL), each as its data plus its `id`
 function findDocuments(collection, field, op, value) {

@@ -40,14 +40,17 @@ function messageHeaders(id) {
   return { from: header('from'), subject: header('subject') };
 }
 
-// Adds the label (by its id) and marks the messages as read
+// Adds the label (by its id) and marks the messages as read, archiving them if
+// set so
 function markMessages(ids, label) {
+  const removeLabelIds = settings.archiveHandled
+    ? ['UNREAD', 'INBOX'] : ['UNREAD'];
   // batchModify takes up to 1000 ids
   for (let i = 0; i < ids.length; i += 1000) {
     Gmail.Users.Messages.batchModify({
       ids: ids.slice(i, i + 1000),
       addLabelIds: [label],
-      removeLabelIds: ['UNREAD'],
+      removeLabelIds,
     }, 'me');
   }
 }

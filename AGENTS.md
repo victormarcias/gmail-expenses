@@ -52,7 +52,7 @@ cripto / blue, local senders. Only the email body is read, never attachments.
 - A row with a due date whose sender, due date and total match a row already
   in its month is dropped (`withoutDuplicates()`); its email is still labeled.
 - Rows are saved before labels, so a failed save retries next run.
-- An email at most `ADJUSTED_RECEIPT_MINUTES` after an earlier one of its
+- An email at most `settings.adjustedReceiptMinutes` after an earlier one of its
   Gmail thread is an adjusted receipt: labeled, no row, so the first
   email's amount is the one that counts.
 - `TIME_BUDGET_MS` (4 min) stops scanning before Apps Script's 6-minute
@@ -68,7 +68,8 @@ cripto / blue, local senders. Only the email body is read, never attachments.
   categorized by known sender name, or `PAYMENTS.category`. Every card's
   payment confirmation is `settlesOnly` (`CARD_PAYMENT`): it never adds a row.
 - The app writes straight to Firestore, whose offline cache sends the
-  pending writes later. The script publishes the categories in `meta/config`.
+  pending writes later. The script publishes the categories and defaults in
+  `meta/config`, and reads the app's settings from `meta/settings`.
 - `dryRun()` logs `OK` / `REVIEW` / `SKIP` / `IGNORED` per email without
   touching the sheet or labels: the way to test pattern changes.
 

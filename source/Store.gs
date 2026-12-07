@@ -150,5 +150,11 @@ function saveConfig() {
       CATEGORIES[name];
     return { name, emoji, color };
   });
-  saveDocuments([{ path: 'meta/config', data: { categories } }]);
+  saveDocuments([{ path: 'meta/config', data: { categories, settings } }]);
+}
+
+// Applies the settings changed in the app, kept in meta/settings: the app
+// writes that document, and the script only reads it
+function loadSettings() {
+  Object.assign(settings, getDocument('meta/settings'));
 }

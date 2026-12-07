@@ -17,6 +17,7 @@ function run(messages, { free = true } = {}) {
   });
   Object.assign(gas.run('globalThis'), {
     labelId: () => 'label',
+    loadSettings: () => {},
     findMessageIds: (source) =>
       (source.name === 'PedidosYa' ? Object.keys(messages) : []),
     messageHeaders: (id) => ({

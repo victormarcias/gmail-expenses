@@ -49,8 +49,8 @@ son `Fecha`, `Detalle`, `Hogar`, `Suscripciones`, `Tarjetas`, `Compras`,
   se paga. El resto va a la pestaña del mes en que corre, no en la del mail.
 - Una fila por transacción, ordenada por fecha del mail (`Fecha`), con el
   nombre del remitente en `Detalle` y el monto en su columna de categoría.
-- Un mail del mismo hilo que llega dentro de `ADJUSTED_RECEIPT_MINUTES` de un
-  recibo anterior del mismo remitente (un recibo ajustado) no agrega fila:
+- Un mail del mismo hilo que llega dentro de los minutos fijados en Ajustes de
+  un recibo anterior del mismo remitente (un recibo ajustado) no agrega fila:
   queda el primer monto.
 - Una fila con el mismo remitente, vencimiento y total que otra ya guardada
   en su mes (una factura o resumen enviado dos veces) no se vuelve a guardar.
@@ -87,7 +87,8 @@ son `Fecha`, `Detalle`, `Hogar`, `Suscripciones`, `Tarjetas`, `Compras`,
 ## Mails
 
 - Cada mail procesado queda con el label `Gmail Expenses`, marcado como leído y
-  en la bandeja de entrada. Borralos una vez que estén en la planilla.
+  en la bandeja de entrada, o archivado si así se fija en Ajustes. Borralos una
+  vez que estén en la planilla.
 - Si no se pudo leer el monto, igual se le pone el label, sin fila: el motivo
   solo está en el log de la corrida (*Executions* en el editor de Apps
   Script). Después de arreglar los patrones, sacá el label y la próxima
@@ -126,7 +127,8 @@ porque se asume que se pagan con débito o dinero en cuenta.
   editor: detalle, monto, categoría, Pagado y borrar. Deslizar el editor
   hacia abajo lo cierra. Deslizar una fila a la izquierda la borra, con
   opción de deshacer.
-- **Ajustes:** iniciar sesión con Google, y la fecha del último build.
+- **Ajustes:** iniciar sesión con Google, la ventana de recibos ajustados, si
+  se archivan los mails procesados y la fecha del último build.
 
 La app funciona offline: guarda los datos en el celular y envía lo escrito
 cuando vuelve la conexión. Tirar hacia abajo desde arriba de cualquier

@@ -13,11 +13,18 @@ const RUN_EVERY_HOURS = 1;
 // Unlabeled inbox emails are always included, however old.
 const DRY_RUN_HOURS = 72;
 
-// An email that comes within this many minutes after an earlier receipt of its
-// Gmail thread, from the same sender (an adjusted receipt, which repeats the
-// first one with a new amount) adds no row: the first email's amount is the
-// one that counts.
-const ADJUSTED_RECEIPT_MINUTES = 15;
+// The settings the app's Ajustes changes, with their defaults. loadSettings()
+// applies the app's values.
+const settings = {
+  // An email that comes within this many minutes after an earlier receipt of
+  // its Gmail thread, from the same sender (an adjusted receipt, which repeats
+  // the first one with a new amount) adds no row: the first email's amount is
+  // the one that counts.
+  adjustedReceiptMinutes: 15,
+  // Whether a handled email also leaves the inbox. Archived emails are never
+  // looked at again.
+  archiveHandled: false,
+};
 
 // How much of the cleaned body dryRun() logs for emails that go to review.
 const DRY_RUN_BODY_LENGTH = 3000;

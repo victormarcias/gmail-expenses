@@ -56,6 +56,20 @@ describe('firestorePost', () => {
   });
 });
 
+describe('getDocument', () => {
+  it('reads the document at the path', () => {
+    const fields = { on: { booleanValue: true } };
+    const { gas, calls } = firestore({ body: [{ found: { fields } }] });
+    expect(plain(gas.run('getDocument')('meta/x'))).toEqual({ on: true });
+    expect(calls[0].body).toEqual({ documents: [`${ROOT}/meta/x`] });
+  });
+
+  it('is null for a missing document', () => {
+    const { gas } = firestore({ body: [{ missing: 'x' }] });
+    expect(gas.run('getDocument')('meta/x')).toBeNull();
+  });
+});
+
 describe('saveDocuments', () => {
   it('commits each document under its path', () => {
     const { gas, calls } = firestore();

@@ -338,7 +338,21 @@ button.badge:active { transform: scale(.9); }
 
 /* Settings */
 .form { display: grid; gap: 14px; }
-.form label { display: grid; gap: 6px; font-size: 14px; color: var(--muted); }
+/* A table: each setting's name on the left, its input on the right */
+.settings { border: 1px solid var(--line); border-radius: 14px; }
+.settings label {
+  display: grid; grid-template-columns: 1fr 76px; align-items: center;
+  gap: 12px; min-height: 60px; padding: 8px 8px 8px 14px;
+}
+.settings small {
+  display: block; margin-top: 2px; font-size: 13px; line-height: 1.35;
+  color: var(--muted);
+}
+.settings label + label { border-top: 1px solid var(--line); }
+.settings .field { padding: 10px; text-align: center; }
+.settings input[type='checkbox'] {
+  width: 22px; height: 22px; justify-self: center;
+}
 
 /* The classic white Google sign-in button */
 .google {

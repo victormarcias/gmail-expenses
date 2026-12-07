@@ -100,13 +100,13 @@ function senderName(message) {
   return name || from.replace(/[<>]/g, '').trim();
 }
 
-// An email that comes within ADJUSTED_RECEIPT_MINUTES after an earlier
+// An email that comes within settings.adjustedReceiptMinutes after an earlier
 // receipt of its thread is an adjusted receipt: the first email's amount is the
 // one that counts. Only earlier emails from the same sender whose subject the
 // source matches are receipts; replies and other emails of the thread don't
 // count. Monthly emails that share a thread are too far apart for it.
 function isAdjustedReceipt(source, message) {
-  const limit = ADJUSTED_RECEIPT_MINUTES * 60 * 1000;
+  const limit = settings.adjustedReceiptMinutes * 60 * 1000;
   const date = message.getDate().getTime();
   const sender = senderAddress(message);
   return message.getThread().getMessages().some((other) => {

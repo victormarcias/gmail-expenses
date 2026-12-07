@@ -746,6 +746,46 @@ function renderPublished() {
     `Último build: ${day[0].toUpperCase()}${day.slice(1)} ${date} ${time}`;
 }
 
+// ---- Settings ------------------------------------------------------------
+
+// The script reads meta/settings; meta/config holds its defaults
+const adjustedInput = $('adjusted-minutes');
+const archiveInput = $('archive-handled');
+let defaults = {};
+let settings = {};
+let stopSettings = () => { };
+
+function renderSettings() {
+  const current = { ...defaults, ...settings };
+  adjustedInput.value = current.adjustedReceiptMinutes ?? '';
+  archiveInput.checked = !!current.archiveHandled;
+}
+
+function saveSettings(changes) {
+  save(db.doc('meta/settings').set(changes, { merge: true }));
+}
+
+function watchSettings() {
+  stopSettings = db.doc('meta/settings').onSnapshot((doc) => {
+    settings = doc.exists ? doc.data() : {};
+    renderSettings();
+  }, (error) => toast(error.code, 'err'));
+}
+
+adjustedInput.addEventListener('change', () => {
+  const minutes = Math.trunc(Number(adjustedInput.value));
+  if (adjustedInput.value === '' || !(minutes >= 0)) {
+    toast('Minutos inválidos', 'err');
+    renderSettings();
+    return;
+  }
+  saveSettings({ adjustedReceiptMinutes: minutes });
+});
+
+archiveInput.addEventListener('change', () => {
+  saveSettings({ archiveHandled: archiveInput.checked });
+});
+
 // ---- Start ---------------------------------------------------------------
 
 let stopConfig = () => { };
@@ -755,6 +795,8 @@ let stopConfig = () => { };
 function watchConfig() {
   stopConfig = db.doc('meta/config').onSnapshot((doc) => {
     const next = doc.exists ? doc.data().categories : [];
+    defaults = doc.data()?.settings ?? {};
+    renderSettings();
     // Redrawn only on a change, so the grid's animation doesn't play twice
     if (JSON.stringify(next) === JSON.stringify(categories)) return;
     categories = next;
@@ -774,13 +816,17 @@ auth.onAuthStateChanged((signedIn) => {
   $('sign-out').hidden = !user;
   $('account').textContent = user ? user.email : 'Sin sesión';
   stopConfig();
+  stopSettings();
+  $('settings-fields').hidden = !user;
   if (user) {
     watchConfig();
+    watchSettings();
     watchMonth();
     if (current === 'settings') go('add');
   } else {
     stopMonth();
     categories = [];
+    settings = {};
     monthRows = null;
     renderCategories();
     go('settings');

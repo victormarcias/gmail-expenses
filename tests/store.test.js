@@ -210,6 +210,31 @@ describe('payments', () => {
   });
 });
 
+describe('loadSettings', () => {
+  const load = (saved) => {
+    const { gas } = store();
+    gas.run('globalThis').getDocument = (path) =>
+      (path === 'meta/settings' ? saved : null);
+    gas.run('loadSettings')();
+    return { ...gas.run('settings') };
+  };
+
+  it('takes the values set in the app', () => {
+    const saved = { adjustedReceiptMinutes: 0, archiveHandled: true };
+    expect(load(saved)).toEqual(saved);
+  });
+
+  it('keeps the default of a value not set', () => {
+    expect(load({ archiveHandled: true }))
+      .toEqual({ adjustedReceiptMinutes: 15, archiveHandled: true });
+  });
+
+  it('keeps the defaults with no settings', () => {
+    expect(load(null))
+      .toEqual({ adjustedReceiptMinutes: 15, archiveHandled: false });
+  });
+});
+
 describe('duplicateKey', () => {
   const { gas } = store();
 
