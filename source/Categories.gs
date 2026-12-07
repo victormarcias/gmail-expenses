@@ -26,10 +26,14 @@ function amountAfter(keywords) {
   return new RegExp(
     `\\b(?:${keywords})[^\\d$]{0,40}?${PESOS}\\s*([\\d.,]+)`, 'i');
 }
-const AMOUNT_KEYWORDS = 'total(?: a pagar)?|importe|monto|saldo actual';
+// A date as a number, or with the month's name and an optional year
+const DATE = /\d{1,2}\/\d{1,2}\/\d{2,4}|\d{1,2} de [a-z]+(?: de \d{4})?/.source;
+// A due date followed by its amount counts as a keyword too
+const AMOUNT_KEYWORDS = 'total(?: a pagar)?|importe|monto|saldo actual'
+  + `|vence el (?:${DATE})`;
 const AMOUNT_ARS = amountAfter(AMOUNT_KEYWORDS);
 const AMOUNT_USD = /(?:U\$S|US\$|USD)\s*([\d.,]+)/i;
-const DUE_DATE = /venc(?:imiento|e)[^\d]{0,40}(\d{1,2}\/\d{1,2}\/\d{2,4})/i;
+const DUE_DATE = new RegExp(`venc(?:imiento|e)[^\\d]{0,40}(${DATE})`, 'i');
 
 // Paid with a credit card, so already part of the card statement: entries
 // with this as skipIf are marked as processed without a row.
@@ -47,6 +51,22 @@ const NOT_PAID = new RegExp([
   'recibiste', 'cobraste', 'devoluci[oó]n', 'reintegro', 'reembolso', 'refund',
   'rechazad', 'pendiente', 'cancelad', 'fall[oói]', 'declined', 'failed',
 ].join('|'), 'i');
+
+// Subject of paying a card, as opposed to paying with it
+const CARD_PAID = new RegExp(
+  /(?:pago (?:de|en)|pagaste)\s+(?:(?:el )?resumen de )?/.source
+    + /(?:tu |la )?tarjeta(?! de d[eé]bito)/.source, 'i');
+
+// A card's payment confirmation: it only marks the statement as paid, and
+// never adds a row. Every card gets one.
+const CARD_PAYMENT = {
+  subject: CARD_PAID,
+  excludeSubject: NOT_PAID,
+  amount: amountAfter(`${AMOUNT_KEYWORDS}|pagaste|pago de`),
+  due: null,
+  status: STATUS_PAID,
+  settlesOnly: true,
+};
 
 // Credit card statements (resumen de tarjeta).
 const CREDIT_CARDS = [
@@ -68,20 +88,12 @@ const CREDIT_CARDS = [
   },
   // Short or common names go by domain, so they don't catch unrelated senders.
   'Santander', 'BBVA', 'Banco Macro', 'ICBC', 'Credicoop', 'Banco Patagonia',
-  'Supervielle', 'Comafi', 'Hipotecario', 'American Express',
+  'Supervielle', 'Comafi', 'Hipotecario', 'American Express', 'Mercado Pago',
   { name: 'Nación', from: 'bna.com.ar' },
   { name: 'Provincia', from: 'bancoprovincia.com.ar' },
   { name: 'Ciudad', from: 'bancociudad.com.ar' },
   { name: 'Naranja X', from: 'naranjax.com' },
   { name: 'Ualá', from: 'uala.com.ar' },
-  // No due statement, only the amount paid: already paid.
-  {
-    name: 'Mercado Pago',
-    subject: new RegExp(
-      `(?=.*(?:${RECEIPT.source}))(?=.*(?:${CREDIT_CARD.source}))`, 'i'),
-    amount: amountAfter(`${AMOUNT_KEYWORDS}|pagaste`),
-    status: STATUS_PAID,
-  },
 ];
 
 // A bill still to be paid: its row waits as Pagar, with the due date. Whoever
@@ -195,13 +207,22 @@ const CATEGORIES = {
   },
   'Tarjetas': {
     emoji: '💳', color: '#1e3a8a',
-    entries: CREDIT_CARDS,
+    entries: [
+      ...CREDIT_CARDS,
+      ...CREDIT_CARDS.map((card) => {
+        const { name, from = name } = typeof card === 'string'
+          ? { name: card } : card;
+        return { name, from, ...CARD_PAYMENT };
+      }),
+    ],
     // "Resumen" plus a card, in any order, so account statements are
-    // ignored. Some card statements also say "cuenta", so that word alone
-    // can't rule one out.
+    // ignored, or a call to pay the card. Some card statements also say
+    // "cuenta", so that word alone can't rule one out.
     subject: new RegExp(/^(?=.*resumen)/.source
       + /(?=.*(?:tarjeta|visa|master|amex|american express|cabal|naranja))/
-        .source, 'i'),
+        .source
+      + /|pagar (?:tu |la )?tarjeta/.source, 'i'),
+    excludeSubject: CARD_PAID,
     amount: AMOUNT_ARS,
     usd: AMOUNT_USD,
     due: DUE_DATE,
@@ -319,9 +340,9 @@ const CATEGORIES = {
 };
 
 // Payment and transfer confirmations, from any wallet or homebanking. They're
-// not a column: each one is a Pagado row named after the `payee` (or the
-// subject), in the category of a known sender with that name, or `category`
-// if none.
+// not a column. One that matches a bill's name and amount marks it Pagado; any
+// other is a Pagado row named after the `payee` (or the subject), in the
+// category of a known sender with that name, or `category` if none.
 // Paid by credit card (skipIf), it adds nothing: it's already in the
 // statement. Entries accept the same overrides as any category's, `category`
 // included.

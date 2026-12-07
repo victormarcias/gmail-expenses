@@ -26,7 +26,7 @@ let categories = [];
 // ---- Formatting ----------------------------------------------------------
 
 const pesos = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 });
-const money = (value) => `$ ${pesos.format(Math.round(value))}`;
+const money = (value) => `$ ${pesos.format(Math.trunc(value))}`;
 const usd = (value) => `US$ ${pesos.format(value)}`;
 const monthName = (month) => {
   const [year, number] = month.split('-').map(Number);
@@ -521,7 +521,7 @@ $('rows').addEventListener('click', (event) => {
 function openPicker(row) {
   pickerRow = row;
   editDetail.value = row.detail;
-  editAmount.value = row.ars;
+  editAmount.value = Math.trunc(row.ars);
   editPaid.checked = row.status === 'Pagado';
   deleteButton.textContent = 'Borrar';
   delete deleteButton.dataset.armed;
@@ -557,7 +557,7 @@ function update(id, changes) {
 }
 
 confirmButton.addEventListener('click', () => {
-  const ars = Number(editAmount.value);
+  const ars = Math.trunc(Number(editAmount.value));
   if (!(ars > 0)) {
     toast('Monto inválido', 'err');
     return;
@@ -569,7 +569,7 @@ confirmButton.addEventListener('click', () => {
     status: editPaid.checked ? 'Pagado' : 'Pagar',
   };
   // The conversion note only holds for the amount it explains
-  if (ars !== pickerRow.ars) changes.note = '';
+  if (ars !== Math.trunc(pickerRow.ars)) changes.note = '';
   update(pickerRow.id, changes);
   closePicker();
 });

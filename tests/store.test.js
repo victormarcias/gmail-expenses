@@ -115,6 +115,101 @@ describe('saveRows', () => {
   });
 });
 
+const payment = (extra = {}) => bill({
+  detail: 'Biller SA',
+  due: null,
+  status: 'Pagado',
+  payment: true,
+  ...extra,
+});
+const stored = (extra = {}) => ({ ...bill(), id: 'old', ...extra });
+const written = (saved) => saved.map(
+  (d) => [d.path, d.data.status, d.data.paidBy]);
+const pay = (existing, row = payment()) => {
+  const { gas, saved } = store(existing);
+  gas.run('saveRows')([{ id: 'p', row }]);
+  return written(saved);
+};
+const added = [['expenses/p', 'Pagado', undefined]];
+const settled = [['expenses/old', 'Pagado', 'p']];
+
+describe('payments', () => {
+  it('marks the matching bill as paid, with no new row', () => {
+    expect(pay([stored()])).toEqual(settled);
+  });
+
+  it('keeps the rest of the bill', () => {
+    const { gas, saved } = store([stored()]);
+    gas.run('saveRows')([{ id: 'p', row: payment() }]);
+    expect([saved[0].data.detail, saved[0].data.ars, saved[0].data.due])
+      .toEqual(['Biller', 100, due]);
+  });
+
+  it('adds no row for a bill already marked paid by hand', () => {
+    expect(pay([stored({ status: 'Pagado' })])).toEqual(settled);
+  });
+
+  it('settles a bill of the same run', () => {
+    const { gas, saved } = store();
+    gas.run('saveRows')(
+      [{ id: 'p', row: payment() }, { id: 'b', row: bill() }]);
+    expect(written(saved)).toEqual([['expenses/b', 'Pagado', 'p']]);
+  });
+
+  it.each([
+    ['another amount', { ars: 101 }],
+    ['another name', { detail: 'Other' }],
+    ['deleted', { deleted: true }],
+    ['taken by another payment', { paidBy: 'q' }],
+    ['a paid purchase', { status: 'Pagado', due: null }],
+  ])('adds its own row when the saved one is %s', (_, extra) => {
+    expect(pay([stored(extra)])).toEqual(added);
+  });
+
+  it('settles again after a failed run', () => {
+    expect(pay([stored({ status: 'Pagado', paidBy: 'p' })])).toEqual(settled);
+  });
+
+  it('settles one bill per payment, the unpaid first', () => {
+    const { gas, saved } = store(
+      [stored({ id: 'hand', status: 'Pagado' }), stored()]);
+    gas.run('saveRows')([{ id: 'p', row: payment() }]);
+    expect(written(saved)).toEqual(settled);
+  });
+
+  it('matches a USD bill by its USD amount', () => {
+    expect(pay([stored({ usd: 5, ars: 7000 })],
+      payment({ usd: 5, ars: 7100 }))).toEqual(settled);
+  });
+
+  it('matches a bill saved with cents', () => {
+    expect(pay([stored({ ars: 100.73 })])).toEqual(settled);
+  });
+
+  it('matches a USD bill saved with cents', () => {
+    expect(pay([stored({ usd: 5.99, ars: 7000 })],
+      payment({ usd: 5, ars: 7100 }))).toEqual(settled);
+  });
+
+  it('adds nothing when it only settles and no bill matches', () => {
+    expect(pay([], payment({ settlesOnly: true }))).toEqual([]);
+  });
+
+  it('looks in the month and the ones around it', () => {
+    const { gas, queries } = store();
+    gas.run('saveRows')([{ id: 'p', row: payment() }]);
+    const months = queries.map((query) => query[3]);
+    expect(months).toEqual(Array.from(gas.run('nearMonths')(
+      new Date().toISOString().slice(0, 7))));
+  });
+
+  it('gets the months around a year change', () => {
+    const { gas } = store();
+    expect(Array.from(gas.run('nearMonths')('2026-12')))
+      .toEqual(['2026-11', '2026-12', '2027-01']);
+  });
+});
+
 describe('duplicateKey', () => {
   const { gas } = store();
 

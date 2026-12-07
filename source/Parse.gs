@@ -36,7 +36,7 @@ function parseMessage(source, message) {
         category: categoryOf(match[1]) || source.category,
         due: parseDate(match[3]),
         status: source.status,
-        ars: round2(ars),
+        ars: Math.trunc(ars),
         usd: null,
         note: '',
       }));
@@ -45,7 +45,8 @@ function parseMessage(source, message) {
 
   const amountOf = (regex) =>
     (regex ? parseAmount(firstMatch(regex, body)) : null);
-  const ars = amountOf(source.amount);
+  // Amounts are saved without cents. USD is converted before dropping them.
+  const ars = Math.trunc(amountOf(source.amount));
   const usd = amountOf(source.usd);
   if (!ars && !usd) return { review: 'no amount found' };
 
@@ -53,9 +54,20 @@ function parseMessage(source, message) {
     date: message.getDate(),
     detail: source.name,
     category: source.category,
-    due: source.due ? parseDate(firstMatch(source.due, body)) : null,
+    due: source.due
+      ? parseDate(firstMatch(source.due, body), message.getDate())
+      : null,
     status: source.status,
   };
+  // A confirmation of something paid, which may settle a bill already saved
+  if (source.payment || source.settlesOnly) base.payment = true;
+  // The card paid is the one the subject names, or else the sender's own
+  if (source.settlesOnly) {
+    base.settlesOnly = true;
+    const named = sources().find((s) => s.settlesOnly
+      && sameName(message.getSubject(), s.name));
+    if (named) base.detail = named.name;
+  }
 
   // A payment is named after who was paid, and goes in their category
   if (source.payment) {
@@ -67,14 +79,15 @@ function parseMessage(source, message) {
   }
   const rows = [];
 
-  if (ars) rows.push({ ...base, ars: round2(ars), usd: null, note: '' });
+  if (ars) rows.push({ ...base, ars, usd: null, note: '' });
 
   // USD goes as is in its own column, and converted into the category
   if (usd) {
     const fx = usdRate();
     let note = `USD ${usd} × ${fx.rate} (dólar ${USD_RATE} ${fx.date})`;
     if (fx.stale) note += '\nDolarApi no respondió: cotización anterior.';
-    rows.push({ ...base, ars: round2(usd * fx.rate), usd, note });
+    const ars = Math.trunc(usd * fx.rate);
+    rows.push({ ...base, ars, usd: Math.trunc(usd), note });
   }
 
   return { rows };
@@ -87,18 +100,18 @@ function senderName(message) {
   return name || from.replace(/[<>]/g, '').trim();
 }
 
-// An email that comes within ADJUSTED_RECEIPT_HOURS after an earlier receipt
-// of its thread is an adjusted receipt: the first email's amount is the one
-// that counts. Only earlier emails from the same sender whose subject the
+// An email that comes within ADJUSTED_RECEIPT_MINUTES after an earlier
+// receipt of its thread is an adjusted receipt: the first email's amount is the
+// one that counts. Only earlier emails from the same sender whose subject the
 // source matches are receipts; replies and other emails of the thread don't
 // count. Monthly emails that share a thread are too far apart for it.
 function isAdjustedReceipt(source, message) {
-  const limit = ADJUSTED_RECEIPT_HOURS * 3600 * 1000;
+  const limit = ADJUSTED_RECEIPT_MINUTES * 60 * 1000;
   const date = message.getDate().getTime();
   const sender = senderAddress(message);
   return message.getThread().getMessages().some((other) => {
     const gap = date - other.getDate().getTime();
-    return gap > 0 && gap < limit
+    return gap > 0 && gap <= limit
       && senderAddress(other) === sender
       && source.subject.test(other.getSubject());
   });
@@ -140,10 +153,12 @@ function firstMatch(regex, text) {
 
 // Accepts 12.345,67 / 12,345.67 / 12.345 / 1234,5: a separator followed by 1
 // or 2 trailing digits starts the decimals, and every other separator to its
-// left is a thousands one, whichever the format.
+// left is a thousands one, whichever the format. Cents stuck to a thousands
+// group, which only has 3 digits, are set apart.
 function parseAmount(text) {
   if (!text) return null;
   const [, integer, decimals] = text.replace(/[.,]+$/, '')
+    .replace(/(\.\d{3})(\d{2})$/, '$1,$2')
     .match(/^(.*?)(?:[.,](\d{1,2}))?$/);
   const amount = Number(`${integer.replace(/\D/g, '') || 0}.${decimals || 0}`);
   return amount || null;
@@ -155,19 +170,28 @@ const MONTHS = {
   ago: 8, aug: 8, sep: 9, set: 9, oct: 10, nov: 11, dic: 12, dec: 12,
 };
 
-// dd/mm/yy, dd/mm/yyyy (or with dashes), or "11 Nov 26" / "11 noviembre 2026"
-function parseDate(text) {
+// dd/mm/yy, dd/mm/yyyy (or with dashes), "11 Nov 26" / "11 noviembre 2026", or
+// "11 de noviembre", whose year is the first one that doesn't put it in a month
+// before `sent`
+function parseDate(text, sent) {
   if (!text) return null;
-  const named = text.match(/^(\d{1,2})\s+([a-z]{3})[a-z]*\.?\s+(\d{2,4})$/i);
+  const named = text.match(
+    /^(\d{1,2})\s+(?:de\s+)?([a-z]{3})[a-z]*\.?(?:\s+(?:de\s+)?(\d{2,4}))?$/i);
   const [day, month, year] = named
-    ? [Number(named[1]), MONTHS[named[2].toLowerCase()], Number(named[3])]
+    ? [
+      Number(named[1]),
+      MONTHS[named[2].toLowerCase()],
+      named[3] ? Number(named[3]) : yearAfter(sent,
+        MONTHS[named[2].toLowerCase()]),
+    ]
     : text.split(/[/-]/).map(Number);
   if (!month) return null;
   return new Date(year < 100 ? 2000 + year : year, month - 1, day);
 }
 
-function round2(value) {
-  return Math.round(value * 100) / 100;
+// The year of the next `month` (1-12), counting the one of `sent`
+function yearAfter(sent, month) {
+  return sent.getFullYear() + (month < sent.getMonth() + 1 ? 1 : 0);
 }
 
 let cachedRate = null;

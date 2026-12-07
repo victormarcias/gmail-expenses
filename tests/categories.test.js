@@ -31,6 +31,8 @@ describe('generic patterns', () => {
     ['Importe AR$ 20', '20'],
     ['Monto $5', '5'],
     ['Saldo actual $ 10', '10'],
+    ['Vence el 10 de diciembre $ 10', '10'],
+    ['Vence el 10/12/2026 $ 10', '10'],
     ['Subtotal $ 100', null],
     ['Total US$ 10', null],
     ['Total U$S 10', null],
@@ -54,6 +56,8 @@ describe('generic patterns', () => {
     ['Vence el 5/2/26', '5/2/26'],
     ['Fecha 05/02/2026', null],
     ['Vencimiento: 5 feb 2026', null],
+    ['Vence el 10 de diciembre', '10 de diciembre'],
+    ['Vence el 10 de enero de 2027', '10 de enero de 2027'],
   ])('DUE_DATE in %j gives %j', (text, date) => {
     expect(capture(pattern('DUE_DATE'), text)).toBe(date);
   });
@@ -131,20 +135,75 @@ describe('card statements', () => {
   });
 
   test.each([
+    ['Ya podés pagar tu tarjeta de crédito', true],
+    ['Ya podes pagar la tarjeta', true],
+    ['Ya podés pagar tu factura', false],
+  ])('the call to pay %j is a statement: %s', (subject, matches) => {
+    expect(source('Santander').subject.test(subject)).toBe(matches);
+  });
+
+  test('paying a statement is not a new one', () => {
+    expect(source('Santander').excludeSubject.test(
+      'Pagaste el resumen de tu tarjeta Visa')).toBe(true);
+  });
+
+  test.each(['Santander', 'Mercado Pago'])(
+    'a %s statement with a due date and total is a row to pay', (name) => {
+      const { rows } = parseAs(name, 'Ya podés pagar tu tarjeta',
+        'Vence el 20 de enero\n$ 123.456 78\nEvitá intereses');
+      expect(Array.from(rows, (r) => [r.ars, r.status, r.due.getDate()]))
+        .toEqual([[123456, 'Pagar', 20]]);
+    });
+
+  const confirmation = (name) => gas.run('sources()')
+    .find((s) => s.name === name && s.settlesOnly);
+
+  test('every card has a payment confirmation, from its own sender', () => {
+    const cards = gas.run('CREDIT_CARDS').map((card) => card.name || card);
+    expect(cards.map((name) => confirmation(name).from))
+      .toEqual(cards.map((name) => source(name).from));
+  });
+
+  test.each([
     ['Pagaste tu tarjeta de crédito', true],
-    ['Recibo: pago de tarjeta de credito', true],
-    ['Pagaste a Alex', false],
-    ['Resumen de tarjeta de crédito', false],
-  ])('the Mercado Pago card subject %j matches: %s', (subject, matches) => {
-    expect(source('Mercado Pago').subject.test(subject)).toBe(matches);
+    ['Pagaste tu tarjeta Visa', true],
+    ['Pagaste el resumen de tu tarjeta', true],
+    ['Recibimos el pago de la tarjeta', true],
+    ['Pagaste a Alex con tarjeta de crédito', false],
+    ['Pagaste tu tarjeta de débito', false],
+    ['Ya podés pagar tu tarjeta de crédito', false],
+  ])('the card payment subject %j matches: %s', (subject, matches) => {
+    expect(confirmation('Santander').subject.test(subject)).toBe(matches);
+  });
+
+  test('a rejected card payment is excluded', () => {
+    expect(confirmation('Santander').excludeSubject.test(
+      'Pago de tarjeta rechazado')).toBe(true);
   });
 
   test.each([
     ['Pagaste $ 300', '300'],
-    ['Total $ 300', '300'],
+    ['Pago de $ 300', '300'],
+    ['Total $ 1.300,50', '1.300,50'],
     ['Saldo $ 300', null],
-  ])('the Mercado Pago card amount in %j gives %j', (text, amount) => {
-    expect(capture(source('Mercado Pago').amount, text)).toBe(amount);
+  ])('the card payment amount in %j gives %j', (text, amount) => {
+    expect(capture(confirmation('Santander').amount, text)).toBe(amount);
+  });
+
+  test.each([
+    ['Pagaste tu tarjeta de crédito', 'Mercado Pago'],
+    ['Pagaste tu tarjeta Galicia', 'Galicia'],
+  ])('the card paid in %j is %s', (subject, card) => {
+    const fresh = load();
+    const entry = fresh.run('sources()')
+      .find((s) => s.name === 'Mercado Pago' && s.settlesOnly);
+    const { rows } = fresh.parse(entry, email({
+      from: 'Mercado Pago <info@example.com>',
+      subject,
+      body: 'Pagaste $ 1.300\n50',
+    }));
+    expect(Array.from(rows, (r) => [r.detail, r.ars, r.payment, r.settlesOnly]))
+      .toEqual([[card, 1300, true, true]]);
   });
 });
 
@@ -335,8 +394,8 @@ describe('payments', () => {
   test('a payment is named after the payee, in its category', () => {
     const { rows } = parsePayment('Mercado Pago', 'Pagaste a Netflix',
       'Pagaste $ 100');
-    expect([rows[0].detail, rows[0].category])
-      .toEqual(['Netflix', 'Suscripciones']);
+    expect([rows[0].detail, rows[0].category, rows[0].payment])
+      .toEqual(['Netflix', 'Suscripciones', true]);
   });
 
   test('a payment to an unknown payee goes to its default category', () => {

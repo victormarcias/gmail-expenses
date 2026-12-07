@@ -52,7 +52,7 @@ cripto / blue, local senders. Only the email body is read, never attachments.
 - A row with a due date whose sender, due date and total match a row already
   in its month is dropped (`withoutDuplicates()`); its email is still labeled.
 - Rows are saved before labels, so a failed save retries next run.
-- An email less than `ADJUSTED_RECEIPT_HOURS` after an earlier one of its
+- An email at most `ADJUSTED_RECEIPT_MINUTES` after an earlier one of its
   Gmail thread is an adjusted receipt: labeled, no row, so the first
   email's amount is the one that counts.
 - `TIME_BUDGET_MS` (4 min) stops scanning before Apps Script's 6-minute
@@ -60,10 +60,13 @@ cripto / blue, local senders. Only the email body is read, never attachments.
 - USD amounts: own `USD` column, plus the peso conversion in the category,
   with the rate in a cell note. A statement with both balances gives 2 rows.
 - Bills of `BILLS` (phone, internet and TV included) are read as
-  `BILL_PATTERNS`: a Pagar row with the due date, marked Pagado in the app. A
-  payment confirmation is a separate Pagado row, named after the payee and
-  categorized by known sender name, or `PAYMENTS.category`.
-  Brubank's invoices due work the same way, one Pagar row each (`items`).
+  `BILL_PATTERNS`: a Pagar row with the due date, marked Pagado in the app or
+  by its payment. Brubank's invoices due work the same way, one Pagar row each
+  (`items`).
+- A payment confirmation that matches a bill's name and amount marks it Pagado
+  (`settlePayments()`). Any other is a Pagado row, named after the payee and
+  categorized by known sender name, or `PAYMENTS.category`. Every card's
+  payment confirmation is `settlesOnly` (`CARD_PAYMENT`): it never adds a row.
 - The app writes straight to Firestore, whose offline cache sends the
   pending writes later. The script publishes the categories in `meta/config`.
 - `dryRun()` logs `OK` / `REVIEW` / `SKIP` / `IGNORED` per email without
@@ -81,6 +84,8 @@ cripto / blue, local senders. Only the email body is read, never attachments.
 
 ## Conventions
 
+- Amounts, pesos and USD, are whole numbers: cents are dropped, never
+  rounded. A USD amount is converted to pesos before dropping them.
 - Code style: every hand-edited setting carries its own explanatory comment
   in the `.gs` file. Keep comments current when changing behavior.
 - README: light to read. Don't repeat in it what the code comments already

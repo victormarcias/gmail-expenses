@@ -49,11 +49,12 @@ that changed, so edits made in the sheet are lost. One tab per month
   email's.
 - One row per transaction, sorted by email date (`Fecha`), with the sender's
   name in `Detalle` and the amount in its category column.
-- An email of the same thread that arrives within `ADJUSTED_RECEIPT_HOURS` of
+- An email of the same thread that arrives within `ADJUSTED_RECEIPT_MINUTES` of
   an earlier receipt from the same sender (an adjusted receipt) adds no row:
   the first amount stays.
 - A row with the same sender, due date and total as one already saved in its
   month (a bill or statement sent twice) is not saved again.
+- Amounts have no cents.
 - `USD`: the original amount of USD charges. The same row also has the amount
   in pesos in its category, at the dollar set in `USD_RATE` (cripto by
   default) from [DolarApi](https://dolarapi.com).
@@ -66,11 +67,12 @@ that changed, so edits made in the sheet are lost. One tab per month
   USD balance and its conversion.
 - `Vencimiento`: due date for bills and statements.
 - `Estado`: Pagar / Pagado. Card statements and due notices come in as
-  Pagar; mark them Pagado in the app.
+  Pagar. A payment confirmation with the same name and amount marks the row
+  Pagado; without one, mark it in the app.
 - Payments: house and phone/internet bills come in as Pagar. Many services send
-  no payment confirmation, so mark them Pagado by hand. Each payment or transfer
-  confirmation from a `PAYMENTS` sender is a Pagado row named after the payee,
-  in the category of a known sender with the payee's name (`Hogar` for a
+  no payment confirmation, so mark them Pagado by hand. Any other payment or
+  transfer confirmation from a `PAYMENTS` sender is a Pagado row named after the
+  payee, in the category of a known sender with the payee's name (`Hogar` for a
   utility), or `Compras` if none. An email listing invoices due gives one Pagar
   row per invoice, named and categorized the same way (`Hogar` if unknown).
   Confirmations from any sender that isn't known (a payment gateway, a shop) are

@@ -65,6 +65,19 @@ function script({ saved = {}, sheets = [], found = [] } = {}) {
 
 const day = (number) => new Date(Date.UTC(2026, 0, number, 12));
 
+describe('cellValue', () => {
+  const row = { category: 'Hogar', ars: 100.73, usd: 5.99 };
+
+  it.each([['Hogar', 100], ['USD', 5], ['Salud', '']])(
+    'the %s cell is %j', (header, value) => {
+      expect(script().gas.run('cellValue')(row, header)).toBe(value);
+    });
+
+  it('leaves USD empty without an amount', () => {
+    expect(script().gas.run('cellValue')({ usd: null }, 'USD')).toBe('');
+  });
+});
+
 describe('writeTab', () => {
   it('rewrites the tab sorted by date, with notes and totals', () => {
     const tab = fakeSheet('2026-01');

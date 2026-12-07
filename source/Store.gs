@@ -28,10 +28,11 @@ function expenseDocument(id, month, row) {
 
 // Saves the rows read from emails, as `{ id, row }`, each in the month of
 // rowTab(). A row's ID comes from its email, so saving it again after a
-// failed run repeats nothing.
+// failed run repeats nothing. Payments go after the rest, so they can settle
+// a bill of the same run.
 function saveRows(entries) {
   const byMonth = {};
-  entries.forEach((entry) => {
+  entries.filter(({ row }) => !row.payment).forEach((entry) => {
     const month = rowTab(entry.row);
     (byMonth[month] = byMonth[month] || []).push(entry);
   });
@@ -42,7 +43,66 @@ function saveRows(entries) {
       documents.push(expenseDocument(id, month, row));
     });
   });
+  settlePayments(entries.filter(({ row }) => row.payment), documents);
   saveDocuments(documents);
+}
+
+// A payment that matches a bill marks it Pagado, with the payment's ID in
+// `paidBy`, so each bill takes one payment. Any other adds its own row, unless
+// it only settles. Adds to `documents` what has to be written.
+function settlePayments(payments, documents) {
+  const months = {};
+  const savedIn = (month) => {
+    if (!months[month]) {
+      months[month] = monthExpenses(month).map(({ id, ...data }) => (
+        { path: `${EXPENSES}/${id}`, data }));
+    }
+    return months[month];
+  };
+
+  payments.forEach(({ id, row }) => {
+    const month = rowTab(row);
+    // This run's documents first: they replace their saved version
+    const candidates = new Map();
+    [...documents, ...nearMonths(month).flatMap(savedIn)].forEach((doc) => {
+      if (!candidates.has(doc.path)) candidates.set(doc.path, doc);
+    });
+    const matches = [...candidates.values()]
+      .filter(({ data }) => isPaidBy(data, id, row));
+    const bill = matches.find(({ data }) => data.paidBy === id)
+      || matches.find(({ data }) => data.status === STATUS_TO_PAY)
+      || matches[0];
+
+    if (bill) {
+      Object.assign(bill.data,
+        { status: STATUS_PAID, paidBy: id, updatedAt: new Date() });
+      if (!documents.includes(bill)) documents.push(bill);
+    } else if (!row.settlesOnly) {
+      documents.push(expenseDocument(id, month, row));
+    }
+  });
+}
+
+// Whether the payment `row` (of ID `id`) is the one of the `bill`: same name
+// and amount, on a row still to pay or with a due date
+function isPaidBy(bill, id, row) {
+  return (bill.status === STATUS_TO_PAY || Boolean(bill.due))
+    && (!bill.paidBy || bill.paidBy === id)
+    && sameName(row.detail, bill.detail)
+    && totalOf(bill) === totalOf(row);
+}
+
+// What a row is compared by: its USD amount, or else its pesos, without cents
+function totalOf(row) {
+  return Math.trunc(row.usd || row.ars);
+}
+
+// The month `month` ("yyyy-MM") and the ones before and after it
+function nearMonths(month) {
+  const [year, number] = month.split('-').map(Number);
+  return [-1, 0, 1].map((offset) => Utilities.formatDate(
+    new Date(year, number - 1 + offset, 15), Session.getScriptTimeZone(),
+    'yyyy-MM'));
 }
 
 // Drops the rows with a due date whose sender, due date and total match a row
@@ -52,11 +112,11 @@ function saveRows(entries) {
 function withoutDuplicates(month, entries) {
   if (!entries.some(({ row }) => row.due)) return entries;
   const seen = new Set(monthExpenses(month)
-    .map((row) => duplicateKey(row.detail, row.due, row.usd || row.ars))
+    .map((row) => duplicateKey(row.detail, row.due, totalOf(row)))
     .filter(Boolean));
 
   return entries.filter(({ row }) => {
-    const key = duplicateKey(row.detail, row.due, row.usd || row.ars);
+    const key = duplicateKey(row.detail, row.due, totalOf(row));
     if (!key) return true;
     if (seen.has(key)) {
       console.warn(`Duplicate skipped: ${key}`);

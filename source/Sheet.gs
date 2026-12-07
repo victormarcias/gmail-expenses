@@ -5,8 +5,8 @@
 
 const TOTAL_LABEL = 'TOTAL';
 const FORMAT_DATE = 'dd/mm/yyyy';
-const FORMAT_ARS = '"$ "#,##0.00';
-const FORMAT_USD = '"US$ "#,##0.00';
+const FORMAT_ARS = '"$ "#,##0';
+const FORMAT_USD = '"US$ "#,##0';
 
 const LEADING_COLUMNS = ['Fecha', 'Detalle'];
 const TRAILING_COLUMNS = ['USD', 'Vencimiento', 'Estado'];
@@ -63,14 +63,16 @@ function writeTab(spreadsheet, month, rows) {
   writeTotalRow(sheet, columnIndex, width, sorted.length);
 }
 
+// Amounts go without cents, also those of rows saved with them: the number
+// format would round them up
 function cellValue(row, header) {
   switch (header) {
     case 'Fecha': return row.date;
     case 'Detalle': return row.detail;
-    case 'USD': return row.usd || '';
+    case 'USD': return Math.trunc(row.usd) || '';
     case 'Vencimiento': return row.due || '';
     case 'Estado': return row.status;
-    default: return header === row.category ? row.ars : '';
+    default: return header === row.category ? Math.trunc(row.ars) : '';
   }
 }
 

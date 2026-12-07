@@ -74,8 +74,15 @@ and 1.1.0 is January 2027. An extra release within a month bumps the patch.
 
 - **Sheet:** a bill or statement sent twice (same sender, due date and
   total) is written once.
+- **Cards:** a call to pay the card is read as a statement, due dates can name
+  the month, and Mercado Pago's statement is a Pagar row. A card's payment
+  confirmation adds no row.
+- **Payments:** a payment confirmation with the same name and amount as a bill
+  marks it Pagado instead of adding a row.
+- **Adjusted receipts:** the window after the first receipt is 15 minutes.
 - **Links:** `scripts/links.sh` prints every link of the project, as does
   `deploy.sh`.
+- **Amounts:** pesos and USD are saved and shown without cents.
 
 ## [0.11.0] - 2026-11-26
 

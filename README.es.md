@@ -49,11 +49,12 @@ son `Fecha`, `Detalle`, `Hogar`, `Suscripciones`, `Tarjetas`, `Compras`,
   se paga. El resto va a la pestaña del mes en que corre, no en la del mail.
 - Una fila por transacción, ordenada por fecha del mail (`Fecha`), con el
   nombre del remitente en `Detalle` y el monto en su columna de categoría.
-- Un mail del mismo hilo que llega dentro de `ADJUSTED_RECEIPT_HOURS` de un
+- Un mail del mismo hilo que llega dentro de `ADJUSTED_RECEIPT_MINUTES` de un
   recibo anterior del mismo remitente (un recibo ajustado) no agrega fila:
   queda el primer monto.
 - Una fila con el mismo remitente, vencimiento y total que otra ya guardada
   en su mes (una factura o resumen enviado dos veces) no se vuelve a guardar.
+- Los montos van sin centavos.
 - `USD`: el monto original de los cargos en USD. La misma fila tiene también el
   monto en pesos en su categoría, al dólar que fija `USD_RATE` (cripto por
   defecto) de [DolarApi](https://dolarapi.com).
@@ -66,20 +67,21 @@ son `Fecha`, `Detalle`, `Hogar`, `Suscripciones`, `Tarjetas`, `Compras`,
   algunos bancos) da dos filas: una con el saldo en pesos y otra con el saldo
   en USD y su conversión.
 - `Vencimiento`: fecha de vencimiento de facturas y resúmenes.
-- `Estado`: Pagar / Pagado. Los resúmenes de tarjeta y los avisos de
-  vencimiento entran como Pagar; marcalos Pagado en la app.
+- `Estado`: Pagar / Pagado. Los resúmenes de tarjeta y los avisos de vencimiento
+  entran como Pagar. Una confirmación de pago con el mismo nombre y monto marca
+  la fila Pagado; si no llega, marcala en la app.
 - Pagos: las facturas de la casa y de teléfono/internet entran como Pagar.
   Muchos servicios no mandan confirmación de pago, así que marcalos Pagado a
-  mano. Cada confirmación de pago o transferencia de un remitente de `PAYMENTS`
-  es una fila Pagado con el nombre del destinatario, en la categoría de un
-  remitente conocido con el nombre del destinatario (`Hogar` para un servicio
-  público), o `Compras` si no hay ninguno. Un mail que lista facturas por vencer
-  da una fila Pagar por factura, con nombre y categoría de la misma forma
-  (`Hogar` si no se conoce). Las confirmaciones de cualquier remitente que no se
-  conoce (un gateway de pago, una tienda) se detectan por el asunto y van a
-  `Otros`, salvo que se conozca al destinatario; se nombran con el destinatario
-  del asunto, o con el remitente. Si se pagó con tarjeta de crédito, no agrega
-  nada: ya está en el resumen.
+  mano. Cualquier otra confirmación de pago o transferencia de un remitente de
+  `PAYMENTS` es una fila Pagado con el nombre del destinatario, en la categoría
+  de un remitente conocido con el nombre del destinatario (`Hogar` para un
+  servicio público), o `Compras` si no hay ninguno. Un mail que lista facturas
+  por vencer da una fila Pagar por factura, con nombre y categoría de la misma
+  forma (`Hogar` si no se conoce). Las confirmaciones de cualquier remitente que
+  no se conoce (un gateway de pago, una tienda) se detectan por el asunto y van
+  a `Otros`, salvo que se conozca al destinatario; se nombran con el
+  destinatario del asunto, o con el remitente. Si se pagó con tarjeta de
+  crédito, no agrega nada: ya está en el resumen.
 - Fila `TOTAL` al final: sumas de cada categoría y de `USD`.
 
 ## Mails

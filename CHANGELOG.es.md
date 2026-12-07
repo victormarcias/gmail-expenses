@@ -80,8 +80,16 @@ Las versiones son `<años desde 2026>.<mes>.<parche>`: 0.11.0 es noviembre de
 
 - **Planilla:** una factura o resumen enviado dos veces (mismo remitente,
   vencimiento y total) se escribe una sola vez.
+- **Tarjetas:** un aviso para pagar la tarjeta se lee como resumen, los
+  vencimientos pueden nombrar el mes y el resumen de Mercado Pago es una fila
+  Pagar. La confirmación de pago de una tarjeta no agrega fila.
+- **Pagos:** una confirmación de pago con el mismo nombre y monto que una
+  factura la marca Pagado en lugar de agregar una fila.
+- **Recibos ajustados:** la ventana después del primer recibo es de 15
+  minutos.
 - **Links:** `scripts/links.sh` muestra todos los links del proyecto, igual que
   `deploy.sh`.
+- **Montos:** los pesos y los USD se guardan y se muestran sin centavos.
 
 ## [0.11.0] - 2026-11-26
 

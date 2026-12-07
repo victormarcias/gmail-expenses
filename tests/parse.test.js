@@ -13,27 +13,30 @@ describe('orders in one thread', () => {
 
   test('a different shop within the window adds no row', () => {
     const [, second] = thread(
-      [order('PedidosYa Market - Centro', 200), order('Some Grill', 300, 1)]);
+      [order('PedidosYa Market - Centro', 200), order('Some Grill', 300, 0.2)]);
     expect(totals(parseOrder(second))).toEqual([]);
   });
 
   test('an adjusted receipt adds no row', () => {
     const [first, adjusted] = thread(
-      [order('Some Grill', 200), order('Some Grill', 180, 1)]);
+      [order('Some Grill', 200), order('Some Grill', 180, 0.2)]);
     expect(totals(parseOrder(first))).toEqual([200]);
     expect(totals(parseOrder(adjusted))).toEqual([]);
   });
 
-  test('the same shop again after the window', () => {
+  test.each([
+    [15, []],
+    [16, [300]],
+  ])('the same shop again %s minutes later gives %j', (minutes, rows) => {
     const [, again] = thread(
-      [order('Some Grill', 200), order('Some Grill', 300, 3)]);
-    expect(totals(parseOrder(again))).toEqual([300]);
+      [order('Some Grill', 200), order('Some Grill', 300, minutes / 60)]);
+    expect(totals(parseOrder(again))).toEqual(rows);
   });
 
   test('another sender or subject is not an earlier receipt', () => {
     [{ from: 'alex@example.com' }, { subject: 'Re: hola' }].forEach((extra) => {
       const [, receipt] = thread(
-        [order('Some Grill', 200, 0, extra), order('Some Grill', 300, 1)]);
+        [order('Some Grill', 200, 0, extra), order('Some Grill', 300, 0.2)]);
       expect(totals(parseOrder(receipt))).toEqual([300]);
     });
   });
@@ -42,7 +45,7 @@ describe('orders in one thread', () => {
 describe('rows', () => {
   test('the total is read, not the subtotal', () => {
     const [row] = parseOrder(order('Some Grill', '1.234,5')).rows;
-    expect(row.ars).toBe(1234.5);
+    expect(row.ars).toBe(1234);
     expect(row.category).toBe('Delivery');
     expect(row.status).toBe('Pagado');
   });
@@ -91,6 +94,14 @@ describe('amounts and dates', () => {
     expect(parse(null)).toBe(null);
   });
 
+  test.each([
+    ['123.45678', 123456.78],
+    ['1.234.56789', 1234567.89],
+    ['12345', 12345],
+  ])('cents stuck to a thousands group in %j give %s', (text, amount) => {
+    expect(gas.run('parseAmount')(text)).toBe(amount);
+  });
+
   test('numeric and named dates', () => {
     const parse = gas.run('parseDate');
     ['05/02/26', '05-02-2026', '5 Feb 26', '5 febrero 2026'].forEach((text) => {
@@ -99,5 +110,37 @@ describe('amounts and dates', () => {
         .toEqual([2026, 1, 5]);
     });
     expect(parse('5 xyz 2026')).toBe(null);
+  });
+
+  test.each([
+    ['5 de febrero', new Date(2026, 0, 20), [2026, 1, 5]],
+    ['5 de febrero', new Date(2026, 1, 20), [2026, 1, 5]],
+    ['5 de enero', new Date(2026, 11, 20), [2027, 0, 5]],
+    ['5 de febrero de 2028', new Date(2026, 0, 20), [2028, 1, 5]],
+    ['5 de febrero de', new Date(2026, 0, 20), null],
+  ])('the date %j, sent %s, is %j', (text, sent, expected) => {
+    const date = gas.run('parseDate')(text, sent);
+    expect(date && [date.getFullYear(), date.getMonth(), date.getDate()])
+      .toEqual(expected);
+  });
+});
+
+describe('cents', () => {
+  test.each([
+    '$ 1.234,99', '$ 1.234 99', '$ 1.234\n99', '$ 1.23499',
+  ])('are dropped from the pesos in %j', (amount) => {
+    const { rows } = parseAs('Netflix', 'Tu recibo', `Total ${amount}`);
+    expect(rows[0].ars).toBe(1234);
+  });
+
+  test('are dropped from USD, after converting it', () => {
+    const { rows } = parseAs('Netflix', 'Tu recibo', 'USD 1,55',
+      { rate: 999 });
+    expect([rows[0].usd, rows[0].ars]).toEqual([1, 1548]);
+  });
+
+  test('alone are no amount', () => {
+    const result = parseAs('Netflix', 'Tu recibo', 'Total $ 0,99');
+    expect(result).toEqual({ review: 'no amount found' });
   });
 });
