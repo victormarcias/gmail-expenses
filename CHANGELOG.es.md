@@ -80,6 +80,8 @@ Las versiones son `<años desde 2026>.<mes>.<parche>`: 0.11.0 es noviembre de
 
 - **Planilla:** una factura o resumen enviado dos veces (mismo remitente,
   vencimiento y total) se escribe una sola vez.
+- **Links:** `scripts/links.sh` muestra todos los links del proyecto, igual que
+  `deploy.sh`.
 
 ## [0.11.0] - 2026-11-26
 

@@ -21,7 +21,8 @@ cripto / blue, local senders. Only the email body is read, never attachments.
 | `firebase.json`, `firestore.rules.example` | Hosting and rules (real rules git-ignored) |
 | `tests/` | Tests (Vitest), one `<module>.test.js` per `source/` module, with invented emails; `gas.js` holds the shared fakes |
 | `scripts/setup.sh` | Guided install: clasp, project, push, then opens each browser step |
-| `deploy.sh` | `scripts/login.sh`, `clasp push`, then Firebase hosting and rules; `--open` opens the project |
+| `deploy.sh` | `scripts/login.sh`, `clasp push`, then Firebase hosting and rules, then the links; `--open` opens the project |
+| `scripts/links.sh` | Prints every link of the project |
 | `tests/run-tests.sh` | Syntax check of every script, then Vitest; all offline |
 | `tests/mutation.sh` | Mutation testing (Stryker, `tests/stryker.config.json`) on a `.js` copy of `source/` |
 | `tests/hooks/pre-commit` | Runs the test linter and the tests on the staged content, and retakes the app screenshots when `public/` is staged (`core.hooksPath`) |

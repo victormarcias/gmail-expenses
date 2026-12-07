@@ -74,6 +74,8 @@ and 1.1.0 is January 2027. An extra release within a month bumps the patch.
 
 - **Sheet:** a bill or statement sent twice (same sender, due date and
   total) is written once.
+- **Links:** `scripts/links.sh` prints every link of the project, as does
+  `deploy.sh`.
 
 ## [0.11.0] - 2026-11-26
 
