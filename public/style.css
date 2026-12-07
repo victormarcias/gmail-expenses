@@ -31,11 +31,12 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 /* No zoom and no sideways scroll: the layout always fills the screen width
    and stays centered. Only vertical panning is allowed. */
-html, body {
+html {
   overscroll-behavior: none; overflow-x: hidden; touch-action: pan-y;
 }
+/* clip: body never becomes a scroll box, so the mouse wheel reaches the page */
 body {
-  margin: 0; min-height: 100dvh;
+  margin: 0; min-height: 100dvh; overflow-x: clip; touch-action: pan-y;
   background: var(--bg); color: var(--text);
   font: 17px/1.35 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
