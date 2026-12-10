@@ -2,6 +2,8 @@
 name: app-screenshots
 description: Retake the README screenshots of the manual entry app (public/) with demo data, and rebuild public/icons/ from assets/favicon.png. Use when the user runs /app-screenshots, or asks to update the app's screenshots or icons after a UI change.
 model: haiku
+metadata:
+  author: Victor Marcias
 ---
 
 # App screenshots
