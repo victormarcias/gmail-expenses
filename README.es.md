@@ -123,10 +123,11 @@ porque se asume que se pagan con débito o dinero en cuenta.
   detalle (`Detalle` si no se edita), y limpia el formulario. Los montos de
   más de 1.000.000 se rechazan, para atajar un cero de más tipeado por error.
 - **Mes:** el total del mes, lo que falta pagar, una barra por categoría y
-  cada fila por día. Las flechas cambian de mes. Tocar una fila abre su
-  editor: detalle, monto, categoría, Pagado y borrar. Deslizar el editor
-  hacia abajo lo cierra. Deslizar una fila a la izquierda la borra, con
-  opción de deshacer.
+  cada fila por día. Las flechas cambian de mes. Tocar la barra de una
+  categoría filtra las filas y el total. Tocar una fila abre su editor:
+  detalle, monto, categoría, Pagado y borrar. Deslizar el editor hacia abajo
+  lo cierra. Deslizar una fila a la izquierda la borra, con opción de
+  deshacer.
 - **Ajustes:** iniciar sesión con Google, la ventana de recibos ajustados, si
   se archivan los mails procesados y la fecha del último build.
 

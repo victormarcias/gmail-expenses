@@ -349,6 +349,8 @@ $('edit-mail').innerHTML = `${MAIL_ICON} Leído de Gmail`;
 // ---- Month screen --------------------------------------------------------
 
 let shownMonth = localMonth(new Date());
+// Category the list and the total are filtered by, empty for the whole month
+let filter = '';
 // The rows of the shown month, newest first, or null until they arrive
 let monthRows = null;
 let monthError = '';
@@ -366,10 +368,12 @@ function shiftMonth(month, by) {
 
 $('prev').addEventListener('click', () => {
   shownMonth = shiftMonth(shownMonth, -1);
+  filter = '';
   watchMonth();
 });
 $('next').addEventListener('click', () => {
   shownMonth = shiftMonth(shownMonth, 1);
+  filter = '';
   watchMonth();
 });
 
@@ -477,6 +481,7 @@ function renderMonth() {
   $('month-name').textContent = monthName(shownMonth);
   $('month-loading').classList.toggle('on', !monthRows && !monthError);
   if (!monthRows) {
+    $('month-label').textContent = 'Total del mes';
     stopCount();
     $('month-total').textContent = monthError ? '—' : '…';
     $('month-pending').textContent = '';
@@ -488,7 +493,11 @@ function renderMonth() {
       : '<div class="skeleton"></div>'.repeat(4);
     return;
   }
-  const rows = monthRows;
+  // A category left without rows stops filtering
+  if (!monthRows.some((row) => row.category === filter)) filter = '';
+  const rows = filter
+    ? monthRows.filter((row) => row.category === filter) : monthRows;
+  $('month-label').textContent = filter ? `Total ${filter}` : 'Total del mes';
   const total = rows.reduce((sum, row) => sum + row.ars, 0);
   const pending = rows.filter((row) => row.status === 'Pagar')
     .reduce((sum, row) => sum + row.ars, 0);
@@ -497,7 +506,7 @@ function renderMonth() {
 
   // One bar per category, longest first, relative to the biggest
   const byCategory = {};
-  for (const row of rows) {
+  for (const row of monthRows) {
     if (row.category) {
       byCategory[row.category] = (byCategory[row.category] || 0) + row.ars;
     }
@@ -506,17 +515,23 @@ function renderMonth() {
   const max = sorted.length ? sorted[0][1] : 1;
   draw($('breakdown'), sorted.map(([name, sum], index) => {
     const c = categoryOf(name);
-    return `<div class="bar-row">
+    return `<button class="bar-row" data-category="${escape(name)}">
       <span>${c.emoji}</span>
       <span class="name">${escape(name)}
         <span class="bar"><i style="width:${(sum / max) * 100}%;
           background:${c.color};animation-delay:${index * 40}ms"></i></span>
       </span>
       <span class="amount">${money(sum)}</span>
-    </div>`;
+    </button>`;
   }).join(''));
+  // Marked on the drawn bars, so the dimming fades instead of redrawing
+  for (const bar of $('breakdown').children) {
+    const chosen = bar.dataset.category === filter;
+    bar.classList.toggle('dim', !!filter && !chosen);
+    bar.setAttribute('aria-pressed', String(chosen));
+  }
 
-  if (!rows.length) {
+  if (!monthRows.length) {
     draw($('rows'), '<p class="empty">Sin gastos este mes</p>');
     return;
   }
@@ -524,7 +539,7 @@ function renderMonth() {
   // Rows grouped under a header per day, newest first
   let lastDay = '';
   let html = '';
-  rows.forEach((row, index) => {
+  monthRows.forEach((row, index) => {
     const { date } = row;
     const day = date.toDateString();
     if (day !== lastDay) {
@@ -539,7 +554,7 @@ function renderMonth() {
     const extra = row.usd ? ` · ${usd(row.usd)}` : '';
     const delay = Math.min(index, 12) * 30;
     const mail = fromMail(row.id) ? MAIL_ICON : '';
-    html += `<div class="swipe">
+    html += `<div class="swipe" data-category="${escape(row.category)}">
       <div class="row" data-row="${row.id}"
         style="animation-delay:${delay}ms">
         <button class="badge" style="background:${c.color}"
@@ -552,7 +567,33 @@ function renderMonth() {
     </div>`;
   });
   draw($('rows'), html);
+  filterRows();
 }
+
+// Collapses the rows out of the filter, and the headers of days left empty
+function filterRows() {
+  let shown = false;
+  // Backwards, so a day's rows are seen before its header
+  for (const element of [...$('rows').children].reverse()) {
+    if (element.classList.contains('day')) {
+      element.classList.toggle('gone', !shown);
+      shown = false;
+    } else {
+      const gone = !!filter && element.dataset.category !== filter;
+      element.classList.toggle('gone', gone);
+      shown ||= !gone;
+    }
+  }
+}
+
+// Tapping a category's bar filters by it; tapping it again shows everything
+$('breakdown').addEventListener('click', (event) => {
+  const bar = event.target.closest('.bar-row');
+  if (!bar || !monthRows) return;
+  const name = bar.dataset.category;
+  filter = filter === name ? '' : name;
+  renderMonth();
+});
 
 // ---- Row editor ----------------------------------------------------------
 
@@ -888,6 +929,7 @@ auth.onAuthStateChanged((signedIn) => {
     settings = {};
     monthRows = null;
     shownTotal = 0;
+    filter = '';
     renderCategories();
     go('settings');
   }

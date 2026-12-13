@@ -236,7 +236,10 @@ svg {
 .bar-row {
   display: grid; grid-template-columns: 28px 1fr auto; gap: 10px;
   align-items: center; font-size: 15px;
+  border: 0; padding: 0; background: none; text-align: left;
+  transition: opacity .35s var(--ease);
 }
+.bar-row.dim { opacity: .35; }
 .bar-row .name { display: grid; gap: 5px; }
 .bar {
   height: 6px; border-radius: 3px; background: var(--surface-2);
@@ -250,7 +253,8 @@ svg {
 .still .bar i, .still .row { animation: none; }
 .amount { font-variant-numeric: tabular-nums; font-weight: 600; }
 
-.rows { display: grid; gap: 8px; }
+.rows { display: flow-root; }
+.rows > * + * { margin-top: 8px; }
 .day { margin: 10px 4px 0; font-size: 13px; font-weight: 600;
        color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
 .row {
@@ -259,6 +263,17 @@ svg {
   border-radius: 14px; padding: 12px;
   animation: rise .4s var(--ease) backwards;
   cursor: pointer; transition: transform .2s var(--ease);
+}
+.rows > .day:not(:first-child) { margin-top: 18px; }
+.rows > .day, .rows > .swipe {
+  overflow: hidden;
+  transition: max-height .35s var(--ease), margin .35s var(--ease),
+    opacity .25s, visibility .35s;
+}
+.rows > .day { max-height: 30px; }
+.rows > .swipe { max-height: 90px; }
+.rows > .gone:is(.day, .swipe) {
+  max-height: 0; margin-top: 0; opacity: 0; visibility: hidden;
 }
 .row.dragging { transition: none; }
 /* Behind a row being swiped */
