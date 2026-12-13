@@ -230,6 +230,7 @@ svg {
   font-size: 40px; font-weight: 700; letter-spacing: -.03em;
   font-variant-numeric: tabular-nums;
 }
+.big.bump { animation: bump .3s var(--spring); }
 .breakdown { display: grid; gap: 12px; }
 .breakdown:empty { display: none; }
 .bar-row {

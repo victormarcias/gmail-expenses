@@ -13,6 +13,8 @@ Las versiones son `<años desde 2026>.<mes>.<parche>`: 0.11.0 es noviembre de
 
 ### Agregado
 
+- **Carga manual:** el total de Mes cuenta desde el último visto hasta el
+  nuevo.
 - **Carga manual:** un sobre antes de la categoría de una fila de Mes marca
   un gasto cargado desde un email, y su editor lo dice.
 - **Carga manual:** deslizar una fila de Mes a la izquierda la borra, con

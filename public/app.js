@@ -412,6 +412,51 @@ function watchMonth() {
     });
 }
 
+// Time the total takes to count from the last one seen to the new one
+const COUNT_MS = 1200;
+// Wait before counting, for the screen or the editor to finish moving
+const COUNT_DELAY_MS = 350;
+let shownTotal = 0;
+let countTarget = null;
+let countFrame = 0;
+
+function stopCount() {
+  cancelAnimationFrame(countFrame);
+  countTarget = null;
+}
+
+// Counts the total up or down, slowing as it arrives. With the screen hidden
+// it waits, so the change is seen when the screen opens.
+function countTotal(total) {
+  const element = $('month-total');
+  // A redraw with the same total leaves the running count alone
+  if (current === 'month' && total === countTarget) return;
+  stopCount();
+  if (current !== 'month') return;
+  const from = shownTotal;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (from === total || still) {
+    shownTotal = total;
+    element.textContent = money(total);
+    return;
+  }
+  countTarget = total;
+  const start = performance.now() + COUNT_DELAY_MS;
+  const step = (now) => {
+    const progress = Math.min(1, Math.max(0, now - start) / COUNT_MS);
+    // Kept at every frame: a change midway starts from the number on screen
+    shownTotal = from + (total - from) * (1 - (1 - progress) ** 3);
+    element.textContent = money(shownTotal);
+    if (progress < 1) {
+      countFrame = requestAnimationFrame(step);
+    } else {
+      countTarget = null;
+      flash(element, 'bump');
+    }
+  };
+  step(start);
+}
+
 // Writes a list of the Mes screen only when it changed. Its animation plays
 // for a month just shown, not for changes to it.
 function draw(element, html) {
@@ -432,6 +477,7 @@ function renderMonth() {
   $('month-name').textContent = monthName(shownMonth);
   $('month-loading').classList.toggle('on', !monthRows && !monthError);
   if (!monthRows) {
+    stopCount();
     $('month-total').textContent = monthError ? '—' : '…';
     $('month-pending').textContent = '';
     forget($('breakdown'));
@@ -446,7 +492,7 @@ function renderMonth() {
   const total = rows.reduce((sum, row) => sum + row.ars, 0);
   const pending = rows.filter((row) => row.status === 'Pagar')
     .reduce((sum, row) => sum + row.ars, 0);
-  $('month-total').textContent = money(total);
+  countTotal(total);
   $('month-pending').textContent = pending ? `${money(pending)} a pagar` : '';
 
   // One bar per category, longest first, relative to the biggest
@@ -841,6 +887,7 @@ auth.onAuthStateChanged((signedIn) => {
     categories = [];
     settings = {};
     monthRows = null;
+    shownTotal = 0;
     renderCategories();
     go('settings');
   }
