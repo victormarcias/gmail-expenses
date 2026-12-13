@@ -13,6 +13,7 @@ and 1.1.0 is January 2027. An extra release within a month bumps the patch.
 ### Added
 
 - **Manual entry:** tapping a category's bar filters Mes by it.
+- **Manual entry:** the tags under a price in Mes slide in and out.
 - **Manual entry:** the total of Mes counts from the last one seen to the
   new one.
 - **Manual entry:** an envelope before the category of a Mes row marks an

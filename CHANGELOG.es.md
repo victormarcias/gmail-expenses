@@ -14,6 +14,8 @@ Las versiones son `<años desde 2026>.<mes>.<parche>`: 0.11.0 es noviembre de
 ### Agregado
 
 - **Carga manual:** tocar la barra de una categoría filtra Mes.
+- **Carga manual:** las etiquetas bajo un precio en Mes entran y salen
+  deslizándose.
 - **Carga manual:** el total de Mes cuenta desde el último visto hasta el
   nuevo.
 - **Carga manual:** un sobre antes de la categoría de una fila de Mes marca

@@ -561,13 +561,37 @@ function renderMonth() {
           aria-label="Editar: ${escape(row.detail)}">${c.emoji}</button>
         <span class="text"><b>${escape(row.detail)}</b>
           <span>${mail}${escape(row.category)}${due}${extra}</span></span>
-        <span class="right"><span class="amount">${money(row.ars)}</span><br>
+        <span class="right"><span class="amount">${money(row.ars)}</span>
           ${pill}</span>
       </div>
     </div>`;
   });
   draw($('rows'), html);
   filterRows();
+  animatePills();
+}
+
+// Each row's tag under the price, by row id, as last drawn
+const shownPills = new Map();
+
+// A new or changed tag slides in; one gone away stays a moment, then leaves
+function animatePills() {
+  for (const row of $('rows').querySelectorAll('.row')) {
+    const pill = row.querySelector('.pill:not(.leaving)');
+    const label = pill ? pill.textContent : '';
+    const before = shownPills.get(row.dataset.row) || '';
+    if (label === before) continue;
+    shownPills.set(row.dataset.row, label);
+    if (pill) {
+      pill.classList.add('pop');
+      continue;
+    }
+    const ghost = document.createElement('span');
+    ghost.className = 'pill pay leaving';
+    ghost.textContent = before;
+    ghost.addEventListener('animationend', () => ghost.remove());
+    row.querySelector('.right').appendChild(ghost);
+  }
 }
 
 // Collapses the rows out of the filter, and the headers of days left empty

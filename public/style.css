@@ -344,8 +344,14 @@ button.badge:active { transform: scale(.9); }
   margin: 0; text-align: center; font-size: 12px; color: var(--muted);
 }
 .row .right { text-align: right; }
+/* The tag's height opens and closes, so the price above slides with it */
+.pill.pop { animation: pill-in .4s var(--ease) .2s backwards; }
+.pill.leaving { animation: pill-out .4s var(--ease) .8s forwards; }
+@keyframes pill-in { from { height: 0; margin-top: 0; opacity: 0; } }
+@keyframes pill-out { to { height: 0; margin-top: 0; opacity: 0; } }
 .pill {
-  display: inline-block; margin-top: 3px; padding: 1px 7px;
+  display: block; width: fit-content; height: 16px; overflow: hidden;
+  margin: 1px 0 0 auto; padding: 0 7px; line-height: 16px;
   border-radius: 99px; font-size: 11px; font-weight: 600;
 }
 .pill.pay { background: color-mix(in srgb, var(--warn) 18%, transparent);
@@ -438,4 +444,6 @@ button.badge:active { transform: scale(.9); }
   *, *::before, *::after {
     animation: none !important; transition: none !important;
   }
+  /* Without its fade, a tag that went away just isn't there */
+  .pill.leaving { display: none; }
 }
