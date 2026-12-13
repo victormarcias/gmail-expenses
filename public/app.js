@@ -335,6 +335,17 @@ for (const field of [amountInput, $('detail')]) {
   });
 }
 
+// An email row's id is `<message id>-<index>`; a manual one has no dash
+const fromMail = (id) => /-\d+$/.test(id);
+
+// Marks a row loaded from an email
+const MAIL_ICON = '<svg class="mail" viewBox="0 0 24 24" role="img"'
+  + ' aria-label="Cargado desde un email">'
+  + '<rect x="3" y="5" width="18" height="14" rx="2"/>'
+  + '<path d="M3 7l9 6 9-6"/></svg>';
+
+$('edit-mail').innerHTML = `${MAIL_ICON} Leído de Gmail`;
+
 // ---- Month screen --------------------------------------------------------
 
 let shownMonth = localMonth(new Date());
@@ -481,13 +492,14 @@ function renderMonth() {
     if (row.pending) pill = '<span class="pill pay">Enviando</span>';
     const extra = row.usd ? ` · ${usd(row.usd)}` : '';
     const delay = Math.min(index, 12) * 30;
+    const mail = fromMail(row.id) ? MAIL_ICON : '';
     html += `<div class="swipe">
       <div class="row" data-row="${row.id}"
         style="animation-delay:${delay}ms">
         <button class="badge" style="background:${c.color}"
           aria-label="Editar: ${escape(row.detail)}">${c.emoji}</button>
         <span class="text"><b>${escape(row.detail)}</b>
-          <span>${escape(row.category)}${due}${extra}</span></span>
+          <span>${mail}${escape(row.category)}${due}${extra}</span></span>
         <span class="right"><span class="amount">${money(row.ars)}</span><br>
           ${pill}</span>
       </div>
@@ -523,6 +535,7 @@ function openPicker(row) {
   editDetail.value = row.detail;
   editAmount.value = Math.trunc(row.ars);
   editPaid.checked = row.status === 'Pagado';
+  $('edit-mail').hidden = !fromMail(row.id);
   deleteButton.textContent = 'Borrar';
   delete deleteButton.dataset.armed;
   const grid = $('picker-grid');

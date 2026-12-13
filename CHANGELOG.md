@@ -12,6 +12,8 @@ and 1.1.0 is January 2027. An extra release within a month bumps the patch.
 
 ### Added
 
+- **Manual entry:** an envelope before the category of a Mes row marks an
+  expense loaded from an email, and its editor says so.
 - **Manual entry:** swiping a row of Mes to the left deletes it, with an undo,
   and swiping the editor down closes it. The editor slides down as it closes.
 - **Manual entry:** tapping anywhere on a row opens its editor. Agregar clears

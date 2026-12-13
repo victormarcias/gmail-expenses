@@ -30,7 +30,8 @@ const DEMO_ROWS = [
     date: stamp(demoDate(daysAgo)), detail, category, ars, usd: null,
     due: due ? stamp(DEMO_DUE) : null, status };
   return {
-    id: String(index), data: () => data,
+    // All but Expensas look loaded from an email
+    id: index === 1 ? 'manual' : `demo-${index}`, data: () => data,
     metadata: { hasPendingWrites: false } };
 });
 
