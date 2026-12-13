@@ -687,7 +687,7 @@ deleteButton.addEventListener('click', () => {
 });
 
 // Time the sheet takes to slide down, as its transition in the styles
-const CLOSE_MS = 200;
+const CLOSE_MS = 400;
 
 function closePicker() {
   if (picker.classList.contains('closing')) return;

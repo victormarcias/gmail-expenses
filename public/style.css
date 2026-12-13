@@ -304,6 +304,8 @@ button.badge:active { transform: scale(.9); }
   transition: background-color .2s var(--ease);
 }
 .sheet.closing { background: transparent; }
+/* Only closing is slower: a drag let go short of closing snaps back */
+.sheet.closing, .sheet.closing .sheet-card { transition-duration: .4s; }
 .sheet-card {
   width: 100%; max-width: 480px; margin: 0 auto;
   display: grid; gap: 14px;
