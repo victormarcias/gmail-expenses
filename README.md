@@ -21,6 +21,8 @@ It only reads the email body, never PDF attachments.
 an installable app with the month's totals (see
 [Adding an expense by hand](#adding-an-expense-by-hand)).
 
+🎮 [Try the app's demo](https://victormarcias.github.io/gmail-expenses/), on invented data.
+
 ## What it detects
 
 | Column | Senders | Estado |

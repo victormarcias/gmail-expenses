@@ -13,6 +13,8 @@ Las versiones son `<años desde 2026>.<mes>.<parche>`: 0.11.0 es noviembre de
 
 ### Agregado
 
+- **Demo:** la app de carga manual con datos inventados, en GitHub
+  Pages.
 - **Carga manual:** tocar la barra de una categoría filtra Mes.
 - **Carga manual:** las etiquetas bajo un precio en Mes entran y salen
   deslizándose.

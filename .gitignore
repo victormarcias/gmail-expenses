@@ -28,3 +28,6 @@ firestore.rules
 
 # Browser steps setup.sh already finished
 scripts/.setup-done
+
+# Built demo
+demo/dist/

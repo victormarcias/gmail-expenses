@@ -21,6 +21,8 @@ Solo lee el cuerpo del mail, nunca los PDF adjuntos.
 celular, con una app instalable que muestra los totales del mes (ver
 [Agregar un gasto a mano](#agregar-un-gasto-a-mano)).
 
+🎮 [Probar la demo de la app](https://victormarcias.github.io/gmail-expenses/), con datos inventados.
+
 ## Qué detecta
 
 | Columna | Remitentes | Estado |

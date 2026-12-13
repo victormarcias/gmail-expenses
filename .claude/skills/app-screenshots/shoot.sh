@@ -1,28 +1,19 @@
 #!/bin/sh
-# Retakes docs/app-add.png and docs/app-month.png from a demo copy of
-# public/. Run from the repo root.
+# Retakes docs/app-add.png and docs/app-month.png from the demo's build of
+# the app. Run from the repo root.
 set -e
 
 skill=$(dirname "$0")
 demo=$(mktemp -d)
 trap 'rm -rf "$demo"' EXIT
 
-cp -R public/. "$demo"
-cp "$skill/mock-before.js" "$skill/mock-after.js" "$demo"
-node "$skill/categories.js" source/Categories.gs > "$demo/categories.js"
+node demo/build.mjs "$demo" >/dev/null
+cp "$skill/mock-after.js" "$demo"
 python3 -I - "$demo/index.html" <<'EOF'
-import re, sys, pathlib
+import sys, pathlib
 page = pathlib.Path(sys.argv[1])
-app = '<script src="app.js" defer></script>'
-text = page.read_text()
-# The Firebase SDK only exists on Firebase Hosting: the mock stands in
-text = re.sub(r'<script defer\s+src="/__/[^"]+"></script>\s*', '', text)
-if app not in text:
-    sys.exit('index.html no longer loads app.js the expected way')
-page.write_text(text.replace(app,
-    '<script src="categories.js"></script>\n  '
-    + '<script src="mock-before.js"></script>\n  ' + app
-    + '\n  <script src="mock-after.js" defer></script>'))
+page.write_text(page.read_text().replace(
+    '</head>', '  <script src="mock-after.js" defer></script>\n</head>'))
 EOF
 
 node "$skill/shoot.mjs" "$demo"

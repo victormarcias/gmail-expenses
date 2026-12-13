@@ -29,9 +29,11 @@ cripto / blue, local senders. Only the email body is read, never attachments.
 | `tests/eslint.config.mjs` | Test linter (`@vitest/eslint-plugin`), on `tests/` only |
 | `.github/workflows/tests.yml` | Test linter and tests on every push to `develop` and pull request |
 | `.github/workflows/mutation.yml` | Mutation testing on every pull request |
+| `.github/workflows/demo.yml` | Publishes the demo to GitHub Pages on a push to `develop` that changes it |
 | `preview.sh` | `firebase serve` of `public/` on `localhost:8080` |
 | `scripts/login.sh` | Signs clasp and Firebase in as `CLASP_ACCOUNT` from `.env` (git-ignored; template `.env.example`) |
 | `source/appsscript.json` | Time zone (Buenos Aires), Gmail advanced service, OAuth scopes, V8 |
+| `demo/` | The app on a stub of Firebase, built by `build.mjs` for GitHub Pages and the screenshots |
 | `docs/` | README images: logo, architecture diagram and screenshots |
 | `assets/` | Square favicon (`favicon.png`), source of `public/icons/` |
 | `.claude/skills/app-screenshots/` | `/app-screenshots`: retakes `docs/app-*.png` with demo data and rebuilds `public/icons/` |
