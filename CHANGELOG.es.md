@@ -101,6 +101,11 @@ Las versiones son `<años desde 2026>.<mes>.<parche>`: 0.11.0 es noviembre de
 - **Archivado:** en Ajustes se puede archivar los mails procesados.
 - **Montos:** los pesos y los USD se guardan y se muestran sin centavos.
 
+### Corregido
+
+- **Gmail:** con el archivado activado, un email con una factura por
+  pagar queda en la bandeja de entrada.
+
 ## [0.11.0] - 2026-11-26
 
 ### Agregado

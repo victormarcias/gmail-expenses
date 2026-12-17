@@ -41,10 +41,17 @@ function messageHeaders(id) {
 }
 
 // Adds the label (by its id) and marks the messages as read, archiving them if
-// set so
-function markMessages(ids, label) {
-  const removeLabelIds = settings.archiveHandled
-    ? ['UNREAD', 'INBOX'] : ['UNREAD'];
+// set so, except the `unpaid` ones (bills still to pay), which stay in the
+// inbox until dealt with
+function markMessages(ids, label, unpaid = []) {
+  const keep = ids.filter((id) => unpaid.includes(id));
+  const rest = ids.filter((id) => !unpaid.includes(id));
+  modify(rest, label, settings.archiveHandled
+    ? ['UNREAD', 'INBOX'] : ['UNREAD']);
+  modify(keep, label, ['UNREAD']);
+}
+
+function modify(ids, label, removeLabelIds) {
   // batchModify takes up to 1000 ids
   for (let i = 0; i < ids.length; i += 1000) {
     Gmail.Users.Messages.batchModify({

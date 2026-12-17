@@ -46,6 +46,7 @@ function run() {
     const deadline = Date.now() + TIME_BUDGET_MS;
     const entries = [];
     const handled = [];
+    const unpaid = [];
 
     // Unreadable emails are labeled too: the log is the only trace of them
     const finished = scanMessages(null, (source, id, message, result) => {
@@ -56,6 +57,9 @@ function run() {
         result.rows.forEach((row, index) => {
           entries.push({ id: `${id}-${index}`, row });
         });
+        if (result.rows.some((row) => row.status === STATUS_TO_PAY)) {
+          unpaid.push(id);
+        }
       }
       handled.push(id);
     }, deadline).finished;
@@ -63,7 +67,7 @@ function run() {
     // Rows first, labels after: if saving fails, the emails stay unlabeled
     // and the next run retries them instead of losing them.
     saveRows(entries);
-    markMessages(handled, label);
+    markMessages(handled, label, unpaid);
     saveConfig();
     exportSheet(spreadsheet);
 

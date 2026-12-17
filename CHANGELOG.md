@@ -93,6 +93,11 @@ and 1.1.0 is January 2027. An extra release within a month bumps the patch.
 - **Archiving:** Ajustes can archive the handled emails.
 - **Amounts:** pesos and USD are saved and shown without cents.
 
+### Fixed
+
+- **Gmail:** with archiving on, an email with a bill still to pay stays in
+  the inbox.
+
 ## [0.11.0] - 2026-11-26
 
 ### Added

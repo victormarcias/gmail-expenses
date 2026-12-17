@@ -21,8 +21,8 @@ const settings = {
   // the first one with a new amount) adds no row: the first email's amount is
   // the one that counts.
   adjustedReceiptMinutes: 15,
-  // Whether a handled email also leaves the inbox. Archived emails are never
-  // looked at again.
+  // Whether a handled email also leaves the inbox, unless it holds a bill
+  // still to pay. Archived emails are never looked at again.
   archiveHandled: false,
 };
 
