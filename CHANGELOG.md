@@ -13,6 +13,8 @@ and 1.1.0 is January 2027. An extra release within a month bumps the patch.
 ### Added
 
 - **Payments:** Cajero24's payment confirmations.
+- **Manual entry:** Mes shows its total in USD, at the dollar of the month's
+  day 1, with that rate beside it.
 - **Demo:** the manual entry app on invented data, on GitHub Pages.
 - **Manual entry:** tapping a category's bar filters Mes by it.
 - **Manual entry:** the tags under a price in Mes slide in and out.

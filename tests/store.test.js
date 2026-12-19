@@ -246,3 +246,52 @@ describe('duplicateKey', () => {
     expect(gas.run('duplicateKey')('A', day, amount)).toBeNull();
   });
 });
+
+describe('saveMonthRates', () => {
+  // The store with `saved` as meta/rates and `rateOf` as the history, on a
+  // two-month window
+  const run = (saved, rateOf = () => 1000) => {
+    const { gas, saved: documents } = store();
+    const asked = [];
+    Object.assign(gas.run('globalThis'), {
+      getDocument: () => saved,
+      firstDayRate: (month) => { asked.push(month); return rateOf(month); },
+    });
+    gas.run('saveMonthRates')(new Date('2026-01-15T12:00:00.000Z'));
+    const data = documents.map((d) => [d.path, d.data.type,
+      { ...d.data.months }]);
+    return { asked, data };
+  };
+  const months = (count) => Array.from({ length: count },
+    (_, back) => new Date(Date.UTC(2026, -back, 15)).toISOString()
+      .slice(0, 7));
+  const full = Object.fromEntries(months(12).map((month) => [month, 5]));
+
+  it('saves every month of the window, across the year', () => {
+    const { asked, data } = run(null);
+    expect(asked).toEqual(months(12));
+    expect(data).toEqual([['meta/rates', 'cripto',
+      Object.fromEntries(months(12).map((month) => [month, 1000]))]]);
+  });
+
+  it('fetches only the missing months', () => {
+    const { '2026-01': _, ...rest } = full;
+    const { asked, data } = run({ type: 'cripto', months: rest });
+    expect(asked).toEqual(['2026-01']);
+    expect(data[0][2]).toEqual({ ...full, '2026-01': 1000 });
+  });
+
+  it('writes nothing with every month saved', () => {
+    const { asked, data } = run({ type: 'cripto', months: full });
+    expect([asked, data]).toEqual([[], []]);
+  });
+
+  it('fetches again after a change of dollar', () => {
+    const { asked } = run({ type: 'blue', months: full });
+    expect(asked).toEqual(months(12));
+  });
+
+  it('writes nothing when no rate is there', () => {
+    expect(run(null, () => null).data).toEqual([]);
+  });
+});

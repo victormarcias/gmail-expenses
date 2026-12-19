@@ -120,11 +120,12 @@ or account money.
   `Pagado` expense in the current month, with the Detalle field as its detail
   (`Detalle` unless edited), and clears the form. Amounts over 1,000,000 are
   rejected, to catch a mistyped extra zero.
-- **Mes:** the month's total, what is still to pay, a bar per category and
-  every row by day. The arrows move between months. Tapping a category's bar
-  filters the rows and the total by it. Tapping a row opens its editor: detail,
-  amount, category, Pagado and delete. Swiping the editor down closes it.
-  Swiping a row to the left deletes it, with an undo.
+- **Mes:** the month's total, also in USD at the dollar of the month's day 1
+  (from [ArgentinaDatos](https://argentinadatos.com)), what is still to pay, a
+  bar per category and every row by day. The arrows move between months.
+  Tapping a category's bar filters the rows and the total by it. Tapping a row
+  opens its editor: detail, amount, category, Pagado and delete. Swiping the
+  editor down closes it. Swiping a row to the left deletes it, with an undo.
 - **Ajustes:** sign in with Google, the adjusted receipt window, whether to
   archive handled emails and the last build's date.
 

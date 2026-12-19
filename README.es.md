@@ -124,12 +124,12 @@ porque se asume que se pagan con débito o dinero en cuenta.
   Guarda un gasto `Pagado` en el mes actual, con el campo Detalle como
   detalle (`Detalle` si no se edita), y limpia el formulario. Los montos de
   más de 1.000.000 se rechazan, para atajar un cero de más tipeado por error.
-- **Mes:** el total del mes, lo que falta pagar, una barra por categoría y
-  cada fila por día. Las flechas cambian de mes. Tocar la barra de una
-  categoría filtra las filas y el total. Tocar una fila abre su editor:
-  detalle, monto, categoría, Pagado y borrar. Deslizar el editor hacia abajo
-  lo cierra. Deslizar una fila a la izquierda la borra, con opción de
-  deshacer.
+- **Mes:** el total del mes, también en USD al dólar del día 1 del mes (de
+  [ArgentinaDatos](https://argentinadatos.com)), lo que falta pagar, una barra
+  por categoría y cada fila por día. Las flechas cambian de mes. Tocar la barra
+  de una categoría filtra las filas y el total. Tocar una fila abre su editor:
+  detalle, monto, categoría, Pagado y borrar. Deslizar el editor hacia abajo lo
+  cierra. Deslizar una fila a la izquierda la borra, con opción de deshacer.
 - **Ajustes:** iniciar sesión con Google, la ventana de recibos ajustados, si
   se archivan los mails procesados y la fecha del último build.
 

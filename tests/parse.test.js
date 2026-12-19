@@ -144,3 +144,36 @@ describe('cents', () => {
     expect(result).toEqual({ review: 'no amount found' });
   });
 });
+
+describe('firstDayRate', () => {
+  // The rate of 2026-03 with `fetch` as the history
+  const rate = (fetch) => {
+    const gas = load({ globals: { UrlFetchApp: { fetch } } });
+    return gas.run('firstDayRate')('2026-03');
+  };
+  const answer = (code, data) => () => ({
+    getResponseCode: () => code,
+    getContentText: () => JSON.stringify(data),
+  });
+
+  test('asks for day 1 of the month', () => {
+    const urls = [];
+    const value = rate((url) => {
+      urls.push(url);
+      return answer(200, { venta: 1500 })();
+    });
+    expect([value, urls]).toEqual([1500, [
+      'https://api.argentinadatos.com/v1/cotizaciones/dolares/'
+        + 'cripto/2026/03/01',
+    ]]);
+  });
+
+  test.each([
+    ['a missing day', answer(404, { venta: 1500 })],
+    ['a zero rate', answer(200, { venta: 0 })],
+    ['no rate', answer(200, {})],
+    ['a failed request', () => { throw new Error('down'); }],
+  ])('gives nothing on %s', (_, fetch) => {
+    expect(rate(fetch)).toBeNull();
+  });
+});

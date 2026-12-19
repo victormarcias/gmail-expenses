@@ -10,9 +10,9 @@ cripto / blue, local senders. Only the email body is read, never attachments.
 | File | What it holds |
 |---|---|
 | `source/Main.gs` | `install()` (trigger), `run()`, `dryRun()`, `scanMessages()`, `sources()` |
-| `source/Config.gs` | Hand-edited settings: `RUN_EVERY_HOURS`, `DRY_RUN_*`, `USD_RATE`, `LABEL` |
+| `source/Config.gs` | Hand-edited settings: `RUN_EVERY_HOURS`, `DRY_RUN_*`, `USD_RATE`, `RATE_HISTORY_MONTHS`, `LABEL` |
 | `source/Categories.gs` | Hand-edited senders, `CATEGORIES` (sheet column, app emoji and color; their order is the sheet's and the app's), `PAYMENTS`, generic patterns |
-| `source/Parse.gs` | `parseMessage()`, amount/date parsing, DolarApi rate |
+| `source/Parse.gs` | `parseMessage()`, amount/date parsing, dollar rates |
 | `source/Sheet.gs` | Export: rewrites the changed months' tabs, with `TOTAL` |
 | `source/Store.gs` | Expense documents, bill duplicates, `meta/config` |
 | `source/Firestore.gs` | Firestore REST calls with the script's OAuth token |
@@ -69,6 +69,9 @@ cripto / blue, local senders. Only the email body is read, never attachments.
   (`settlePayments()`). Any other is a Pagado row, named after the payee and
   categorized by known sender name, or `PAYMENTS.category`. Every card's
   payment confirmation is `settlesOnly` (`CARD_PAYMENT`): it never adds a row.
+- Mes shows its total in USD at the `USD_RATE` of the month's day 1, from
+  `meta/rates`, which the script fills from ArgentinaDatos
+  (`saveMonthRates()`).
 - The app writes straight to Firestore, whose offline cache sends the
   pending writes later. The script publishes the categories and defaults in
   `meta/config`, and reads the app's settings from `meta/settings`.

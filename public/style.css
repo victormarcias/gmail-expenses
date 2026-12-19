@@ -8,6 +8,7 @@
   --line: rgba(0, 0, 0, .08);
   --accent: #0a84ff;
   --ok: #16a34a;
+  --dollar: #4f7a3a;
   --warn: #d97706;
   --err: #dc2626;
   --bar: rgba(255, 255, 255, .72);
@@ -23,6 +24,7 @@
     --surface-2: #1f2a3f;
     --text: #f4f6fb;
     --muted: #8b95a7;
+    --dollar: #85bb65;
     --line: rgba(255, 255, 255, .08);
     --bar: rgba(11, 18, 32, .72);
   }
@@ -226,6 +228,9 @@ svg {
 }
 .icon-btn:active { transform: scale(.9); }
 .total-card { display: grid; gap: 4px; text-align: center; }
+#month-usd { color: var(--dollar); font-size: 15px; font-weight: 600; }
+#month-usd:empty { display: none; }
+#month-usd small { font-weight: 400; }
 .big {
   font-size: 40px; font-weight: 700; letter-spacing: -.03em;
   font-variant-numeric: tabular-nums;

@@ -33,6 +33,10 @@ const DRY_RUN_BODY_LENGTH = 3000;
 // 'cripto' or 'blue'. Any other dolarapi.com/v1/dolares/<type> works too.
 const USD_RATE = 'cripto';
 
+// How many months, counting the current one, the app shows its total in USD:
+// each at the USD_RATE of that month's day 1.
+const RATE_HISTORY_MONTHS = 12;
+
 // Every handled email gets this label, read or not (the reason is in the
 // run's log), and is never looked at again by run().
 const LABEL = 'Gmail Expenses';

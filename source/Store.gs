@@ -153,6 +153,32 @@ function saveConfig() {
   saveDocuments([{ path: 'meta/config', data: { categories, settings } }]);
 }
 
+// Keeps in meta/rates the dollar of day 1 of the last RATE_HISTORY_MONTHS
+// months, as `{ type, months }`. Only the missing ones are fetched, unless
+// USD_RATE changed.
+function saveMonthRates(now = new Date()) {
+  const saved = getDocument('meta/rates');
+  const months = { ...(saved?.type === USD_RATE ? saved.months : {}) };
+  const current = Utilities.formatDate(now, Session.getScriptTimeZone(),
+    'yyyy-MM');
+  const [year, number] = current.split('-').map(Number);
+
+  let added = false;
+  for (let back = 0; back < RATE_HISTORY_MONTHS; back++) {
+    const month = Utilities.formatDate(new Date(year, number - 1 - back, 15),
+      Session.getScriptTimeZone(), 'yyyy-MM');
+    if (months[month]) continue;
+    const rate = firstDayRate(month);
+    if (!rate) continue;
+    months[month] = rate;
+    added = true;
+  }
+  if (added) {
+    saveDocuments(
+      [{ path: 'meta/rates', data: { type: USD_RATE, months } }]);
+  }
+}
+
 // Applies the settings changed in the app, kept in meta/settings: the app
 // writes that document, and the script only reads it
 function loadSettings() {

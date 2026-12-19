@@ -2,6 +2,8 @@
 // author: @victormarcias
 
 const DOLARAPI_URL = 'https://dolarapi.com/v1/dolares/';
+const RATE_HISTORY_URL =
+  'https://api.argentinadatos.com/v1/cotizaciones/dolares/';
 
 // Returns { review: reason } when the mail can't be read, or { rows } (empty
 // when it should be marked as processed without a row). A mail with both a
@@ -192,6 +194,22 @@ function parseDate(text, sent) {
 // The year of the next `month` (1-12), counting the one of `sent`
 function yearAfter(sent, month) {
   return sent.getFullYear() + (month < sent.getMonth() + 1 ? 1 : 0);
+}
+
+// The USD_RATE dollar (selling price) of day 1 of `month` ("yyyy-MM"), or null
+// when there is none yet
+function firstDayRate(month) {
+  const url = `${RATE_HISTORY_URL}${USD_RATE}/${month.replace('-', '/')}/01`;
+  try {
+    const response = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+    if (response.getResponseCode() === 200) {
+      const { venta } = JSON.parse(response.getContentText());
+      if (venta > 0) return venta;
+    }
+  } catch (error) {
+    console.error(`ArgentinaDatos: ${error}`);
+  }
+  return null;
 }
 
 let cachedRate = null;

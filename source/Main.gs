@@ -69,6 +69,7 @@ function run() {
     saveRows(entries);
     markMessages(handled, label, unpaid);
     saveConfig();
+    saveMonthRates();
     exportSheet(spreadsheet);
 
     if (!finished) {

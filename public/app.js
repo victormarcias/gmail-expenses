@@ -416,6 +416,9 @@ function watchMonth() {
     });
 }
 
+// The dollar of day 1 of each month ("yyyy-MM"), from meta/rates
+let monthRates = {};
+
 // Time the total takes to count from the last one seen to the new one
 const COUNT_MS = 1200;
 // Wait before counting, for the screen or the editor to finish moving
@@ -484,6 +487,7 @@ function renderMonth() {
     $('month-label').textContent = 'Total del mes';
     stopCount();
     $('month-total').textContent = monthError ? '—' : '…';
+    $('month-usd').textContent = '';
     $('month-pending').textContent = '';
     forget($('breakdown'));
     forget($('rows'));
@@ -502,6 +506,12 @@ function renderMonth() {
   const pending = rows.filter((row) => row.status === 'Pagar')
     .reduce((sum, row) => sum + row.ars, 0);
   countTotal(total);
+  const rate = monthRates[shownMonth];
+  const rateLabel = rate && `(1 USD = ${pesos.format(Math.trunc(rate))} ARS)`;
+  $('month-usd').innerHTML = rate
+    ? `${usd(Math.trunc(total / rate))}
+      <small class="muted">${rateLabel}</small>`
+    : '';
   $('month-pending').textContent = pending ? `${money(pending)} a pagar` : '';
 
   // One bar per category, longest first, relative to the biggest
@@ -913,6 +923,14 @@ archiveInput.addEventListener('change', () => {
 // ---- Start ---------------------------------------------------------------
 
 let stopConfig = () => { };
+let stopRates = () => { };
+
+function watchRates() {
+  stopRates = db.doc('meta/rates').onSnapshot((doc) => {
+    monthRates = doc.data()?.months ?? {};
+    renderMonth();
+  }, (error) => toast(error.code, 'err'));
+}
 
 // Categories come from the document the script keeps, and show from the
 // device's copy
@@ -941,10 +959,12 @@ auth.onAuthStateChanged((signedIn) => {
   $('account').textContent = user ? user.email : 'Sin sesión';
   stopConfig();
   stopSettings();
+  stopRates();
   $('settings-fields').hidden = !user;
   if (user) {
     watchConfig();
     watchSettings();
+    watchRates();
     watchMonth();
     if (current === 'settings') go('add');
   } else {
@@ -952,6 +972,7 @@ auth.onAuthStateChanged((signedIn) => {
     categories = [];
     settings = {};
     monthRows = null;
+    monthRates = {};
     shownTotal = 0;
     filter = '';
     renderCategories();

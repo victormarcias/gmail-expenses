@@ -26,6 +26,7 @@ function run(messages, { free = true } = {}) {
     saveRows: (list) => { steps.push('save'); entries.push(...list); },
     markMessages: (ids) => steps.push(`label ${ids.join()}`),
     saveConfig: () => steps.push('config'),
+    saveMonthRates: () => steps.push('rates'),
     exportSheet: () => steps.push('export'),
   });
   gas.run('run()');
@@ -35,7 +36,9 @@ function run(messages, { free = true } = {}) {
 describe('run', () => {
   it('saves the rows before labeling, then exports', () => {
     const { steps, entries } = run({ m1: order('Shop', 500) });
-    expect(steps).toEqual(['save', 'label m1', 'config', 'export']);
+    expect(steps).toEqual([
+      'save', 'label m1', 'config', 'rates', 'export',
+    ]);
     expect(entries.map(({ id, row }) => [id, row.ars]))
       .toEqual([['m1-0', 500]]);
   });

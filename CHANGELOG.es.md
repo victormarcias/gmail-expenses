@@ -14,6 +14,8 @@ Las versiones son `<años desde 2026>.<mes>.<parche>`: 0.11.0 es noviembre de
 ### Agregado
 
 - **Pagos:** las confirmaciones de pago de Cajero24.
+- **Carga manual:** Mes muestra su total en USD, al dólar del día 1 del mes,
+  con esa cotización al lado.
 - **Demo:** la app de carga manual con datos inventados, en GitHub
   Pages.
 - **Carga manual:** tocar la barra de una categoría filtra Mes.

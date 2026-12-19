@@ -77,6 +77,14 @@ demoSeed(
   ]),
 );
 
+// Invented dollar of day 1 of the two months with rows
+const demoRates = {
+  months: {
+    [demoMonth(demoDate(0))]: 1500,
+    [demoMonth(demoDate(0, 1))]: 1450,
+  },
+};
+
 const demoSettings = { adjustedReceiptMinutes: 10, archiveHandled: false };
 
 // Firestore hands dates back as timestamps
@@ -158,9 +166,10 @@ const demoFirestore = {
     onSnapshot: (next) =>
       demoListen(
         demoDocument(
-          path === "meta/config"
-            ? () => ({ categories: DEMO_CATEGORIES })
-            : () => demoSettings,
+          {
+            "meta/config": () => ({ categories: DEMO_CATEGORIES }),
+            "meta/rates": () => demoRates,
+          }[path] ?? (() => demoSettings),
         ),
         next,
       ),
