@@ -370,6 +370,8 @@ describe('payments', () => {
   test.each([
     ['Pagaste tu factura de Edenor', 'Edenor'],
     ['Pagaste a Alex', 'Alex'],
+    ['Pagaste $1.000,00 a Alex', 'Alex'],
+    ['Pagaste $ 5 a Alex', 'Alex'],
     ['Pago aprobado en Some Shop', 'Some Shop'],
     ['Compraste a Some Shop', 'Some Shop'],
     ['Pago de Expensas', 'Expensas'],
@@ -403,6 +405,14 @@ describe('payments', () => {
       'Pagaste $ 100');
     expect([rows[0].detail, rows[0].category, rows[0].status])
       .toEqual(['Alex', 'Compras', 'Pagado']);
+  });
+
+  test('a gateway payment is named after the payee, as a bill', () => {
+    const { rows } = parsePayment('Cajero24',
+      'Pagaste $1.000,00 a Cooperativa Eléctrica Sur',
+      'se acreditó el pago de $1.000,00');
+    expect([rows[0].detail, rows[0].category, rows[0].ars, rows[0].status])
+      .toEqual(['Cooperativa Eléctrica Sur', 'Hogar', 1000, 'Pagado']);
   });
 
   test('a credit card payment is skipped', () => {

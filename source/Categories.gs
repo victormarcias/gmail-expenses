@@ -349,6 +349,7 @@ const CATEGORIES = {
 const PAYMENTS = {
   entries: [
     { name: 'Mercado Pago', from: 'mercadopago.com.ar' },
+    { name: 'Cajero24', from: 'cajero24.co' },
     // Bill payment gateway: the bill is already a row, so its confirmation
     // is marked as processed without one (skipIf matches any body).
     {
@@ -401,12 +402,13 @@ const PAYMENTS = {
   subject: /pago|pagaste|compraste|transferiste|transferencia|enviaste/i,
   // NOT_PAID, plus purchases already handled by their own entry in Compras
   excludeSubject: new RegExp(`${NOT_PAID.source}|mercado ?libre`, 'i'),
-  // On the subject; the capture group is who was paid
+  // On the subject; the capture group is who was paid. The amount can come
+  // before the name.
   payee: new RegExp('(?:' + [
     'aprobado en', 'pagaste(?: tu factura de| a)?', 'compraste a',
     'pago (?:a|de|en)', 'transferiste a', 'transferencia a',
     'enviaste dinero a',
-  ].join('|') + ')\\s+(.+)$', 'i'),
+  ].join('|') + ')(?:\\s+\\$\\s*[\\d.,]+\\s+a)?\\s+(.+)$', 'i'),
   amount: amountAfter([
     'pagaste', 'transferiste', 'enviaste', 'pago de', 'total', 'importe',
     'monto',
