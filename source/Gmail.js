@@ -9,17 +9,17 @@
 // received after `labeledSince` (unix seconds) when it's given.
 function findMessageIds(source, labeledSince) {
   const sender = source.anySender ? source.query : `from:"${source.from}"`;
-  const terms = ['in:inbox', sender];
+  const terms = ["in:inbox", sender];
   const unlabeled = `-label:${searchName(LABEL)}`;
   terms.push(labeledSince
     ? `(after:${labeledSince} OR ${unlabeled})`
     : unlabeled);
-  const query = terms.join(' ');
+  const query = terms.join(" ");
 
   const ids = [];
   let pageToken;
   do {
-    const page = Gmail.Users.Messages.list('me', { q: query, pageToken });
+    const page = Gmail.Users.Messages.list("me", { q: query, pageToken });
     (page.messages || []).forEach((message) => ids.push(message.id));
     pageToken = page.nextPageToken;
   } while (pageToken);
@@ -28,16 +28,16 @@ function findMessageIds(source, labeledSince) {
 
 // The From and Subject of a message, without downloading its body
 function messageHeaders(id) {
-  const { payload } = Gmail.Users.Messages.get('me', id, {
-    format: 'metadata',
-    metadataHeaders: ['From', 'Subject'],
+  const { payload } = Gmail.Users.Messages.get("me", id, {
+    format: "metadata",
+    metadataHeaders: ["From", "Subject"],
   });
   const header = (name) => {
     const found = (payload.headers || [])
       .find((h) => h.name.toLowerCase() === name);
-    return found ? found.value : '';
+    return found ? found.value : "";
   };
-  return { from: header('from'), subject: header('subject') };
+  return { from: header("from"), subject: header("subject") };
 }
 
 // Adds the label (by its id) and marks the messages as read, archiving them if
@@ -47,8 +47,9 @@ function markMessages(ids, label, unpaid = []) {
   const keep = ids.filter((id) => unpaid.includes(id));
   const rest = ids.filter((id) => !unpaid.includes(id));
   modify(rest, label, settings.archiveHandled
-    ? ['UNREAD', 'INBOX'] : ['UNREAD']);
-  modify(keep, label, ['UNREAD']);
+    ? ["UNREAD", "INBOX"]
+    : ["UNREAD"]);
+  modify(keep, label, ["UNREAD"]);
 }
 
 function modify(ids, label, removeLabelIds) {
@@ -58,18 +59,18 @@ function modify(ids, label, removeLabelIds) {
       ids: ids.slice(i, i + 1000),
       addLabelIds: [label],
       removeLabelIds,
-    }, 'me');
+    }, "me");
   }
 }
 
 // The id of LABEL, created if missing
 function labelId() {
-  const label = (Gmail.Users.Labels.list('me').labels || [])
+  const label = (Gmail.Users.Labels.list("me").labels || [])
     .find((l) => l.name === LABEL);
-  return (label || Gmail.Users.Labels.create({ name: LABEL }, 'me')).id;
+  return (label || Gmail.Users.Labels.create({ name: LABEL }, "me")).id;
 }
 
 // Gmail search writes label "A/B c" as a-b-c
 function searchName(label) {
-  return label.toLowerCase().replace(/[\/\s]/g, '-');
+  return label.toLowerCase().replace(/[/\s]/g, "-");
 }

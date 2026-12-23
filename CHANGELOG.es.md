@@ -11,6 +11,11 @@ Las versiones son `<años desde 2026>.<mes>.<parche>`: 0.11.0 es noviembre de
 
 ## [Unreleased]
 
+### Seguridad
+
+- **Carga manual:** el HTML que se escribe en la página pasa por
+  DOMPurify.
+
 ### Agregado
 
 - **Pagos:** las confirmaciones de pago de Cajero24.
@@ -63,6 +68,8 @@ Las versiones son `<años desde 2026>.<mes>.<parche>`: 0.11.0 es noviembre de
 
 ### Cambiado
 
+- **Carga manual:** un script por pantalla.
+- **Script:** los archivos de `source/` son `.js`.
 - **Datos:** los gastos viven en Firestore. La planilla es un export que cada
   corrida reescribe en los meses que cambiaron.
 - **Carga manual:** la app lee y escribe en Firestore, con login de Google, y

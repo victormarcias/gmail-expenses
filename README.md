@@ -21,21 +21,22 @@ It only reads the email body, never PDF attachments.
 an installable app with the month's totals (see
 [Adding an expense by hand](#adding-an-expense-by-hand)).
 
-🎮 [Try the app's demo](https://victormarcias.github.io/gmail-expenses/), on invented data.
+🎮 [Try the app's demo](https://victormarcias.github.io/gmail-expenses/), on
+invented data.
 
 ## What it detects
 
-| Column | Senders | Estado |
-|---|---|---|
-| 🏠 Hogar | Payments to `BILLS` (electricity, gas, water, municipal taxes, phone, internet and TV). Their bills (and home insurance and bank invoices due) are read | Pagar for bills, Pagado for payments |
-| 🖥️ Suscripciones | `SUBSCRIPTIONS`: digital services (streaming, music, games, apps, cloud, AI). Their receipts, ARS or USD, credit card charges skipped | Pagado |
-| 💊 Salud | `PREPAGAS` (health insurance), paid by automatic debit | Pagado |
-| 💳 Tarjetas | `CREDIT_CARDS` (credit card statements only, not account statements: one row per balance, ARS and USD) | Pagar |
-| 🚗 Transporte | Uber, Cabify | Pagado |
-| 🎁 Compras | MercadoLibre, only debit / account money purchases; payments and transfers to anyone not known (see below) | Pagado |
-| 📦 Otros | Payment confirmations from any other sender (gateways, shops), never from a known one | Pagado |
-| 🥑 Supermercado | PedidosYa Market, Jumbo, Disco, Vea, Coto, Carrefour, Día, ChangoMâs, La Anónima | Pagado |
-| 🍔 Delivery | PedidosYa (orders and Plus, not Market), Rappi (orders and Prime), Uber Eats | Pagado |
+| Column           | Senders                                                                                                                                                 | Estado                               |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| 🏠 Hogar         | Payments to `BILLS` (electricity, gas, water, municipal taxes, phone, internet and TV). Their bills (and home insurance and bank invoices due) are read | Pagar for bills, Pagado for payments |
+| 🖥️ Suscripciones | `SUBSCRIPTIONS`: digital services (streaming, music, games, apps, cloud, AI). Their receipts, ARS or USD, credit card charges skipped                   | Pagado                               |
+| 💊 Salud         | `PREPAGAS` (health insurance), paid by automatic debit                                                                                                  | Pagado                               |
+| 💳 Tarjetas      | `CREDIT_CARDS` (credit card statements only, not account statements: one row per balance, ARS and USD)                                                  | Pagar                                |
+| 🚗 Transporte    | Uber, Cabify                                                                                                                                            | Pagado                               |
+| 🎁 Compras       | MercadoLibre, only debit / account money purchases; payments and transfers to anyone not known (see below)                                              | Pagado                               |
+| 📦 Otros         | Payment confirmations from any other sender (gateways, shops), never from a known one                                                                   | Pagado                               |
+| 🥑 Supermercado  | PedidosYa Market, Jumbo, Disco, Vea, Coto, Carrefour, Día, ChangoMâs, La Anónima                                                                        | Pagado                               |
+| 🍔 Delivery      | PedidosYa (orders and Plus, not Market), Rappi (orders and Prime), Uber Eats                                                                            | Pagado                               |
 
 ## The sheet
 
@@ -89,7 +90,7 @@ that changed, so edits made in the sheet are lost. One tab per month
   the inbox, or archived if set so in Ajustes. Delete them once they're in the
   sheet.
 - If the amount couldn't be read, it's labeled all the same, with no row: the
-  reason is only in the run's log (*Executions* in the Apps Script editor).
+  reason is only in the run's log (_Executions_ in the Apps Script editor).
   After fixing the patterns, remove the label and the next run picks it up
   again.
 - Each run looks at every unlabeled inbox email from a known sender, and at
@@ -143,7 +144,7 @@ reloads it.
 Firebase Hosting serves it, and `firestore.rules` (git-ignored, template
 [firestore.rules.example](firestore.rules.example)) lets only the owner read
 and write. To install it on the phone, run `./deploy.sh`, open the URL it
-prints in Safari, *Share → Add to Home Screen*, and sign in from Ajustes.
+prints in Safari, _Share → Add to Home Screen_, and sign in from Ajustes.
 
 ## Architecture
 
@@ -167,7 +168,7 @@ code, then opens each page where something has to be done by hand:
 
 1. Turn on the Apps Script API.
 2. Create the sheet and paste its URL.
-3. Add `FILE_ID` in *Project Settings → Script Properties* (the script copies
+3. Add `FILE_ID` in _Project Settings → Script Properties_ (the script copies
    the value).
 
    <img src="docs/script-properties.png" alt="Script Properties with a
@@ -202,9 +203,9 @@ away, run `run()` from the editor.
 
 Every setting is explained in a comment beside it, in the file it lives in:
 
-- [Config.gs](source/Config.gs): run interval, `dryRun()` options, the dollar
+- [Config.js](source/Config.js): run interval, `dryRun()` options, the dollar
   rate and the label.
-- [Categories.gs](source/Categories.gs): senders, categories and their patterns.
+- [Categories.js](source/Categories.js): senders, categories and their patterns.
   To add a category, add a key to `CATEGORIES`.
 
 Only IDs go in Script Properties.

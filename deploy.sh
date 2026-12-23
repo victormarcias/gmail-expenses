@@ -29,7 +29,10 @@ case "${1:-}" in
 esac
 
 ./scripts/login.sh
-set -a; source .env; set +a
+set -a
+# shellcheck source=.env.example
+source .env
+set +a
 clasp push --force
 firebase deploy --only hosting,firestore:rules --account "$CLASP_ACCOUNT"
 

@@ -3,18 +3,18 @@
 // row at the bottom. Whatever was edited in a tab is lost on its next export.
 // author: @victormarcias
 
-const TOTAL_LABEL = 'TOTAL';
-const FORMAT_DATE = 'dd/mm/yyyy';
-const FORMAT_ARS = '"$ "#,##0';
-const FORMAT_USD = '"US$ "#,##0';
+const TOTAL_LABEL = "TOTAL";
+const FORMAT_DATE = "dd/mm/yyyy";
+const FORMAT_ARS = "\"$ \"#,##0";
+const FORMAT_USD = "\"US$ \"#,##0";
 
-const LEADING_COLUMNS = ['Fecha', 'Detalle'];
-const TRAILING_COLUMNS = ['USD', 'Vencimiento', 'Estado'];
+const LEADING_COLUMNS = ["Fecha", "Detalle"];
+const TRAILING_COLUMNS = ["USD", "Vencimiento", "Estado"];
 
 // The name of the tab for the month `date` falls in, in the script's time
 // zone
 function monthTab(date) {
-  return Utilities.formatDate(date, Session.getScriptTimeZone(), 'yyyy-MM');
+  return Utilities.formatDate(date, Session.getScriptTimeZone(), "yyyy-MM");
 }
 
 // The tab a row goes to: the month of its due date, since that is when it
@@ -40,7 +40,7 @@ function writeTab(spreadsheet, month, rows) {
   const columnIndex = (header) => tabHeaders.indexOf(header) + 1;
   sheet.getRange(1, 1, 1, width)
     .setValues([tabHeaders])
-    .setFontWeight('bold');
+    .setFontWeight("bold");
   sheet.setFrozenRows(1);
   if (!rows.length) return;
 
@@ -49,13 +49,14 @@ function writeTab(spreadsheet, month, rows) {
     .setValues(sorted.map((row) =>
       tabHeaders.map((header) => cellValue(row, header))))
     .setNotes(sorted.map((row) => tabHeaders.map(
-      (header) => (header === row.category ? row.note || '' : ''))));
+      (header) => (header === row.category ? row.note || "" : ""),
+    )));
 
   const dataRange = (header) =>
     sheet.getRange(2, columnIndex(header), sorted.length, 1);
-  dataRange('Fecha').setNumberFormat(FORMAT_DATE);
-  dataRange('Vencimiento').setNumberFormat(FORMAT_DATE);
-  dataRange('USD').setNumberFormat(FORMAT_USD);
+  dataRange("Fecha").setNumberFormat(FORMAT_DATE);
+  dataRange("Vencimiento").setNumberFormat(FORMAT_DATE);
+  dataRange("USD").setNumberFormat(FORMAT_USD);
   amountHeaders().forEach((header) => {
     dataRange(header).setNumberFormat(FORMAT_ARS);
   });
@@ -67,12 +68,12 @@ function writeTab(spreadsheet, month, rows) {
 // format would round them up
 function cellValue(row, header) {
   switch (header) {
-    case 'Fecha': return row.date;
-    case 'Detalle': return row.detail;
-    case 'USD': return Math.trunc(row.usd) || '';
-    case 'Vencimiento': return row.due || '';
-    case 'Estado': return row.status;
-    default: return header === row.category ? Math.trunc(row.ars) : '';
+    case "Fecha": return row.date;
+    case "Detalle": return row.detail;
+    case "USD": return Math.trunc(row.usd) || "";
+    case "Vencimiento": return row.due || "";
+    case "Estado": return row.status;
+    default: return header === row.category ? Math.trunc(row.ars) : "";
   }
 }
 
@@ -86,10 +87,10 @@ function writeTotalRow(sheet, columnIndex, width, dataRows) {
     return `=SUM(${data.getA1Notation()})`;
   };
 
-  sheet.getRange(totalRow, 1, 1, width).setFontWeight('bold');
-  cell('Fecha').setValue(TOTAL_LABEL);
+  sheet.getRange(totalRow, 1, 1, width).setFontWeight("bold");
+  cell("Fecha").setValue(TOTAL_LABEL);
 
-  cell('USD').setFormula(sumOf('USD')).setNumberFormat(FORMAT_USD);
+  cell("USD").setFormula(sumOf("USD")).setNumberFormat(FORMAT_USD);
   amountHeaders().forEach((header) => {
     cell(header).setFormula(sumOf(header)).setNumberFormat(FORMAT_ARS);
   });
@@ -105,7 +106,7 @@ function amountHeaders() {
 }
 
 // Property with the time of the last export
-const EXPORTED_AT = 'EXPORTED_AT';
+const EXPORTED_AT = "EXPORTED_AT";
 
 // Changes this long before the last export are exported again, to cover
 // clock differences
@@ -118,9 +119,11 @@ function exportSheet(spreadsheet) {
   const last = new Date(props.getProperty(EXPORTED_AT) || 0);
   const since = new Date(Math.max(0, last.getTime() - EXPORT_OVERLAP_MS));
   const months = new Set(
-    findDocuments(EXPENSES, 'updatedAt', 'GREATER_THAN', since)
-      .map((row) => row.month));
+    findDocuments(EXPENSES, "updatedAt", "GREATER_THAN", since)
+      .map((row) => row.month),
+  );
   months.forEach(
-    (month) => writeTab(spreadsheet, month, monthExpenses(month)));
+    (month) => writeTab(spreadsheet, month, monthExpenses(month)),
+  );
   props.setProperty(EXPORTED_AT, started.toISOString());
 }

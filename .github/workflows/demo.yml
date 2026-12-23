@@ -6,7 +6,7 @@ on:
     paths:
       - demo/**
       - public/**
-      - source/Categories.gs
+      - source/Categories.js
       - .github/workflows/demo.yml
   workflow_dispatch:
 

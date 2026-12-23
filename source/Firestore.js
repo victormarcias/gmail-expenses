@@ -3,7 +3,7 @@
 // Script Properties.
 // author: @victormarcias
 
-const FIRESTORE_URL = 'https://firestore.googleapis.com/v1/';
+const FIRESTORE_URL = "https://firestore.googleapis.com/v1/";
 
 // Most writes Firestore takes in one commit
 const COMMIT_SIZE = 500;
@@ -11,9 +11,9 @@ const COMMIT_SIZE = 500;
 // The resource name of the database's documents
 function documentsRoot() {
   const project = PropertiesService.getScriptProperties()
-    .getProperty('FIREBASE_PROJECT_ID');
+    .getProperty("FIREBASE_PROJECT_ID");
   if (!project) {
-    throw new Error('Missing FIREBASE_PROJECT_ID in Script Properties.');
+    throw new Error("Missing FIREBASE_PROJECT_ID in Script Properties.");
   }
   return `projects/${project}/databases/(default)/documents`;
 }
@@ -22,8 +22,8 @@ function documentsRoot() {
 // status other than 200 throws.
 function firestorePost(path, body) {
   const response = UrlFetchApp.fetch(FIRESTORE_URL + path, {
-    method: 'post',
-    contentType: 'application/json',
+    method: "post",
+    contentType: "application/json",
     headers: { Authorization: `Bearer ${ScriptApp.getOAuthToken()}` },
     payload: JSON.stringify(body),
     muteHttpExceptions: true,
@@ -51,8 +51,7 @@ function saveDocuments(documents) {
 // The data of the document at `path`, or null if there is none
 function getDocument(path) {
   const root = documentsRoot();
-  const [answer] = firestorePost(`${root}:batchGet`,
-    { documents: [`${root}/${path}`] });
+  const [answer] = firestorePost(`${root}:batchGet`, { documents: [`${root}/${path}`] });
   return answer.found ? fromFields(answer.found.fields) : null;
 }
 
@@ -64,7 +63,9 @@ function findDocuments(collection, field, op, value) {
       from: [{ collectionId: collection }],
       where: {
         fieldFilter: {
-          field: { fieldPath: field }, op, value: toValue(value),
+          field: { fieldPath: field },
+          op,
+          value: toValue(value),
         },
       },
     },
@@ -73,7 +74,7 @@ function findDocuments(collection, field, op, value) {
   return answer.filter((entry) => entry.document)
     .map(({ document }) => ({
       ...fromFields(document.fields),
-      id: document.name.split('/').pop(),
+      id: document.name.split("/").pop(),
     }));
 }
 
@@ -82,12 +83,12 @@ function findDocuments(collection, field, op, value) {
 function toValue(value) {
   if (value === null || value === undefined) return { nullValue: null };
   // Dates made by another script context fail instanceof
-  if (Object.prototype.toString.call(value) === '[object Date]') {
+  if (Object.prototype.toString.call(value) === "[object Date]") {
     return { timestampValue: value.toISOString() };
   }
-  if (typeof value === 'boolean') return { booleanValue: value };
-  if (typeof value === 'number') return { doubleValue: value };
-  if (typeof value === 'string') return { stringValue: value };
+  if (typeof value === "boolean") return { booleanValue: value };
+  if (typeof value === "number") return { doubleValue: value };
+  if (typeof value === "string") return { stringValue: value };
   if (Array.isArray(value)) {
     return { arrayValue: { values: value.map(toValue) } };
   }
@@ -96,20 +97,21 @@ function toValue(value) {
 
 function toFields(data) {
   return Object.fromEntries(
-    Object.entries(data).map(([key, value]) => [key, toValue(value)]));
+    Object.entries(data).map(([key, value]) => [key, toValue(value)]),
+  );
 }
 
 // The JavaScript value of a Firestore typed value
 function fromValue(value) {
-  if ('timestampValue' in value) return new Date(value.timestampValue);
-  if ('booleanValue' in value) return value.booleanValue;
-  if ('doubleValue' in value) return Number(value.doubleValue);
-  if ('integerValue' in value) return Number(value.integerValue);
-  if ('stringValue' in value) return value.stringValue;
-  if ('arrayValue' in value) {
+  if ("timestampValue" in value) return new Date(value.timestampValue);
+  if ("booleanValue" in value) return value.booleanValue;
+  if ("doubleValue" in value) return Number(value.doubleValue);
+  if ("integerValue" in value) return Number(value.integerValue);
+  if ("stringValue" in value) return value.stringValue;
+  if ("arrayValue" in value) {
     return (value.arrayValue.values || []).map(fromValue);
   }
-  if ('mapValue' in value) return fromFields(value.mapValue.fields);
+  if ("mapValue" in value) return fromFields(value.mapValue.fields);
   return null;
 }
 

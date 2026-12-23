@@ -1,5 +1,5 @@
 // Gmail Expenses: configuration. Senders, categories and their patterns are
-// in Categories.gs.
+// in Categories.js.
 // author: @victormarcias
 //
 // Everything here is meant to be edited by hand. IDs (the spreadsheet's
@@ -31,7 +31,7 @@ const DRY_RUN_BODY_LENGTH = 3000;
 
 // Which dollar USD amounts are converted at (selling price, from DolarApi):
 // 'cripto' or 'blue'. Any other dolarapi.com/v1/dolares/<type> works too.
-const USD_RATE = 'cripto';
+const USD_RATE = "cripto";
 
 // How many months, counting the current one, the app shows its total in USD:
 // each at the USD_RATE of that month's day 1.
@@ -39,4 +39,4 @@ const RATE_HISTORY_MONTHS = 12;
 
 // Every handled email gets this label, read or not (the reason is in the
 // run's log), and is never looked at again by run().
-const LABEL = 'Gmail Expenses';
+const LABEL = "Gmail Expenses";
