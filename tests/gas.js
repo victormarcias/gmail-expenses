@@ -7,12 +7,6 @@ import vm from 'node:vm';
 const FILES = ['Config', 'Categories', 'Parse', 'Main'];
 const SOURCE = path.join(import.meta.dirname, '..', 'source');
 
-// The module's `.gs` file, or its `.js` copy in the mutation run
-function sourceFile(name) {
-  return ['.gs', '.js'].map((ext) => path.join(SOURCE, name + ext))
-    .find((file) => fs.existsSync(file));
-}
-
 // A fresh script. `rate` is what DolarApi answers (null: it's down), `saved`
 // the Script Properties, and `files` and `globals` more modules and services.
 function load({ rate = 1000, saved = {}, files = [], globals = {} } = {}) {
@@ -36,7 +30,7 @@ function load({ rate = 1000, saved = {}, files = [], globals = {} } = {}) {
   });
   Object.assign(context, globals);
   [...FILES, ...files].forEach((name) => {
-    const file = sourceFile(name);
+    const file = path.join(SOURCE, `${name}.js`);
     vm.runInContext(fs.readFileSync(file, 'utf8'), context, { filename: file });
   });
   const run = (code) => vm.runInContext(code, context);

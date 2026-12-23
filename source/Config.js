@@ -1,5 +1,5 @@
 // Gmail Expenses: configuration. Senders, categories and their patterns are
-// in Categories.gs.
+// in Categories.js.
 // author: @victormarcias
 //
 // Everything here is meant to be edited by hand. IDs (the spreadsheet's

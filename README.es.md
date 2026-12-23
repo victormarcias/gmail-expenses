@@ -210,9 +210,9 @@ inmediato, corré `run()` desde el editor.
 
 Cada ajuste está explicado en un comentario al lado, en el archivo donde vive:
 
-- [Config.gs](source/Config.gs): intervalo de corrida, opciones de `dryRun()`,
+- [Config.js](source/Config.js): intervalo de corrida, opciones de `dryRun()`,
   la cotización del dólar y el label.
-- [Categories.gs](source/Categories.gs): remitentes, categorías y sus patrones.
+- [Categories.js](source/Categories.js): remitentes, categorías y sus patrones.
   Para agregar una categoría, agregá una clave a `CATEGORIES`.
 
 Solo los IDs van en Script Properties.

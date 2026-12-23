@@ -81,7 +81,7 @@ function run() {
   }
 }
 
-// For tuning Categories.gs: one log line per email run() would handle,
+// For tuning Categories.js: one log line per email run() would handle,
 // saying what it would do with it. Besides the pending ones (unlabeled, however
 // old), it includes the labeled ones from the last DRY_RUN_HOURS.
 function dryRun() {
@@ -194,7 +194,7 @@ function scanMessages(labeledSince, handle, deadline = Infinity) {
 let cachedSources = null;
 
 // Flattens CATEGORIES into one source per sender, with the category defaults
-// applied. Fails early on incomplete entries, since Categories.gs is
+// applied. Fails early on incomplete entries, since Categories.js is
 // hand-edited.
 function sources() {
   if (cachedSources) return cachedSources;
