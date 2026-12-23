@@ -21,21 +21,22 @@ Solo lee el cuerpo del mail, nunca los PDF adjuntos.
 celular, con una app instalable que muestra los totales del mes (ver
 [Agregar un gasto a mano](#agregar-un-gasto-a-mano)).
 
-🎮 [Probar la demo de la app](https://victormarcias.github.io/gmail-expenses/), con datos inventados.
+🎮 [Probar la demo de la app](https://victormarcias.github.io/gmail-expenses/),
+con datos inventados.
 
 ## Qué detecta
 
-| Columna | Remitentes | Estado |
-|---|---|---|
-| 🏠 Hogar | Pagos a `BILLS` (luz, gas, agua, impuestos municipales, teléfono, internet y TV). Se leen sus facturas (y las del seguro del hogar y los vencimientos de facturas del banco) | Pagar para facturas, Pagado para pagos |
-| 🖥️ Suscripciones | `SUBSCRIPTIONS`: servicios digitales (streaming, música, juegos, apps, cloud, IA). Sus recibos, en ARS o USD, sin los cargos de tarjeta de crédito | Pagado |
-| 💊 Salud | `PREPAGAS` (cobertura de salud), pagadas por débito automático | Pagado |
-| 💳 Tarjetas | `CREDIT_CARDS` (solo resúmenes de tarjeta de crédito, no de cuenta: una fila por saldo, ARS y USD) | Pagar |
-| 🚗 Transporte | Uber, Cabify | Pagado |
-| 🎁 Compras | MercadoLibre, solo compras con débito / dinero en cuenta; pagos y transferencias a cualquiera que no se conozca (ver abajo) | Pagado |
-| 📦 Otros | Confirmaciones de pago de cualquier otro remitente (gateways, tiendas), nunca de uno conocido | Pagado |
-| 🥑 Supermercado | PedidosYa Market, Jumbo, Disco, Vea, Coto, Carrefour, Día, ChangoMâs, La Anónima | Pagado |
-| 🍔 Delivery | PedidosYa (pedidos y Plus, no Market), Rappi (pedidos y Prime), Uber Eats | Pagado |
+| Columna          | Remitentes                                                                                                                                                                   | Estado                                 |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| 🏠 Hogar         | Pagos a `BILLS` (luz, gas, agua, impuestos municipales, teléfono, internet y TV). Se leen sus facturas (y las del seguro del hogar y los vencimientos de facturas del banco) | Pagar para facturas, Pagado para pagos |
+| 🖥️ Suscripciones | `SUBSCRIPTIONS`: servicios digitales (streaming, música, juegos, apps, cloud, IA). Sus recibos, en ARS o USD, sin los cargos de tarjeta de crédito                           | Pagado                                 |
+| 💊 Salud         | `PREPAGAS` (cobertura de salud), pagadas por débito automático                                                                                                               | Pagado                                 |
+| 💳 Tarjetas      | `CREDIT_CARDS` (solo resúmenes de tarjeta de crédito, no de cuenta: una fila por saldo, ARS y USD)                                                                           | Pagar                                  |
+| 🚗 Transporte    | Uber, Cabify                                                                                                                                                                 | Pagado                                 |
+| 🎁 Compras       | MercadoLibre, solo compras con débito / dinero en cuenta; pagos y transferencias a cualquiera que no se conozca (ver abajo)                                                  | Pagado                                 |
+| 📦 Otros         | Confirmaciones de pago de cualquier otro remitente (gateways, tiendas), nunca de uno conocido                                                                                | Pagado                                 |
+| 🥑 Supermercado  | PedidosYa Market, Jumbo, Disco, Vea, Coto, Carrefour, Día, ChangoMâs, La Anónima                                                                                             | Pagado                                 |
+| 🍔 Delivery      | PedidosYa (pedidos y Plus, no Market), Rappi (pedidos y Prime), Uber Eats                                                                                                    | Pagado                                 |
 
 ## La planilla
 
@@ -92,7 +93,7 @@ son `Fecha`, `Detalle`, `Hogar`, `Suscripciones`, `Tarjetas`, `Compras`,
   en la bandeja de entrada, o archivado si así se fija en Ajustes. Borralos una
   vez que estén en la planilla.
 - Si no se pudo leer el monto, igual se le pone el label, sin fila: el motivo
-  solo está en el log de la corrida (*Executions* en el editor de Apps
+  solo está en el log de la corrida (_Executions_ en el editor de Apps
   Script). Después de arreglar los patrones, sacá el label y la próxima
   corrida lo vuelve a levantar.
 - Cada corrida mira todos los mails sin label de la bandeja de entrada de un
@@ -148,7 +149,7 @@ pantalla la recarga.
 La sirve Firebase Hosting, y `firestore.rules` (ignorado por git, template
 [firestore.rules.example](firestore.rules.example)) deja leer y escribir solo
 al dueño. Para instalarla en el celular, corré `./deploy.sh`, abrí en Safari
-la URL que imprime, *Compartir → Agregar a pantalla de inicio*, e iniciá
+la URL que imprime, _Compartir → Agregar a pantalla de inicio_, e iniciá
 sesión desde Ajustes.
 
 ## Arquitectura
@@ -173,7 +174,7 @@ y después abre cada página donde hay que hacer algo a mano:
 
 1. Activar la Apps Script API.
 2. Crear la planilla y pegar su URL.
-3. Agregar `FILE_ID` en *Project Settings → Script Properties* (el script
+3. Agregar `FILE_ID` en _Project Settings → Script Properties_ (el script
    copia el valor).
 
    <img src="docs/script-properties.png" alt="Script Properties con una
