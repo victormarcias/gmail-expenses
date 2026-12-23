@@ -5,9 +5,18 @@
 # Gmail Expenses
 
 [![Tests][tests-badge]][tests-runs]
+[![Mutation][mutation-badge]][mutation-runs]
+[![Versión][version-badge]][releases]
+[![Último commit][commit-badge]][commits]
 
 [tests-badge]: https://github.com/victormarcias/gmail-expenses/actions/workflows/tests.yml/badge.svg?branch=develop
 [tests-runs]: https://github.com/victormarcias/gmail-expenses/actions/workflows/tests.yml
+[mutation-badge]: https://github.com/victormarcias/gmail-expenses/actions/workflows/mutation.yml/badge.svg?event=pull_request
+[mutation-runs]: https://github.com/victormarcias/gmail-expenses/actions/workflows/mutation.yml
+[version-badge]: https://img.shields.io/github/v/release/victormarcias/gmail-expenses?label=versi%C3%B3n
+[releases]: https://github.com/victormarcias/gmail-expenses/releases
+[commit-badge]: https://img.shields.io/github/last-commit/victormarcias/gmail-expenses/develop?label=%C3%BAltimo%20commit
+[commits]: https://github.com/victormarcias/gmail-expenses/commits/develop
 
 [English](README.md)
 
