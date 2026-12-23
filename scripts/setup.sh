@@ -69,7 +69,7 @@ fi
 # Its own named clasp user, so other projects' sessions are left alone
 clasp() { command clasp --user gmail-expenses "$@"; }
 
-if clasp show-authorized-user 2>&1 | grep -q 'logged in as'; then
+if grep -q 'logged in as' < <(clasp show-authorized-user 2>&1); then
   info "Already logged in."
 else
   info "Log in with the Google account whose Gmail will be read."
