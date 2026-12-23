@@ -4,7 +4,7 @@
     "lint:tests": "eslint tests",
     "test:cov": "vitest run --coverage",
     "test:mutation": "./tests/mutation.sh",
-    "prepare": "git config core.hooksPath tests/hooks || true"
+    "prepare": "if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then git config core.hooksPath tests/hooks; fi"
   },
   "devDependencies": {
     "@stryker-mutator/core": "^10.1.1",
