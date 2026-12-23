@@ -9,14 +9,14 @@ cripto / blue, local senders. Only the email body is read, never attachments.
 
 | File                                       | What it holds                                                                                                                                     |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `source/Main.gs`                           | `install()` (trigger), `run()`, `dryRun()`, `scanMessages()`, `sources()`                                                                         |
-| `source/Config.gs`                         | Hand-edited settings: `RUN_EVERY_HOURS`, `DRY_RUN_*`, `USD_RATE`, `RATE_HISTORY_MONTHS`, `LABEL`                                                  |
-| `source/Categories.gs`                     | Hand-edited senders, `CATEGORIES` (sheet column, app emoji and color; their order is the sheet's and the app's), `PAYMENTS`, generic patterns     |
-| `source/Parse.gs`                          | `parseMessage()`, amount/date parsing, dollar rates                                                                                               |
-| `source/Sheet.gs`                          | Export: rewrites the changed months' tabs, with `TOTAL`                                                                                           |
-| `source/Store.gs`                          | Expense documents, bill duplicates, `meta/config`                                                                                                 |
-| `source/Firestore.gs`                      | Firestore REST calls with the script's OAuth token                                                                                                |
-| `source/Gmail.gs`                          | Gmail search and per-message labeling (advanced Gmail service)                                                                                    |
+| `source/Main.js`                           | `install()` (trigger), `run()`, `dryRun()`, `scanMessages()`, `sources()`                                                                         |
+| `source/Config.js`                         | Hand-edited settings: `RUN_EVERY_HOURS`, `DRY_RUN_*`, `USD_RATE`, `RATE_HISTORY_MONTHS`, `LABEL`                                                  |
+| `source/Categories.js`                     | Hand-edited senders, `CATEGORIES` (sheet column, app emoji and color; their order is the sheet's and the app's), `PAYMENTS`, generic patterns     |
+| `source/Parse.js`                          | `parseMessage()`, amount/date parsing, dollar rates                                                                                               |
+| `source/Sheet.js`                          | Export: rewrites the changed months' tabs, with `TOTAL`                                                                                           |
+| `source/Store.js`                          | Expense documents, bill duplicates, `meta/config`                                                                                                 |
+| `source/Firestore.js`                      | Firestore REST calls with the script's OAuth token                                                                                                |
+| `source/Gmail.js`                          | Gmail search and per-message labeling (advanced Gmail service)                                                                                    |
 | `public/`                                  | PWA on Firebase Hosting, on the Firestore SDK: Agregar, Mes, Ajustes                                                                              |
 | `firebase.json`, `firestore.rules.example` | Hosting and rules (real rules git-ignored)                                                                                                        |
 | `tests/`                                   | Tests (Vitest), one `<module>.test.js` per `source/` module, with invented emails; `gas.js` holds the shared fakes                                |
@@ -24,9 +24,8 @@ cripto / blue, local senders. Only the email body is read, never attachments.
 | `deploy.sh`                                | `scripts/login.sh`, `clasp push`, then Firebase hosting and rules, then the links; `--open` opens the project                                     |
 | `scripts/links.sh`                         | Prints every link of the project                                                                                                                  |
 | `tests/run-tests.sh`                       | Syntax check of every script, then Vitest; all offline                                                                                            |
-| `tests/mutation.sh`                        | Mutation testing (Stryker, `tests/stryker.config.json`) on a `.js` copy of `source/`                                                              |
+| `tests/mutation.sh`                        | Mutation testing (Stryker, `tests/stryker.config.json`) on a copy of `source/`                                                                    |
 | `tests/hooks/pre-commit`                   | Runs the linter, the test linter and the tests on the staged content, and retakes the app screenshots when `public/` is staged (`core.hooksPath`) |
-| `tests/hooks/pre-push`                     | Mutation testing of the outgoing commits that change `source/`, `tests/` or the packages                                                          |
 | `tests/eslint.config.mjs`                  | Test linter (`@vitest/eslint-plugin`), on `tests/` only                                                                                           |
 | `.github/workflows/tests.yml`              | Test linter and tests on every push to `develop` and pull request                                                                                 |
 | `.github/workflows/mutation.yml`           | Mutation testing on every pull request                                                                                                            |
@@ -94,7 +93,7 @@ cripto / blue, local senders. Only the email body is read, never attachments.
 - Amounts, pesos and USD, are whole numbers: cents are dropped, never
   rounded. A USD amount is converted to pesos before dropping them.
 - Code style: every hand-edited setting carries its own explanatory comment
-  in the `.gs` file. Keep comments current when changing behavior.
+  in the `.js` file. Keep comments current when changing behavior.
 - README: light to read. Don't repeat in it what the code comments already
   explain; point to the file instead. It covers what the tool detects, the
   sheet, the emails, setup and testing. `#` title, `##` sections, `###`
@@ -109,7 +108,7 @@ cripto / blue, local senders. Only the email body is read, never attachments.
   re-runnable: each step skips itself when done. It avoids leaving
   `clasp create-script`'s overwritten `appsscript.json` and sample `Code.js`.
   Keep README's Setup in step with it.
-- Deploy: `./deploy.sh` (`rootDir` is `source/`; only its `*.gs`, `*.html`
+- Deploy: `./deploy.sh` (`rootDir` is `source/`; only its `*.js`, `*.html`
   and `appsscript.json` go up, per `.claspignore`). It pushes the code and
   publishes `public/` and the rules to Firebase. The user runs it; editing in
   the web editor and locally at once makes one overwrite the other.
@@ -131,7 +130,7 @@ cripto / blue, local senders. Only the email body is read, never attachments.
   network, database, clock and filesystem.
 - Every function covers the happy path, edge cases (empty, missing, zero,
   negative) and errors (invalid input, failing dependency).
-- Every `skipIf` and every regex in `Categories.gs` has tests with text that
+- Every `skipIf` and every regex in `Categories.js` has tests with text that
   matches and text that doesn't.
 - A task is done when `npm run test:cov` passes and every new branch is
   covered.
@@ -139,7 +138,7 @@ cripto / blue, local senders. Only the email body is read, never attachments.
   change only after the user approves that exact change.
 - Commands, all offline: `npm test` (syntax check and tests),
   `npm run lint:tests`, `npm run test:cov` and `npm run test:mutation`.
-  `npm install` gets the tools and sets the Git hooks.
-- Mutation covers `Parse.gs` and `Main.gs` and fails below
-  `thresholds.break`. `Categories.gs` (mostly data) stays out: logic that
+  `npm install` gets the tools and sets the pre-commit hook.
+- Mutation covers `Parse.js` and `Main.js` and fails below
+  `thresholds.break`. `Categories.js` (mostly data) stays out: logic that
   grows there moves to its own module, inside the mutation scope.

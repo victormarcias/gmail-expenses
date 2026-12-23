@@ -1,4 +1,4 @@
 **/**
-!*.gs
+!*.js
 !*.html
 !appsscript.json

@@ -68,6 +68,7 @@ Las versiones son `<años desde 2026>.<mes>.<parche>`: 0.11.0 es noviembre de
 
 ### Cambiado
 
+- **Script:** los archivos de `source/` son `.js`.
 - **Datos:** los gastos viven en Firestore. La planilla es un export que cada
   corrida reescribe en los meses que cambiaron.
 - **Carga manual:** la app lee y escribe en Firestore, con login de Google, y

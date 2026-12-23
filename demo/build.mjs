@@ -16,7 +16,7 @@ for (const file of ["sw.js", "privacy.html"]) {
 cpSync(join(demo, "mock.js"), join(out, "mock.js"));
 
 // The app's categories, as the script has them
-const source = readFileSync(join(root, "source", "Categories.gs"), "utf8");
+const source = readFileSync(join(root, "source", "Categories.js"), "utf8");
 const categories = Object.entries(
   new Function(`${source}\nreturn CATEGORIES;`)(),
 )

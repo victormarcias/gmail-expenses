@@ -59,6 +59,7 @@ and 1.1.0 is January 2027. An extra release within a month bumps the patch.
 
 ### Changed
 
+- **Script:** the files of `source/` are `.js`.
 - **Storage:** expenses live in Firestore. The sheet is an export, rewritten
   by each run for the months that changed.
 - **Manual entry:** the app reads and writes Firestore, signed in with
