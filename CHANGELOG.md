@@ -10,6 +10,10 @@ and 1.1.0 is January 2027. An extra release within a month bumps the patch.
 
 ## [Unreleased]
 
+### Security
+
+- **Manual entry:** the HTML written to the page goes through DOMPurify.
+
 ### Added
 
 - **Payments:** Cajero24's payment confirmations.
@@ -27,8 +31,8 @@ and 1.1.0 is January 2027. An extra release within a month bumps the patch.
 - **Manual entry:** tapping anywhere on a row opens its editor. Agregar clears
   the category after adding. Agregar and the editor show the chosen category
   in its color. The tab bar only hides with the keyboard open, the amount is
-  easier to see, sign-in is the white Google button and Ajustes reads `Último
-  build`.
+  easier to see, sign-in is the white Google button and Ajustes reads
+  `Último build`.
 - **Manual entry:** a change to a row of Mes doesn't replay the animations
   of the bars and rows.
 - **Categories:** `Business`, a manual entry category with its own
