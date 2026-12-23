@@ -27,7 +27,7 @@ const page = join(out, "index.html");
 const app = "<script src=\"app.js\" defer></script>";
 // The Firebase SDK only exists on Firebase Hosting: the mock stands in
 const html = readFileSync(page, "utf8")
-  .replace(/<script defer\s+src="\/__\/[^"]+"><\/script>\s*/g, "");
+  .replace(/<script\s+defer\s+src="\/__\/[^"]+"\s*><\/script>\s*/g, "");
 if (!html.includes(app)) {
   throw new Error("index.html no longer loads app.js the expected way");
 }
