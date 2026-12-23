@@ -1,19 +1,16 @@
 // Gmail Expenses: service worker. Keeps the app's own files so it opens
 // offline. Online, each file comes fresh from the network, so a new version
 // shows at once; the kept copy is used only when the network fails. Requests
-// to other origins are never touched, except DOMPurify's. The Firebase SDK
-// files are kept too.
+// to other origins are never touched. The Firebase SDK files are kept too.
 "use strict";
 
 const CACHE = "gastos";
-const PURIFY
-  = "https://cdn.jsdelivr.net/npm/dompurify@3.5.2/dist/purify.min.js";
 const FILES = [
   "./",
   "index.html",
   "style.css",
   "app.js",
-  PURIFY,
+  "purify.min.js",
   "manifest.webmanifest",
   "icons/apple-touch-icon.png",
   "icons/icon-192.png",
@@ -35,7 +32,7 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
-  if (request.method !== "GET" || (url.origin !== self.location.origin && request.url !== PURIFY)
+  if (request.method !== "GET" || url.origin !== self.location.origin
     || url.pathname.startsWith("/__/auth/")) return;
 
   event.respondWith(caches.open(CACHE).then(async (cache) => {
