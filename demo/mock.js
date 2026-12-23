@@ -1,3 +1,4 @@
+/* global DEMO_CATEGORIES -- from the built categories.js */
 // A stubbed Firebase kept in memory, loaded before app.js: nothing leaves the
 // page, and a reload starts over. The data is invented, and its rows fall in
 // the current and the previous month.
@@ -44,8 +45,8 @@ const demoDocs = new Map();
 function demoSeed(monthsAgo, rows) {
   rows.forEach(([daysAgo, detail, category, ars, due, status], index) => {
     const date = demoDate(daysAgo, monthsAgo);
-    const id =
-      detail === "Expensas"
+    const id
+      = detail === "Expensas"
         ? `manual${monthsAgo}`
         : `demo${monthsAgo}-${index}`;
     demoDocs.set(id, {
@@ -137,8 +138,7 @@ let demoAdded = 0;
 let demoAuthListener = () => {};
 const demoSignIn = async (signedIn) => {
   setTimeout(() =>
-    demoAuthListener(signedIn ? { email: "demo@example.com" } : null),
-  );
+    demoAuthListener(signedIn ? { email: "demo@example.com" } : null));
 };
 
 const demoAuth = {

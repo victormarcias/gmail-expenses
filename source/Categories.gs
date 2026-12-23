@@ -12,8 +12,8 @@
 // that name and goes in that category instead, for a sender whose emails
 // belong in two categories and only the body tells them apart.
 
-const STATUS_TO_PAY = 'Pagar';
-const STATUS_PAID = 'Pagado';
+const STATUS_TO_PAY = "Pagar";
+const STATUS_PAID = "Pagado";
 
 // Generic patterns. The first capture group is the amount. Amounts can be
 // written either way: 12.345,67 or 12,345.67. Pesos can come as "$", "ARS" or
@@ -24,16 +24,18 @@ const PESOS = /(?:ARS\s*\$?|AR\$|(?<!US|U)\$)/.source;
 // that must start a word
 function amountAfter(keywords) {
   return new RegExp(
-    `\\b(?:${keywords})[^\\d$]{0,40}?${PESOS}\\s*([\\d.,]+)`, 'i');
+    `\\b(?:${keywords})[^\\d$]{0,40}?${PESOS}\\s*([\\d.,]+)`,
+    "i",
+  );
 }
 // A date as a number, or with the month's name and an optional year
 const DATE = /\d{1,2}\/\d{1,2}\/\d{2,4}|\d{1,2} de [a-z]+(?: de \d{4})?/.source;
 // A due date followed by its amount counts as a keyword too
-const AMOUNT_KEYWORDS = 'total(?: a pagar)?|importe|monto|saldo actual'
+const AMOUNT_KEYWORDS = "total(?: a pagar)?|importe|monto|saldo actual"
   + `|vence el (?:${DATE})`;
 const AMOUNT_ARS = amountAfter(AMOUNT_KEYWORDS);
 const AMOUNT_USD = /(?:U\$S|US\$|USD)\s*([\d.,]+)/i;
-const DUE_DATE = new RegExp(`venc(?:imiento|e)[^\\d]{0,40}(${DATE})`, 'i');
+const DUE_DATE = new RegExp(`venc(?:imiento|e)[^\\d]{0,40}(${DATE})`, "i");
 
 // Paid with a credit card, so already part of the card statement: entries
 // with this as skipIf are marked as processed without a row.
@@ -41,21 +43,40 @@ const CREDIT_CARD = /tarjeta de cr[eé]dito|credit card|cuotas/i;
 
 // Subject of a receipt (as opposed to a bill or a promo)
 const RECEIPT = new RegExp([
-  'recibo', 'pago', 'factura', 'cobro', 'compra', 'pagaste', 'receipt',
-  'purchase', 'payment',
-].join('|'), 'i');
+  "recibo",
+  "pago",
+  "factura",
+  "cobro",
+  "compra",
+  "pagaste",
+  "receipt",
+  "purchase",
+  "payment",
+].join("|"), "i");
 
 // Subject of a payment email that isn't money going out: money coming in,
 // refunds, and failed or pending payments
 const NOT_PAID = new RegExp([
-  'recibiste', 'cobraste', 'devoluci[oó]n', 'reintegro', 'reembolso', 'refund',
-  'rechazad', 'pendiente', 'cancelad', 'fall[oói]', 'declined', 'failed',
-].join('|'), 'i');
+  "recibiste",
+  "cobraste",
+  "devoluci[oó]n",
+  "reintegro",
+  "reembolso",
+  "refund",
+  "rechazad",
+  "pendiente",
+  "cancelad",
+  "fall[oói]",
+  "declined",
+  "failed",
+].join("|"), "i");
 
 // Subject of paying a card, as opposed to paying with it
 const CARD_PAID = new RegExp(
   /(?:pago (?:de|en)|pagaste)\s+(?:(?:el )?resumen de )?/.source
-    + /(?:tu |la )?tarjeta(?! de d[eé]bito)/.source, 'i');
+  + /(?:tu |la )?tarjeta(?! de d[eé]bito)/.source,
+  "i",
+);
 
 // A card's payment confirmation: it only marks the statement as paid, and
 // never adds a row. Every card gets one.
@@ -73,7 +94,7 @@ const CREDIT_CARDS = [
   // Value first, then its label: the due date, the pesos balance and the USD
   // balance each come before the text that names them.
   {
-    name: 'Brubank',
+    name: "Brubank",
     amount: /(?<!U)\$\s*([\d.,]+)\s*Saldo en pesos/i,
     usd: /(?:U\$S|US\$|USD)\s*([\d.,]+)\s*Saldo en d[oó]lares/i,
     due: /(\d{1,2}\s+[a-z]+\s+\d{4})\s*Fecha de vencimiento/i,
@@ -81,19 +102,28 @@ const CREDIT_CARDS = [
   // Label first, then its value: the pesos balance has no $ sign, and the due
   // date has a short month name.
   {
-    name: 'Galicia',
+    name: "Galicia",
     amount: /Saldo en pesos:\s*\$?\s*([\d.,]+)/i,
     usd: /Saldo en d[oó]lares:\s*(?:U\$S|US\$|USD)?\s*([\d.,]+)/i,
     due: /Vencimiento:\s*(\d{1,2}\s+[a-z]{3}\w*\.?\s+\d{2,4})/i,
   },
   // Short or common names go by domain, so they don't catch unrelated senders.
-  'Santander', 'BBVA', 'Banco Macro', 'ICBC', 'Credicoop', 'Banco Patagonia',
-  'Supervielle', 'Comafi', 'Hipotecario', 'American Express', 'Mercado Pago',
-  { name: 'Nación', from: 'bna.com.ar' },
-  { name: 'Provincia', from: 'bancoprovincia.com.ar' },
-  { name: 'Ciudad', from: 'bancociudad.com.ar' },
-  { name: 'Naranja X', from: 'naranjax.com' },
-  { name: 'Ualá', from: 'uala.com.ar' },
+  "Santander",
+  "BBVA",
+  "Banco Macro",
+  "ICBC",
+  "Credicoop",
+  "Banco Patagonia",
+  "Supervielle",
+  "Comafi",
+  "Hipotecario",
+  "American Express",
+  "Mercado Pago",
+  { name: "Nación", from: "bna.com.ar" },
+  { name: "Provincia", from: "bancoprovincia.com.ar" },
+  { name: "Ciudad", from: "bancociudad.com.ar" },
+  { name: "Naranja X", from: "naranjax.com" },
+  { name: "Ualá", from: "uala.com.ar" },
 ];
 
 // A bill still to be paid: its row waits as Pagar, with the due date. Whoever
@@ -111,38 +141,55 @@ const BILL_PATTERNS = {
 const BILLS = [
   ...[
     // Electricity
-    'Cooperativa Electrica', 'Edemsa', 'Edenor', 'Edesur', 'Edelap', 'EPEC',
+    "Cooperativa Electrica",
+    "Edemsa",
+    "Edenor",
+    "Edesur",
+    "Edelap",
+    "EPEC",
     // Gas
-    'Ecogas', 'Metrogas', 'Naturgy', 'Camuzzi', 'Litoral Gas',
+    "Ecogas",
+    "Metrogas",
+    "Naturgy",
+    "Camuzzi",
+    "Litoral Gas",
     // Water
-    'AySA', 'Aguas Cordobesas', 'ABSA',
+    "AySA",
+    "Aguas Cordobesas",
+    "ABSA",
     // Taxes
-    'Municipio',
+    "Municipio",
   ].map((name) => ({ name, ...BILL_PATTERNS })),
   // Water in installments: one row per installment, named after its number,
   // with its own due date. `items` is global: name, amount, due date.
   {
-    name: 'AYSAM',
-    from: 'aysam.com.ar',
+    name: "AYSAM",
+    from: "aysam.com.ar",
     ...BILL_PATTERNS,
     items: new RegExp(
       /(CUOTA \d+):\s*\$\s*([\d.,]+)\s*/.source
-        + /VTO:\s*(\d{1,2}\/\d{1,2}\/\d{2,4})/.source, 'gi'),
+      + /VTO:\s*(\d{1,2}\/\d{1,2}\/\d{2,4})/.source,
+      "gi",
+    ),
   },
   // Home insurance: only its due notice counts.
   {
-    name: 'La Segunda',
-    from: 'lasegunda.com.ar',
+    name: "La Segunda",
+    from: "lasegunda.com.ar",
     ...BILL_PATTERNS,
     subject: /por vencer/i,
   },
   // Phone, internet, TV
   ...[
-    'Movistar', 'Tuenti', { name: 'Claro', from: 'claro.com.ar' },
-    { name: 'Personal', from: 'personal.com.ar' }, 'Telecentro', 'DirecTV',
+    "Movistar",
+    "Tuenti",
+    { name: "Claro", from: "claro.com.ar" },
+    { name: "Personal", from: "personal.com.ar" },
+    "Telecentro",
+    "DirecTV",
   ].map((entry) => ({
     ...BILL_PATTERNS,
-    ...(typeof entry === 'string' ? { name: entry } : entry),
+    ...(typeof entry === "string" ? { name: entry } : entry),
   })),
 ];
 
@@ -153,31 +200,46 @@ const BILLS = [
 const SUBSCRIPTIONS = [
   ...[
     // Streaming and music
-    { name: 'Netflix', from: 'netflix.com' },
-    { name: 'HBO Max', from: 'hbomax.com' },
-    { name: 'Disney+', from: 'disneyplus.com' },
-    { name: 'Paramount+', from: 'paramountplus.com' },
-    { name: 'Spotify', from: 'spotify.com' },
+    { name: "Netflix", from: "netflix.com" },
+    { name: "HBO Max", from: "hbomax.com" },
+    { name: "Disney+", from: "disneyplus.com" },
+    { name: "Paramount+", from: "paramountplus.com" },
+    { name: "Spotify", from: "spotify.com" },
     // Games
-    { name: 'Steam', from: 'steampowered.com' },
-    { name: 'Nintendo', from: 'nintendo.com' },
+    { name: "Steam", from: "steampowered.com" },
+    { name: "Nintendo", from: "nintendo.com" },
     // Apps, cloud and AI
-    { name: 'Google Play', from: 'googleplay-noreply@google.com' },
-    { name: 'Apple', from: 'apple.com' },
-    { name: 'Microsoft', from: 'microsoft.com' },
-    { name: 'ChatGPT', from: 'openai.com' },
-    { name: 'Claude', from: 'anthropic.com' },
+    { name: "Google Play", from: "googleplay-noreply@google.com" },
+    { name: "Apple", from: "apple.com" },
+    { name: "Microsoft", from: "microsoft.com" },
+    { name: "ChatGPT", from: "openai.com" },
+    { name: "Claude", from: "anthropic.com" },
   ].map((entry) => ({
-    subject: RECEIPT, usd: AMOUNT_USD, skipIf: CREDIT_CARD, ...entry,
+    subject: RECEIPT,
+    usd: AMOUNT_USD,
+    skipIf: CREDIT_CARD,
+    ...entry,
   })),
 ];
 
 // Health insurance (prepaga).
 const PREPAGAS = [
-  'OSDE', 'Swiss Medical', 'Galeno', 'Medife', 'Omint', 'Medicus', 'Nobis',
-  'Sancor Salud', 'Prevencion Salud', 'Avalian', 'Accord Salud',
-  'Federada Salud', 'Jerarquicos Salud', 'Hospital Italiano', 'Hospital Aleman',
-  'Hospital Britanico',
+  "OSDE",
+  "Swiss Medical",
+  "Galeno",
+  "Medife",
+  "Omint",
+  "Medicus",
+  "Nobis",
+  "Sancor Salud",
+  "Prevencion Salud",
+  "Avalian",
+  "Accord Salud",
+  "Federada Salud",
+  "Jerarquicos Salud",
+  "Hospital Italiano",
+  "Hospital Aleman",
+  "Hospital Britanico",
 ];
 
 // Each key is a category. Their order is that of the sheet's columns, between
@@ -195,23 +257,27 @@ const PREPAGAS = [
 // Category defaults. `subject` must match for a message to be handled at all;
 // messages from a known sender whose subject doesn't match are left untouched.
 const CATEGORIES = {
-  'Hogar': {
-    emoji: '🏠', color: '#0891b2',
+  Hogar: {
+    emoji: "🏠",
+    color: "#0891b2",
     entries: BILLS,
   },
-  'Suscripciones': {
-    emoji: '🖥️', color: '#0891b2',
+  Suscripciones: {
+    emoji: "🖥️",
+    color: "#0891b2",
     entries: SUBSCRIPTIONS,
     amount: AMOUNT_ARS,
     status: STATUS_PAID,
   },
-  'Tarjetas': {
-    emoji: '💳', color: '#1e3a8a',
+  Tarjetas: {
+    emoji: "💳",
+    color: "#1e3a8a",
     entries: [
       ...CREDIT_CARDS,
       ...CREDIT_CARDS.map((card) => {
-        const { name, from = name } = typeof card === 'string'
-          ? { name: card } : card;
+        const { name, from = name } = typeof card === "string"
+          ? { name: card }
+          : card;
         return { name, from, ...CARD_PAYMENT };
       }),
     ],
@@ -221,22 +287,23 @@ const CATEGORIES = {
     subject: new RegExp(/^(?=.*resumen)/.source
       + /(?=.*(?:tarjeta|visa|master|amex|american express|cabal|naranja))/
         .source
-      + /|pagar (?:tu |la )?tarjeta/.source, 'i'),
+        + /|pagar (?:tu |la )?tarjeta/.source, "i"),
     excludeSubject: CARD_PAID,
     amount: AMOUNT_ARS,
     usd: AMOUNT_USD,
     due: DUE_DATE,
     status: STATUS_TO_PAY,
   },
-  'Compras': {
-    emoji: '🎁', color: '#1e3a8a',
+  Compras: {
+    emoji: "🎁",
+    color: "#1e3a8a",
     entries: [
       // Only debit / account money purchases: credit card ones are already
       // part of the card statement. skipIf marks the mail as processed without
       // adding a row; if onlyIf doesn't match, it goes to review.
       {
-        name: 'MercadoLibre',
-        from: 'mercadolibre.com.ar',
+        name: "MercadoLibre",
+        from: "mercadolibre.com.ar",
         subject: /compraste|tu compra/i,
         skipIf: CREDIT_CARD,
         onlyIf: /d[eé]bito|dinero (?:disponible|en cuenta)|mercado pago/i,
@@ -245,48 +312,51 @@ const CATEGORIES = {
     amount: AMOUNT_ARS,
     status: STATUS_PAID,
   },
-  'Delivery': {
-    emoji: '🍔', color: '#dc2626',
+  Delivery: {
+    emoji: "🍔",
+    color: "#dc2626",
     entries: [
       // Its grocery store shares the sender and the subject: only the body
       // names it, so those orders are rerouted to Supermercado
       {
-        name: 'PedidosYa',
-        from: 'pedidosya.com',
+        name: "PedidosYa",
+        from: "pedidosya.com",
         subject: /pedido|recibo|plus/i,
         reroute: {
           body: /PedidosYa Market/i,
-          name: 'PedidosYa Market',
-          category: 'Supermercado',
+          name: "PedidosYa Market",
+          category: "Supermercado",
         },
       },
-      { name: 'Rappi', from: 'rappi', subject: /pedido|orden|recibo|prime/i },
-      { name: 'Uber Eats', from: 'uber.com', subject: /eats/i },
+      { name: "Rappi", from: "rappi", subject: /pedido|orden|recibo|prime/i },
+      { name: "Uber Eats", from: "uber.com", subject: /eats/i },
     ],
     amount: AMOUNT_ARS,
     status: STATUS_PAID,
   },
   // Also gets the grocery orders rerouted from Delivery
-  'Supermercado': {
-    emoji: '🥑', color: '#dc2626',
+  Supermercado: {
+    emoji: "🥑",
+    color: "#dc2626",
     entries: [
       // Supermarket chains' online orders. Short or common names go by
       // domain, so they don't catch unrelated senders.
-      { name: 'Jumbo', from: 'jumbo.com.ar' },
-      { name: 'Disco', from: 'disco.com.ar' },
-      { name: 'Vea', from: 'vea.com.ar' },
-      { name: 'Coto', from: 'coto.com.ar' },
-      { name: 'Carrefour', from: 'carrefour.com.ar' },
-      { name: 'Día', from: 'supermercadosdia.com.ar' },
-      { name: 'ChangoMâs', from: 'changomas.com.ar' },
-      { name: 'La Anónima', from: 'laanonima.com.ar' },
+      { name: "Jumbo", from: "jumbo.com.ar" },
+      { name: "Disco", from: "disco.com.ar" },
+      { name: "Vea", from: "vea.com.ar" },
+      { name: "Coto", from: "coto.com.ar" },
+      { name: "Carrefour", from: "carrefour.com.ar" },
+      { name: "Día", from: "supermercadosdia.com.ar" },
+      { name: "ChangoMâs", from: "changomas.com.ar" },
+      { name: "La Anónima", from: "laanonima.com.ar" },
     ],
     subject: /pedido|compra|orden|recibo/i,
     amount: AMOUNT_ARS,
     status: STATUS_PAID,
   },
-  'Salud': {
-    emoji: '💊', color: '#16a34a',
+  Salud: {
+    emoji: "💊",
+    color: "#16a34a",
     entries: PREPAGAS,
     subject: /factura|disponible|cuota/i,
     amount: AMOUNT_ARS,
@@ -294,47 +364,57 @@ const CATEGORIES = {
     // Paid by automatic debit: the bill is already paid when it's due
     status: STATUS_PAID,
   },
-  'Mascotas': {
-    emoji: '🐰', color: '#166534',
+  Mascotas: {
+    emoji: "🐰",
+    color: "#166534",
     entries: [],
   },
-  'Gustitos': {
-    emoji: '🍷', color: '#ec4899',
+  Gustitos: {
+    emoji: "🍷",
+    color: "#ec4899",
     entries: [],
   },
-  'Vacaciones': {
-    emoji: '🏖️', color: '#ec4899',
+  Vacaciones: {
+    emoji: "🏖️",
+    color: "#ec4899",
     entries: [],
   },
-  'Educación': {
-    emoji: '🎓', color: '#2563eb',
+  Educación: {
+    emoji: "🎓",
+    color: "#2563eb",
     entries: [],
   },
-  'Transporte': {
-    emoji: '🚗', color: '#7c3aed',
+  Transporte: {
+    emoji: "🚗",
+    color: "#7c3aed",
     entries: [
       {
-        name: 'Uber', from: 'uber.com', subject: /viaje|trip/i,
+        name: "Uber",
+        from: "uber.com",
+        subject: /viaje|trip/i,
         excludeSubject: /eats/i,
       },
-      { name: 'Cabify', from: 'cabify.com', subject: /viaje|recibo|trip/i },
+      { name: "Cabify", from: "cabify.com", subject: /viaje|recibo|trip/i },
     ],
     amount: AMOUNT_ARS,
     usd: AMOUNT_USD,
     status: STATUS_PAID,
   },
-  'Impuestos': {
-    emoji: '👮🏻‍♂️', color: '#2563eb',
+  Impuestos: {
+    emoji: "👮🏻‍♂️",
+    color: "#2563eb",
     entries: [],
   },
-  'Business': {
-    emoji: '💼', color: '#3f3f46',
+  Business: {
+    emoji: "💼",
+    color: "#3f3f46",
     entries: [],
   },
   // No senders of its own: payment confirmations from senders that aren't
   // known ('Otros pagos', in PAYMENTS)
-  'Otros': {
-    emoji: '📦', color: '#71717a',
+  Otros: {
+    emoji: "📦",
+    color: "#71717a",
     entries: [],
   },
 };
@@ -348,25 +428,27 @@ const CATEGORIES = {
 // included.
 const PAYMENTS = {
   entries: [
-    { name: 'Mercado Pago', from: 'mercadopago.com.ar' },
-    { name: 'Cajero24', from: 'cajero24.co' },
+    { name: "Mercado Pago", from: "mercadopago.com.ar" },
+    { name: "Cajero24", from: "cajero24.co" },
     // Bill payment gateway: the bill is already a row, so its confirmation
     // is marked as processed without one (skipIf matches any body).
     {
-      name: 'Pagomiscuentas',
-      from: 'avisos@pagomiscuentas.com',
+      name: "Pagomiscuentas",
+      from: "avisos@pagomiscuentas.com",
       skipIf: /[\s\S]*/,
     },
     // Reads the invoices due that the bank lists: one row per invoice.
     // `items` is global: name, amount, due date.
     {
-      name: 'Brubank',
-      from: 'brubank.com',
+      name: "Brubank",
+      from: "brubank.com",
       subject: /por vencer/i,
       items: new RegExp(
         /([A-ZÁÉÍÓÚÑ][^:.,$]{0,40}?):\s*\$\s*([\d.,]+)\s*/.source
-          + /Vence el (\d{1,2}[-/]\d{1,2}[-/]\d{2,4})/.source, 'g'),
-      category: 'Hogar',
+        + /Vence el (\d{1,2}[-/]\d{1,2}[-/]\d{2,4})/.source,
+        "g",
+      ),
+      category: "Hogar",
       status: STATUS_TO_PAY,
       // Not paid yet, so it can't be in a card statement
       skipIf: null,
@@ -375,45 +457,58 @@ const PAYMENTS = {
     // Emails from a known sender (wallets included) never get here. Named
     // after the payee in the subject or, failing that, the sender's name.
     {
-      name: 'Otros pagos',
+      name: "Otros pagos",
       anySender: true,
       // Gmail can't search with regexes: this narrows the search, and
       // `subject` decides
-      query: 'subject:(pago OR compra OR payment OR comprobante OR recibo)',
+      query: "subject:(pago OR compra OR payment OR comprobante OR recibo)",
       subject: new RegExp([
-        'pago (?:ha sido |fue )?(?:acreditado|aprobado|confirmado|exitoso|'
-          + 'realizado|recibido)',
-        '(?:confirmaci[oó]n|comprobante|recibo) de (?:tu )?(?:pago|compra)',
-        'recibimos tu pago',
-        'compra (?:fue )?(?:aprobada|confirmada|exitosa)',
-        'gracias por tu (?:pago|compra)',
-        'payment (?:confirmation|received|successful|receipt)',
-      ].join('|'), 'i'),
+        "pago (?:ha sido |fue )?(?:acreditado|aprobado|confirmado|exitoso|"
+        + "realizado|recibido)",
+        "(?:confirmaci[oó]n|comprobante|recibo) de (?:tu )?(?:pago|compra)",
+        "recibimos tu pago",
+        "compra (?:fue )?(?:aprobada|confirmada|exitosa)",
+        "gracias por tu (?:pago|compra)",
+        "payment (?:confirmation|received|successful|receipt)",
+      ].join("|"), "i"),
       // NOT_PAID, plus bills and reminders, which come before paying
       excludeSubject: new RegExp([
-        NOT_PAID.source, 'vence', 'vencimiento', 'recordatorio', 'reminder',
-        '\\bdue\\b',
-      ].join('|'), 'i'),
+        NOT_PAID.source,
+        "vence",
+        "vencimiento",
+        "recordatorio",
+        "reminder",
+        "\\bdue\\b",
+      ].join("|"), "i"),
       payee:
         /(?:acreditado|aprobado|realizado|pago|compra) (?:a|en)\s+(.+?)\.?$/i,
-      category: 'Otros',
+      category: "Otros",
     },
   ],
   subject: /pago|pagaste|compraste|transferiste|transferencia|enviaste/i,
   // NOT_PAID, plus purchases already handled by their own entry in Compras
-  excludeSubject: new RegExp(`${NOT_PAID.source}|mercado ?libre`, 'i'),
+  excludeSubject: new RegExp(`${NOT_PAID.source}|mercado ?libre`, "i"),
   // On the subject; the capture group is who was paid. The amount can come
   // before the name.
-  payee: new RegExp('(?:' + [
-    'aprobado en', 'pagaste(?: tu factura de| a)?', 'compraste a',
-    'pago (?:a|de|en)', 'transferiste a', 'transferencia a',
-    'enviaste dinero a',
-  ].join('|') + ')(?:\\s+\\$\\s*[\\d.,]+\\s+a)?\\s+(.+)$', 'i'),
+  payee: new RegExp("(?:" + [
+    "aprobado en",
+    "pagaste(?: tu factura de| a)?",
+    "compraste a",
+    "pago (?:a|de|en)",
+    "transferiste a",
+    "transferencia a",
+    "enviaste dinero a",
+  ].join("|") + ")(?:\\s+\\$\\s*[\\d.,]+\\s+a)?\\s+(.+)$", "i"),
   amount: amountAfter([
-    'pagaste', 'transferiste', 'enviaste', 'pago de', 'total', 'importe',
-    'monto',
-  ].join('|')),
+    "pagaste",
+    "transferiste",
+    "enviaste",
+    "pago de",
+    "total",
+    "importe",
+    "monto",
+  ].join("|")),
   skipIf: CREDIT_CARD,
-  category: 'Compras',
+  category: "Compras",
   status: STATUS_PAID,
 };

@@ -19,14 +19,14 @@ function install() {
   labelId();
 
   ScriptApp.getProjectTriggers()
-    .filter((trigger) => trigger.getHandlerFunction() === 'run')
+    .filter((trigger) => trigger.getHandlerFunction() === "run")
     .forEach((trigger) => ScriptApp.deleteTrigger(trigger));
-  ScriptApp.newTrigger('run').timeBased().everyHours(RUN_EVERY_HOURS).create();
+  ScriptApp.newTrigger("run").timeBased().everyHours(RUN_EVERY_HOURS).create();
 }
 
 function openSpreadsheet() {
-  const fileId = PropertiesService.getScriptProperties().getProperty('FILE_ID');
-  if (!fileId) throw new Error('Missing FILE_ID in Script Properties.');
+  const fileId = PropertiesService.getScriptProperties().getProperty("FILE_ID");
+  if (!fileId) throw new Error("Missing FILE_ID in Script Properties.");
   return SpreadsheetApp.openById(fileId);
 }
 
@@ -74,7 +74,7 @@ function run() {
 
     if (!finished) {
       console.warn(`Time budget reached after ${handled.length} emails: `
-        + 'run() again to continue.');
+        + "run() again to continue.");
     }
   } finally {
     lock.releaseLock();
@@ -87,8 +87,8 @@ function run() {
 function dryRun() {
   const since = Math.floor(Date.now() / 1000) - DRY_RUN_HOURS * 3600;
   const formatDate = (date) =>
-    Utilities.formatDate(date, Session.getScriptTimeZone(), 'dd/MM/yyyy');
-  const indent = '\n         ';
+    Utilities.formatDate(date, Session.getScriptTimeZone(), "dd/MM/yyyy");
+  const indent = "\n         ";
   let count = 0;
   loadSettings();
 
@@ -100,9 +100,11 @@ function dryRun() {
       // The cleaned body is what the patterns run against, and it often
       // differs from how the email looks.
       const body = JSON.stringify(
-        cleanBody(message).slice(0, DRY_RUN_BODY_LENGTH));
+        cleanBody(message).slice(0, DRY_RUN_BODY_LENGTH),
+      );
       console.log(
-        `REVIEW   ${email}${indent}${result.review}${indent}body: ${body}`);
+        `REVIEW   ${email}${indent}${result.review}${indent}body: ${body}`,
+      );
     } else if (!result.rows.length) {
       console.log(`SKIP     ${email}\n         ${result.skip}`);
     } else {
@@ -111,8 +113,8 @@ function dryRun() {
         if (row.usd) details.push(`USD ${row.usd}`);
         if (row.due) details.push(`vence ${formatDate(row.due)}`);
         details.push(row.status);
-        const prefix = index ? '         ' : `OK       ${email}\n         `;
-        console.log(`${prefix}${details.join(' | ')}`);
+        const prefix = index ? "         " : `OK       ${email}\n         `;
+        console.log(`${prefix}${details.join(" | ")}`);
       });
     }
   });
@@ -202,12 +204,12 @@ function sources() {
   const groups = Object.keys(CATEGORIES).map((category) => (
     { ...CATEGORIES[category], category, group: category }));
   // Payments last: a wallet can also send card statements
-  groups.push({ ...PAYMENTS, payment: true, group: 'PAYMENTS' });
+  groups.push({ ...PAYMENTS, payment: true, group: "PAYMENTS" });
 
   const result = [];
   groups.forEach(({ entries, category, group, ...defaults }) => {
     entries.forEach((entry) => {
-      const overrides = typeof entry === 'string' ? { name: entry } : entry;
+      const overrides = typeof entry === "string" ? { name: entry } : entry;
       // Only a payment entry can pick its own category (where its payments go
       // when the payee isn't known)
       const source = { ...defaults, from: overrides.name, ...overrides };
@@ -222,15 +224,15 @@ function sources() {
       if (source.reroute && !CATEGORIES[source.reroute.category]) {
         fail(`unknown reroute category "${source.reroute.category}"`);
       }
-      if (!source.subject) fail('missing subject pattern');
+      if (!source.subject) fail("missing subject pattern");
       if (!source.amount && !source.usd && !source.items) {
-        fail('missing amount pattern');
+        fail("missing amount pattern");
       }
       if (source.items && !source.items.global) {
-        fail('items pattern needs the g flag');
+        fail("items pattern needs the g flag");
       }
-      if (!source.status) fail('missing status');
-      if (source.anySender && !source.query) fail('missing query');
+      if (!source.status) fail("missing status");
+      if (source.anySender && !source.query) fail("missing query");
       result.push(source);
     });
   });

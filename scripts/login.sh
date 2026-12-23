@@ -13,7 +13,10 @@ cd "$(dirname "$0")/.."
   echo "✖ .env is missing: copy .env.example and fill it" >&2
   exit 1
 }
-set -a; source .env; set +a
+set -a
+# shellcheck source=../.env.example
+source .env
+set +a
 
 clasp() { command clasp --user gmail-expenses "$@"; }
 : "${CLASP_ACCOUNT:?✖ CLASP_ACCOUNT is empty in .env}"
@@ -38,7 +41,7 @@ if [ "$current" != "$CLASP_ACCOUNT" ]; then
 fi
 
 # The Firebase CLI keeps several accounts; deploy.sh picks this one
-firebase login:list 2>/dev/null | grep -qF "$CLASP_ACCOUNT" || {
+grep -qF "$CLASP_ACCOUNT" < <(firebase login:list 2>/dev/null) || {
   echo "Signing the Firebase CLI in as $CLASP_ACCOUNT"
   firebase login:add "$CLASP_ACCOUNT" || firebase login
 }

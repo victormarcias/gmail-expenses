@@ -1,9 +1,9 @@
 // Gmail Expenses: email parsing and USD conversion.
 // author: @victormarcias
 
-const DOLARAPI_URL = 'https://dolarapi.com/v1/dolares/';
-const RATE_HISTORY_URL =
-  'https://api.argentinadatos.com/v1/cotizaciones/dolares/';
+const DOLARAPI_URL = "https://dolarapi.com/v1/dolares/";
+const RATE_HISTORY_URL
+  = "https://api.argentinadatos.com/v1/cotizaciones/dolares/";
 
 // Returns { review: reason } when the mail can't be read, or { rows } (empty
 // when it should be marked as processed without a row). A mail with both a
@@ -17,13 +17,13 @@ function parseMessage(source, message) {
   }
 
   if (isAdjustedReceipt(source, message)) {
-    return { rows: [], skip: 'adjusted receipt of an earlier receipt' };
+    return { rows: [], skip: "adjusted receipt of an earlier receipt" };
   }
   if (source.skipIf && source.skipIf.test(body)) {
-    return { rows: [], skip: 'skipIf matched' };
+    return { rows: [], skip: "skipIf matched" };
   }
   if (source.onlyIf && !source.onlyIf.test(body)) {
-    return { review: 'onlyIf did not match' };
+    return { review: "onlyIf did not match" };
   }
 
   // An email listing several bills: one row per bill, named and categorized
@@ -40,9 +40,9 @@ function parseMessage(source, message) {
         status: source.status,
         ars: Math.trunc(ars),
         usd: null,
-        note: '',
+        note: "",
       }));
-    return rows.length ? { rows } : { review: 'no item found' };
+    return rows.length ? { rows } : { review: "no item found" };
   }
 
   const amountOf = (regex) =>
@@ -50,7 +50,7 @@ function parseMessage(source, message) {
   // Amounts are saved without cents. USD is converted before dropping them.
   const ars = Math.trunc(amountOf(source.amount));
   const usd = amountOf(source.usd);
-  if (!ars && !usd) return { review: 'no amount found' };
+  if (!ars && !usd) return { review: "no amount found" };
 
   const base = {
     date: message.getDate(),
@@ -81,13 +81,13 @@ function parseMessage(source, message) {
   }
   const rows = [];
 
-  if (ars) rows.push({ ...base, ars, usd: null, note: '' });
+  if (ars) rows.push({ ...base, ars, usd: null, note: "" });
 
   // USD goes as is in its own column, and converted into the category
   if (usd) {
     const fx = usdRate();
     let note = `USD ${usd} × ${fx.rate} (dólar ${USD_RATE} ${fx.date})`;
-    if (fx.stale) note += '\nDolarApi no respondió: cotización anterior.';
+    if (fx.stale) note += "\nDolarApi no respondió: cotización anterior.";
     const ars = Math.trunc(usd * fx.rate);
     rows.push({ ...base, ars, usd: Math.trunc(usd), note });
   }
@@ -98,8 +98,8 @@ function parseMessage(source, message) {
 // The From display name, or the address
 function senderName(message) {
   const from = message.getFrom();
-  const name = from.replace(/<[^>]*>/, '').replace(/"/g, '').trim();
-  return name || from.replace(/[<>]/g, '').trim();
+  const name = from.replace(/<[^>]*>/, "").replace(/"/g, "").trim();
+  return name || from.replace(/[<>]/g, "").trim();
 }
 
 // An email that comes within settings.adjustedReceiptMinutes after an earlier
@@ -135,8 +135,8 @@ function categoryOf(text) {
 
 // Whether `name` appears in `text`, ignoring case, accents and spaces
 function sameName(text, name) {
-  const normalize = (value) => String(value).normalize('NFD')
-    .replace(/[\u0300-\u036f\s]/g, '').toLowerCase();
+  const normalize = (value) => String(value).normalize("NFD")
+    .replace(/[\u0300-\u036f\s]/g, "").toLowerCase();
   return Boolean(normalize(name)) && normalize(text).includes(normalize(name));
 }
 
@@ -145,7 +145,7 @@ function sameName(text, name) {
 // ends up on one line, single-spaced).
 function cleanBody(message) {
   return message.getPlainBody()
-    .replace(/[*_]/g, '').replace(/\s+/g, ' ').trim();
+    .replace(/[*_]/g, "").replace(/\s+/g, " ").trim();
 }
 
 function firstMatch(regex, text) {
@@ -159,17 +159,32 @@ function firstMatch(regex, text) {
 // group, which only has 3 digits, are set apart.
 function parseAmount(text) {
   if (!text) return null;
-  const [, integer, decimals] = text.replace(/[.,]+$/, '')
-    .replace(/(\.\d{3})(\d{2})$/, '$1,$2')
+  const [, integer, decimals] = text.replace(/[.,]+$/, "")
+    .replace(/(\.\d{3})(\d{2})$/, "$1,$2")
     .match(/^(.*?)(?:[.,](\d{1,2}))?$/);
-  const amount = Number(`${integer.replace(/\D/g, '') || 0}.${decimals || 0}`);
+  const amount = Number(`${integer.replace(/\D/g, "") || 0}.${decimals || 0}`);
   return amount || null;
 }
 
 // Spanish and English month abbreviations, for dates like "11 Nov 26"
 const MONTHS = {
-  ene: 1, jan: 1, feb: 2, mar: 3, abr: 4, apr: 4, may: 5, jun: 6, jul: 7,
-  ago: 8, aug: 8, sep: 9, set: 9, oct: 10, nov: 11, dic: 12, dec: 12,
+  ene: 1,
+  jan: 1,
+  feb: 2,
+  mar: 3,
+  abr: 4,
+  apr: 4,
+  may: 5,
+  jun: 6,
+  jul: 7,
+  ago: 8,
+  aug: 8,
+  sep: 9,
+  set: 9,
+  oct: 10,
+  nov: 11,
+  dic: 12,
+  dec: 12,
 };
 
 // dd/mm/yy, dd/mm/yyyy (or with dashes), "11 Nov 26" / "11 noviembre 2026", or
@@ -178,14 +193,16 @@ const MONTHS = {
 function parseDate(text, sent) {
   if (!text) return null;
   const named = text.match(
-    /^(\d{1,2})\s+(?:de\s+)?([a-z]{3})[a-z]*\.?(?:\s+(?:de\s+)?(\d{2,4}))?$/i);
+    /^(\d{1,2})\s+(?:de\s+)?([a-z]{3})[a-z]*\.?(?:\s+(?:de\s+)?(\d{2,4}))?$/i,
+  );
   const [day, month, year] = named
     ? [
-      Number(named[1]),
-      MONTHS[named[2].toLowerCase()],
-      named[3] ? Number(named[3]) : yearAfter(sent,
-        MONTHS[named[2].toLowerCase()]),
-    ]
+        Number(named[1]),
+        MONTHS[named[2].toLowerCase()],
+        named[3]
+          ? Number(named[3])
+          : yearAfter(sent, MONTHS[named[2].toLowerCase()]),
+      ]
     : text.split(/[/-]/).map(Number);
   if (!month) return null;
   return new Date(year < 100 ? 2000 + year : year, month - 1, day);
@@ -199,7 +216,7 @@ function yearAfter(sent, month) {
 // The USD_RATE dollar (selling price) of day 1 of `month` ("yyyy-MM"), or null
 // when there is none yet
 function firstDayRate(month) {
-  const url = `${RATE_HISTORY_URL}${USD_RATE}/${month.replace('-', '/')}/01`;
+  const url = `${RATE_HISTORY_URL}${USD_RATE}/${month.replace("-", "/")}/01`;
   try {
     const response = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
     if (response.getResponseCode() === 200) {
@@ -222,8 +239,9 @@ function usdRate() {
   const lastKey = `LAST_FX_${USD_RATE}`;
 
   try {
-    const response = UrlFetchApp.fetch(DOLARAPI_URL + USD_RATE,
-      { muteHttpExceptions: true });
+    const response = UrlFetchApp.fetch(DOLARAPI_URL + USD_RATE, {
+      muteHttpExceptions: true,
+    });
     if (response.getResponseCode() === 200) {
       const data = JSON.parse(response.getContentText());
       if (data.venta > 0) {

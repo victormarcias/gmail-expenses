@@ -2,9 +2,9 @@
 // `expenses` collection. The sheet is an export of it.
 // author: @victormarcias
 
-const EXPENSES = 'expenses';
+const EXPENSES = "expenses";
 
-const CATEGORY_COLOR_DEFAULT = '#52525b';
+const CATEGORY_COLOR_DEFAULT = "#52525b";
 
 // A row as the document `id` of the month `month`
 function expenseDocument(id, month, row) {
@@ -19,7 +19,7 @@ function expenseDocument(id, month, row) {
       usd: row.usd || null,
       due: row.due || null,
       status: row.status,
-      note: row.note || '',
+      note: row.note || "",
       deleted: false,
       updatedAt: new Date(),
     },
@@ -74,8 +74,11 @@ function settlePayments(payments, documents) {
       || matches[0];
 
     if (bill) {
-      Object.assign(bill.data,
-        { status: STATUS_PAID, paidBy: id, updatedAt: new Date() });
+      Object.assign(bill.data, {
+        status: STATUS_PAID,
+        paidBy: id,
+        updatedAt: new Date(),
+      });
       if (!documents.includes(bill)) documents.push(bill);
     } else if (!row.settlesOnly) {
       documents.push(expenseDocument(id, month, row));
@@ -99,10 +102,12 @@ function totalOf(row) {
 
 // The month `month` ("yyyy-MM") and the ones before and after it
 function nearMonths(month) {
-  const [year, number] = month.split('-').map(Number);
+  const [year, number] = month.split("-").map(Number);
   return [-1, 0, 1].map((offset) => Utilities.formatDate(
-    new Date(year, number - 1 + offset, 15), Session.getScriptTimeZone(),
-    'yyyy-MM'));
+    new Date(year, number - 1 + offset, 15),
+    Session.getScriptTimeZone(),
+    "yyyy-MM",
+  ));
 }
 
 // Drops the rows with a due date whose sender, due date and total match a row
@@ -131,14 +136,13 @@ function withoutDuplicates(month, entries) {
 // date or total
 function duplicateKey(detail, due, amount) {
   if (!due || !amount) return null;
-  const day = Utilities.formatDate(due, Session.getScriptTimeZone(),
-    'yyyy-MM-dd');
+  const day = Utilities.formatDate(due, Session.getScriptTimeZone(), "yyyy-MM-dd");
   return `${detail}|${day}|${Number(amount).toFixed(2)}`;
 }
 
 // The rows of a month that aren't deleted
 function monthExpenses(month) {
-  return findDocuments(EXPENSES, 'month', 'EQUAL', month)
+  return findDocuments(EXPENSES, "month", "EQUAL", month)
     .filter((row) => !row.deleted);
 }
 
@@ -146,27 +150,25 @@ function monthExpenses(month) {
 // and button color, in the order of CATEGORIES
 function saveConfig() {
   const categories = amountHeaders().map((name) => {
-    const { emoji = name.charAt(0), color = CATEGORY_COLOR_DEFAULT } =
-      CATEGORIES[name];
+    const { emoji = name.charAt(0), color = CATEGORY_COLOR_DEFAULT }
+      = CATEGORIES[name];
     return { name, emoji, color };
   });
-  saveDocuments([{ path: 'meta/config', data: { categories, settings } }]);
+  saveDocuments([{ path: "meta/config", data: { categories, settings } }]);
 }
 
 // Keeps in meta/rates the dollar of day 1 of the last RATE_HISTORY_MONTHS
 // months, as `{ type, months }`. Only the missing ones are fetched, unless
 // USD_RATE changed.
 function saveMonthRates(now = new Date()) {
-  const saved = getDocument('meta/rates');
+  const saved = getDocument("meta/rates");
   const months = { ...(saved?.type === USD_RATE ? saved.months : {}) };
-  const current = Utilities.formatDate(now, Session.getScriptTimeZone(),
-    'yyyy-MM');
-  const [year, number] = current.split('-').map(Number);
+  const current = Utilities.formatDate(now, Session.getScriptTimeZone(), "yyyy-MM");
+  const [year, number] = current.split("-").map(Number);
 
   let added = false;
   for (let back = 0; back < RATE_HISTORY_MONTHS; back++) {
-    const month = Utilities.formatDate(new Date(year, number - 1 - back, 15),
-      Session.getScriptTimeZone(), 'yyyy-MM');
+    const month = Utilities.formatDate(new Date(year, number - 1 - back, 15), Session.getScriptTimeZone(), "yyyy-MM");
     if (months[month]) continue;
     const rate = firstDayRate(month);
     if (!rate) continue;
@@ -175,12 +177,13 @@ function saveMonthRates(now = new Date()) {
   }
   if (added) {
     saveDocuments(
-      [{ path: 'meta/rates', data: { type: USD_RATE, months } }]);
+      [{ path: "meta/rates", data: { type: USD_RATE, months } }],
+    );
   }
 }
 
 // Applies the settings changed in the app, kept in meta/settings: the app
 // writes that document, and the script only reads it
 function loadSettings() {
-  Object.assign(settings, getDocument('meta/settings'));
+  Object.assign(settings, getDocument("meta/settings"));
 }

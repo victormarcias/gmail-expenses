@@ -11,6 +11,11 @@ Las versiones son `<años desde 2026>.<mes>.<parche>`: 0.11.0 es noviembre de
 
 ## [Unreleased]
 
+### Seguridad
+
+- **Carga manual:** el HTML que se escribe en la página pasa por
+  DOMPurify.
+
 ### Agregado
 
 - **Pagos:** las confirmaciones de pago de Cajero24.
