@@ -7,37 +7,38 @@ cripto / blue, local senders. Only the email body is read, never attachments.
 
 ## Files
 
-| File | What it holds |
-|---|---|
-| `source/Main.gs` | `install()` (trigger), `run()`, `dryRun()`, `scanMessages()`, `sources()` |
-| `source/Config.gs` | Hand-edited settings: `RUN_EVERY_HOURS`, `DRY_RUN_*`, `USD_RATE`, `RATE_HISTORY_MONTHS`, `LABEL` |
-| `source/Categories.gs` | Hand-edited senders, `CATEGORIES` (sheet column, app emoji and color; their order is the sheet's and the app's), `PAYMENTS`, generic patterns |
-| `source/Parse.gs` | `parseMessage()`, amount/date parsing, dollar rates |
-| `source/Sheet.gs` | Export: rewrites the changed months' tabs, with `TOTAL` |
-| `source/Store.gs` | Expense documents, bill duplicates, `meta/config` |
-| `source/Firestore.gs` | Firestore REST calls with the script's OAuth token |
-| `source/Gmail.gs` | Gmail search and per-message labeling (advanced Gmail service) |
-| `public/` | PWA on Firebase Hosting, on the Firestore SDK: Agregar, Mes, Ajustes |
-| `firebase.json`, `firestore.rules.example` | Hosting and rules (real rules git-ignored) |
-| `tests/` | Tests (Vitest), one `<module>.test.js` per `source/` module, with invented emails; `gas.js` holds the shared fakes |
-| `scripts/setup.sh` | Guided install: clasp, project, push, then opens each browser step |
-| `deploy.sh` | `scripts/login.sh`, `clasp push`, then Firebase hosting and rules, then the links; `--open` opens the project |
-| `scripts/links.sh` | Prints every link of the project |
-| `tests/run-tests.sh` | Syntax check of every script, then Vitest; all offline |
-| `tests/mutation.sh` | Mutation testing (Stryker, `tests/stryker.config.json`) on a `.js` copy of `source/` |
-| `tests/hooks/pre-commit` | Runs the test linter and the tests on the staged content, and retakes the app screenshots when `public/` is staged (`core.hooksPath`) |
-| `tests/eslint.config.mjs` | Test linter (`@vitest/eslint-plugin`), on `tests/` only |
-| `.github/workflows/tests.yml` | Test linter and tests on every push to `develop` and pull request |
-| `.github/workflows/mutation.yml` | Mutation testing on every pull request |
-| `.github/workflows/demo.yml` | Publishes the demo to GitHub Pages on a push to `develop` that changes it |
-| `preview.sh` | `firebase serve` of `public/` on `localhost:8080` |
-| `scripts/login.sh` | Signs clasp and Firebase in as `CLASP_ACCOUNT` from `.env` (git-ignored; template `.env.example`) |
-| `source/appsscript.json` | Time zone (Buenos Aires), Gmail advanced service, OAuth scopes, V8 |
-| `demo/` | The app on a stub of Firebase, built by `build.mjs` for GitHub Pages and the screenshots |
-| `docs/` | README images: logo, architecture diagram and screenshots |
-| `assets/` | Square favicon (`favicon.png`), source of `public/icons/` |
-| `.claude/skills/app-screenshots/` | `/app-screenshots`: retakes `docs/app-*.png` with demo data and rebuilds `public/icons/` |
-| `CHANGELOG.md` | Keep a Changelog, Unreleased promoted monthly (`.es.md` mirrors it) |
+| File                                       | What it holds                                                                                                                                     |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `source/Main.gs`                           | `install()` (trigger), `run()`, `dryRun()`, `scanMessages()`, `sources()`                                                                         |
+| `source/Config.gs`                         | Hand-edited settings: `RUN_EVERY_HOURS`, `DRY_RUN_*`, `USD_RATE`, `RATE_HISTORY_MONTHS`, `LABEL`                                                  |
+| `source/Categories.gs`                     | Hand-edited senders, `CATEGORIES` (sheet column, app emoji and color; their order is the sheet's and the app's), `PAYMENTS`, generic patterns     |
+| `source/Parse.gs`                          | `parseMessage()`, amount/date parsing, dollar rates                                                                                               |
+| `source/Sheet.gs`                          | Export: rewrites the changed months' tabs, with `TOTAL`                                                                                           |
+| `source/Store.gs`                          | Expense documents, bill duplicates, `meta/config`                                                                                                 |
+| `source/Firestore.gs`                      | Firestore REST calls with the script's OAuth token                                                                                                |
+| `source/Gmail.gs`                          | Gmail search and per-message labeling (advanced Gmail service)                                                                                    |
+| `public/`                                  | PWA on Firebase Hosting, on the Firestore SDK: Agregar, Mes, Ajustes                                                                              |
+| `firebase.json`, `firestore.rules.example` | Hosting and rules (real rules git-ignored)                                                                                                        |
+| `tests/`                                   | Tests (Vitest), one `<module>.test.js` per `source/` module, with invented emails; `gas.js` holds the shared fakes                                |
+| `scripts/setup.sh`                         | Guided install: clasp, project, push, then opens each browser step                                                                                |
+| `deploy.sh`                                | `scripts/login.sh`, `clasp push`, then Firebase hosting and rules, then the links; `--open` opens the project                                     |
+| `scripts/links.sh`                         | Prints every link of the project                                                                                                                  |
+| `tests/run-tests.sh`                       | Syntax check of every script, then Vitest; all offline                                                                                            |
+| `tests/mutation.sh`                        | Mutation testing (Stryker, `tests/stryker.config.json`) on a `.js` copy of `source/`                                                              |
+| `tests/hooks/pre-commit`                   | Runs the linter, the test linter and the tests on the staged content, and retakes the app screenshots when `public/` is staged (`core.hooksPath`) |
+| `tests/hooks/pre-push`                     | Mutation testing of the outgoing commits that change `source/`, `tests/` or the packages                                                          |
+| `tests/eslint.config.mjs`                  | Test linter (`@vitest/eslint-plugin`), on `tests/` only                                                                                           |
+| `.github/workflows/tests.yml`              | Test linter and tests on every push to `develop` and pull request                                                                                 |
+| `.github/workflows/mutation.yml`           | Mutation testing on every pull request                                                                                                            |
+| `.github/workflows/demo.yml`               | Publishes the demo to GitHub Pages on a push to `develop` that changes it                                                                         |
+| `preview.sh`                               | `firebase serve` of `public/` on `localhost:8080`                                                                                                 |
+| `scripts/login.sh`                         | Signs clasp and Firebase in as `CLASP_ACCOUNT` from `.env` (git-ignored; template `.env.example`)                                                 |
+| `source/appsscript.json`                   | Time zone (Buenos Aires), Gmail advanced service, OAuth scopes, V8                                                                                |
+| `demo/`                                    | The app on a stub of Firebase, built by `build.mjs` for GitHub Pages and the screenshots                                                          |
+| `docs/`                                    | README images: logo, architecture diagram and screenshots                                                                                         |
+| `assets/`                                  | Square favicon (`favicon.png`), source of `public/icons/`                                                                                         |
+| `.claude/skills/app-screenshots/`          | `/app-screenshots`: retakes `docs/app-*.png` with demo data and rebuilds `public/icons/`                                                          |
+| `CHANGELOG.md`                             | Keep a Changelog, Unreleased promoted monthly (`.es.md` mirrors it)                                                                               |
 
 ## How it works
 
@@ -138,7 +139,7 @@ cripto / blue, local senders. Only the email body is read, never attachments.
   change only after the user approves that exact change.
 - Commands, all offline: `npm test` (syntax check and tests),
   `npm run lint:tests`, `npm run test:cov` and `npm run test:mutation`.
-  `npm install` gets the tools and sets the pre-commit hook.
+  `npm install` gets the tools and sets the Git hooks.
 - Mutation covers `Parse.gs` and `Main.gs` and fails below
   `thresholds.break`. `Categories.gs` (mostly data) stays out: logic that
   grows there moves to its own module, inside the mutation scope.

@@ -1,15 +1,17 @@
 #!/bin/sh
-# Blocks the commit when the test linter or the tests fail on the staged
-# content. When public/ is staged, it also retakes the app screenshots from
-# that content and adds them to the commit.
+# Blocks the commit when the linter, the test linter or the tests fail on the
+# staged content. When public/ is staged, it also retakes the app screenshots
+# from that content and adds them to the commit.
 
 # GUI Git clients start with a short PATH
-PATH="/usr/local/bin:/opt/homebrew/bin:$PATH"
+PATH="/usr/local/bin:/opt/homebrew/bin:$HOME/.local/bin:$PATH"
 cd "$(git rev-parse --show-toplevel)" || exit 1
 
 root=$PWD
 staged=$(mktemp -d) || exit 1
-trap 'rm -rf "$staged"' EXIT
+list=$(mktemp) || exit 1
+trap 'rm -rf "$staged" "$list"' EXIT
+git diff --cached -z --name-only --diff-filter=ACMR >"$list" || exit 1
 app=$(git diff --cached --name-only -- public)
 git checkout-index -a --prefix="$staged/" || exit 1
 for deps in node_modules .venv; do
@@ -17,8 +19,17 @@ for deps in node_modules .venv; do
 done
 (
   # Git commands run by the tests must not reach this repo
-  unset $(git rev-parse --local-env-vars)
+  for var in $(git rev-parse --local-env-vars); do
+    unset "$var"
+  done
   cd "$staged" || exit 1
+  if [ -s "$list" ]; then
+    command -v lint >/dev/null || {
+      echo "The lint command is missing: link it (see the linter skill)."
+      exit 1
+    }
+    xargs -0 lint --check <"$list" || exit 1
+  fi
   npm run lint:tests && npm test || exit 1
   [ -z "$app" ] || sh .claude/skills/app-screenshots/shoot.sh
 ) || exit 1

@@ -1,0 +1,43 @@
+#!/bin/sh
+# Blocks the push when the outgoing commits change code or tests and the
+# mutation score falls below the floor.
+
+# GUI Git clients start with a short PATH
+PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:$PATH"
+remote=$1
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+root=$PWD
+work=$(mktemp -d) || exit 1
+trap 'rm -rf "$work"' EXIT
+
+# Runs the mutation testing of one outgoing commit, on a copy of its files
+check() (
+  commit=$1
+  copy=$work/$commit
+  [ -d "$copy" ] && exit 0
+  git log --format= --name-only "$commit" --not --remotes="$remote" \
+    >"$work/list" || exit 1
+  grep -qE '^(source|tests)/|^package(-lock)?\.json$' "$work/list" || exit 0
+
+  export GIT_INDEX_FILE="$work/index"
+  git read-tree "$commit" || exit 1
+  git checkout-index -a --prefix="$copy/" || exit 1
+  for deps in node_modules .venv; do
+    [ -d "$root/$deps" ] && ln -s "$root/$deps" "$copy/$deps"
+  done
+  # Git commands run by the tests must not reach this repo
+  for var in $(git rev-parse --local-env-vars); do
+    unset "$var"
+  done
+  cd "$copy" || exit 1
+  npm run test:mutation && exit 0
+  echo "Push blocked: the mutation testing fails." >&2
+  exit 1
+)
+
+while read -r _ commit _; do
+  case $commit in
+    *[!0]*) check "$(git rev-parse "$commit^{commit}")" </dev/null || exit 1 ;;
+  esac
+done
