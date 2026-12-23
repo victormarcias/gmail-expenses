@@ -31,3 +31,6 @@ scripts/.setup-done
 
 # Built demo
 demo/dist/
+
+# Python packages of the screenshot skill, so Pyright resolves them
+.venv/
