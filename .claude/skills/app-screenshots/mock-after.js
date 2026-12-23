@@ -1,5 +1,5 @@
-/* global $, go, choose -- from public/app.js */
-// Loaded after app.js: opens the screen named in ?screen= and fills the
+/* global $, go, choose -- from the app's scripts */
+// Loaded after them: opens the screen named in ?screen= and fills the
 // Agregar form with a demo expense.
 "use strict";
 

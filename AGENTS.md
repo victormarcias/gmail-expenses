@@ -17,7 +17,7 @@ cripto / blue, local senders. Only the email body is read, never attachments.
 | `source/Store.js`                          | Expense documents, bill duplicates, `meta/config`                                                                                                 |
 | `source/Firestore.js`                      | Firestore REST calls with the script's OAuth token                                                                                                |
 | `source/Gmail.js`                          | Gmail search and per-message labeling (advanced Gmail service)                                                                                    |
-| `public/`                                  | PWA on Firebase Hosting, on the Firestore SDK: Agregar, Mes, Ajustes                                                                              |
+| `public/`                                  | PWA on Firebase Hosting, on the Firestore SDK: Agregar, Mes, Ajustes; one script per screen                                                       |
 | `firebase.json`, `firestore.rules.example` | Hosting and rules (real rules git-ignored)                                                                                                        |
 | `tests/`                                   | Tests (Vitest), one `<module>.test.js` per `source/` module, with invented emails; `gas.js` holds the shared fakes                                |
 | `scripts/setup.sh`                         | Guided install: clasp, project, push, then opens each browser step                                                                                |

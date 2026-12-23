@@ -1,7 +1,7 @@
 /* global DEMO_CATEGORIES -- from the built categories.js */
-// A stubbed Firebase kept in memory, loaded before app.js: nothing leaves the
-// page, and a reload starts over. The data is invented, and its rows fall in
-// the current and the previous month.
+// A stubbed Firebase kept in memory, loaded before the app's scripts:
+// nothing leaves the page, and a reload starts over. The data is invented,
+// and its rows fall in the current and the previous month.
 "use strict";
 
 const DEMO_NOW = new Date();
