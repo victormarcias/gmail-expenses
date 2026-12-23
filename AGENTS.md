@@ -24,9 +24,8 @@ cripto / blue, local senders. Only the email body is read, never attachments.
 | `deploy.sh`                                | `scripts/login.sh`, `clasp push`, then Firebase hosting and rules, then the links; `--open` opens the project                                     |
 | `scripts/links.sh`                         | Prints every link of the project                                                                                                                  |
 | `tests/run-tests.sh`                       | Syntax check of every script, then Vitest; all offline                                                                                            |
-| `tests/mutation.sh`                        | Mutation testing (Stryker, `tests/stryker.config.json`) on a `.js` copy of `source/`                                                              |
+| `tests/mutation.sh`                        | Mutation testing (Stryker, `tests/stryker.config.json`) on a copy of `source/`                                                                    |
 | `tests/hooks/pre-commit`                   | Runs the linter, the test linter and the tests on the staged content, and retakes the app screenshots when `public/` is staged (`core.hooksPath`) |
-| `tests/hooks/pre-push`                     | Mutation testing of the outgoing commits that change `source/`, `tests/` or the packages                                                          |
 | `tests/eslint.config.mjs`                  | Test linter (`@vitest/eslint-plugin`), on `tests/` only                                                                                           |
 | `.github/workflows/tests.yml`              | Test linter and tests on every push to `develop` and pull request                                                                                 |
 | `.github/workflows/mutation.yml`           | Mutation testing on every pull request                                                                                                            |
@@ -139,7 +138,7 @@ cripto / blue, local senders. Only the email body is read, never attachments.
   change only after the user approves that exact change.
 - Commands, all offline: `npm test` (syntax check and tests),
   `npm run lint:tests`, `npm run test:cov` and `npm run test:mutation`.
-  `npm install` gets the tools and sets the Git hooks.
+  `npm install` gets the tools and sets the pre-commit hook.
 - Mutation covers `Parse.js` and `Main.js` and fails below
   `thresholds.break`. `Categories.js` (mostly data) stays out: logic that
   grows there moves to its own module, inside the mutation scope.
