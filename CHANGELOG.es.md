@@ -53,7 +53,7 @@ Las versiones son `<años desde 2026>.<mes>.<parche>`: 0.11.0 es noviembre de
 - **Tests:** `./tests/run-tests.sh` chequea la sintaxis de cada script y corre
   los tests del parser y de las categorías. Un hook de pre-commit y un
   workflow de GitHub Actions los corren con un linter de tests, y mutation
-  testing chequea cada pull request.
+  testing chequea cada push que cambia código o tests y cada pull request.
 - **Capturas:** un commit que toca `web/` vuelve a sacar las capturas de la
   app.
 - **README:** una sección Arquitectura con un diagrama de los módulos.

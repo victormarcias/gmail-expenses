@@ -46,7 +46,7 @@ and 1.1.0 is January 2027. An extra release within a month bumps the patch.
 - **Tests:** `./tests/run-tests.sh` checks the syntax of every script and runs
   the parser and category tests. A pre-commit hook and a GitHub Actions
   workflow run them with a test linter, and mutation testing checks every
-  pull request.
+  push that changes code or tests and every pull request.
 - **Screenshots:** a commit that touches `web/` retakes the app screenshots.
 - **README:** an Architecture section with a diagram of the modules.
 - **Manual entry:** an expense shows as added at once and is sent in the

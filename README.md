@@ -226,8 +226,9 @@ Only IDs go in Script Properties.
 and category tests, with invented emails. Run `npm install` once first: it
 also sets a pre-commit hook that runs them, as does GitHub Actions on every
 push to `develop` and every pull request. `npm run test:mutation` runs
-mutation testing, which every pull request also gets. A commit that touches
-`public/` also retakes the app screenshots (needs Google Chrome and Pillow).
+mutation testing. A push that changes code or tests runs it too, as does every
+pull request. A commit that touches `public/` also retakes the app screenshots
+(needs Google Chrome and Pillow).
 
 After a change, run `./deploy.sh --open`, then run `dryRun()` from the
 editor: it logs what `run()` would do with the unlabeled inbox emails, plus the

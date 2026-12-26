@@ -27,6 +27,7 @@ cripto / blue, local senders. Only the email body is read, never attachments.
 | `tests/mutation.sh`                        | Mutation testing (Stryker, `tests/stryker.config.json`) on a copy of `source/`                                                                    |
 | `tests/progress-reporter.mjs`              | Stryker reporter that keeps the progress of the run in `~/.cache/mutation-progress.json`                                                          |
 | `tests/hooks/pre-commit`                   | Runs the linter, the test linter and the tests on the staged content, and retakes the app screenshots when `public/` is staged (`core.hooksPath`) |
+| `tests/hooks/pre-push`                     | Runs the mutation testing when the outgoing commits change `source/`, `tests/` or the packages                                                    |
 | `tests/eslint.config.mjs`                  | Test linter (`@vitest/eslint-plugin`), on `tests/` only                                                                                           |
 | `.github/workflows/tests.yml`              | Test linter and tests on every push to `develop` and pull request                                                                                 |
 | `.github/workflows/mutation.yml`           | Mutation testing on every pull request                                                                                                            |
@@ -144,7 +145,7 @@ cripto / blue, local senders. Only the email body is read, never attachments.
   change only after the user approves that exact change.
 - Commands, all offline: `npm test` (syntax check and tests),
   `npm run lint:tests`, `npm run test:cov` and `npm run test:mutation`.
-  `npm install` gets the tools and sets the pre-commit hook.
+  `npm install` gets the tools and sets the commit and push hooks.
 - Mutation covers `Parse.js`, `Main.js` and `Store.js` and fails below
   `thresholds.break`. `Categories.js` (mostly data) stays out: logic that
   grows there moves to its own module, inside the mutation scope.
