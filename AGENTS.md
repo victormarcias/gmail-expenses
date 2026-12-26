@@ -48,11 +48,14 @@ cripto / blue, local senders. Only the email body is read, never attachments.
 - A row with a due date goes to the month it's due (`rowTab()`); the
   rest go to the month the run happens in, not the email's.
 - Firestore is the source of truth: `expenses/{id}` documents, deleted ones
-  only marked (`deleted`). An email row's id is `<message id>-<index>`.
+  only marked (`deleted`). A bill's id is its unique key, `billKey()`:
+  `bill-<month>-<currency>-<total>`. Any other email row's id is
+  `<message id>-<index>`.
 - `exportSheet()` rewrites the tabs of the months with an `updatedAt` after
   `EXPORTED_AT`.
-- A row with a due date whose sender, due date and total match a row already
-  in its month is dropped (`withoutDuplicates()`); its email is still labeled.
+- A bill whose key, or currency and total, match a row already in its month is
+  dropped (`withoutDuplicates()`); its email is still labeled. Equal bills of
+  one email are all kept, numbered from the second on (`-2`).
 - Rows are saved before labels, so a failed save retries next run.
 - An email at most `settings.adjustedReceiptMinutes` after an earlier one of its
   Gmail thread is an adjusted receipt: labeled, no row, so the first
@@ -63,12 +66,13 @@ cripto / blue, local senders. Only the email body is read, never attachments.
   with the rate in a cell note. A statement with both balances gives 2 rows.
 - Bills of `BILLS` (phone, internet and TV included) are read as
   `BILL_PATTERNS`: a Pagar row with the due date, marked Pagado in the app or
-  by its payment. Brubank's invoices due work the same way, one Pagar row each
-  (`items`).
-- A payment confirmation that matches a bill's name and amount marks it Pagado
-  (`settlePayments()`). Any other is a Pagado row, named after the payee and
-  categorized by known sender name, or `PAYMENTS.category`. Every card's
-  payment confirmation is `settlesOnly` (`CARD_PAYMENT`): it never adds a row.
+  by its payment. Only the biller's own email adds a bill, never a wallet's or
+  a bank's notice of it.
+- A payment confirmation that matches a bill's currency and total marks it
+  Pagado (`settlePayments()`). Any other is a Pagado row, named after
+  the payee and categorized by known sender name, or `PAYMENTS.category`. Every
+  card's payment confirmation is `settlesOnly` (`CARD_PAYMENT`): it never adds a
+  row.
 - Mes shows its total in USD at the `USD_RATE` of the month's day 1, from
   `meta/rates`, which the script fills from ArgentinaDatos
   (`saveMonthRates()`).

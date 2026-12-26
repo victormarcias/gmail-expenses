@@ -56,7 +56,7 @@ describe('saveRows', () => {
     const { gas, saved } = store();
     gas.run('saveRows')([{ id: 'm1-0', row: bill() }]);
     expect(saved.map((d) => [d.path, d.data.month]))
-      .toEqual([['expenses/m1-0', '2999-02']]);
+      .toEqual([['expenses/bill-2999-02-ars-100', '2999-02']]);
   });
 
   it('drops a bill already saved', () => {
@@ -69,7 +69,52 @@ describe('saveRows', () => {
     const { gas, saved } = store();
     gas.run('saveRows')(
       [{ id: 'a', row: bill() }, { id: 'b', row: bill() }]);
-    expect(saved.map((d) => d.path)).toEqual(['expenses/a']);
+    expect(saved.map((d) => d.path)).toEqual(['expenses/bill-2999-02-ars-100']);
+  });
+
+  it.each([
+    ['a paid bill', { status: 'Pagado', paidBy: 'w' }],
+    ['a payment', { status: 'Pagado', due: null }],
+  ])('drops a bill saved under another name as %s', (_, extra) => {
+    const { gas, saved } = store(
+      [bill({ id: 'old-0', detail: 'Other', ...extra })]);
+    gas.run('saveRows')([{ id: 'm1-0', row: bill() }]);
+    expect(saved).toHaveLength(0);
+  });
+
+  it('keeps the equal bills of one email', () => {
+    const { gas, saved } = store();
+    gas.run('saveRows')(
+      [{ id: 'm1-0', row: bill() }, { id: 'm1-1', row: bill() }]);
+    expect(saved.map((d) => d.path))
+      .toEqual([
+        'expenses/bill-2999-02-ars-100',
+        'expenses/bill-2999-02-ars-100-2',
+      ]);
+  });
+
+  it('drops a bill of an email saved by a failed run', () => {
+    const { gas, saved } = store([bill({ id: 'm1-0' })]);
+    gas.run('saveRows')([{ id: 'm1-0', row: bill() }]);
+    expect(saved).toHaveLength(0);
+  });
+
+  it('drops a bill whose amount was edited after saving it', () => {
+    const { gas, saved } = store(
+      [bill({ id: 'bill-2999-02-ars-100', ars: 120 })]);
+    gas.run('saveRows')([{ id: 'm1-0', row: bill() }]);
+    expect(saved).toHaveLength(0);
+  });
+
+  it('keeps a bill and an equal purchase of one email', () => {
+    const { gas, saved } = store();
+    gas.run('saveRows')([
+      { id: 'm1-0', row: bill({ due: null }) },
+      { id: 'm1-1', row: bill({ due: new Date() }) },
+    ]);
+    const month = new Date().toISOString().slice(0, 7);
+    expect(saved.map((d) => d.path))
+      .toEqual(['expenses/m1-0', `expenses/bill-${month}-ars-100`]);
   });
 
   it('keeps a bill with another total', () => {
@@ -97,7 +142,8 @@ describe('saveRows', () => {
     const { gas, saved } = store();
     const empty = bill({ ars: 0 });
     gas.run('saveRows')([{ id: 'a', row: bill() }, { id: 'b', row: empty }]);
-    expect(saved.map((d) => d.path)).toEqual(['expenses/a', 'expenses/b']);
+    expect(saved.map((d) => d.path))
+      .toEqual(['expenses/bill-2999-02-ars-100', 'expenses/b']);
   });
 
   it('saves a bill due in a past month in the current one', () => {
@@ -138,6 +184,14 @@ describe('payments', () => {
     expect(pay([stored()])).toEqual(settled);
   });
 
+  it.each([
+    ['name', { detail: 'Other' }],
+    ['category', { category: 'Salud' }],
+    ['name and category', { detail: 'Other', category: 'Salud' }],
+  ])('settles a bill with another %s', (_, extra) => {
+    expect(pay([stored(extra)])).toEqual(settled);
+  });
+
   it('keeps the rest of the bill', () => {
     const { gas, saved } = store([stored()]);
     gas.run('saveRows')([{ id: 'p', row: payment() }]);
@@ -153,12 +207,12 @@ describe('payments', () => {
     const { gas, saved } = store();
     gas.run('saveRows')(
       [{ id: 'p', row: payment() }, { id: 'b', row: bill() }]);
-    expect(written(saved)).toEqual([['expenses/b', 'Pagado', 'p']]);
+    expect(written(saved)).toEqual(
+      [['expenses/bill-2999-02-ars-100', 'Pagado', 'p']]);
   });
 
   it.each([
     ['another amount', { ars: 101 }],
-    ['another name', { detail: 'Other' }],
     ['deleted', { deleted: true }],
     ['taken by another payment', { paidBy: 'q' }],
     ['a paid purchase', { status: 'Pagado', due: null }],
@@ -235,15 +289,39 @@ describe('loadSettings', () => {
   });
 });
 
-describe('duplicateKey', () => {
+describe('billKey', () => {
   const { gas } = store();
 
-  it('joins sender, due day and total', () => {
-    expect(gas.run('duplicateKey')('A', due, 5)).toBe('A|2999-02-10|5.00');
+  it.each([
+    ['bill-2026-01-ars-100', 'pesos', {}, 1],
+    ['bill-2026-01-ars-100', 'cents', { ars: 100.73 }, 1],
+    ['bill-2026-01-ars-100', 'another name', { detail: 'Other' }, 1],
+    ['bill-2026-01-usd-5', 'USD', { usd: 5, ars: 7000 }, 1],
+    ['bill-2026-01-ars-100-2', 'a second equal bill', {}, 2],
+  ])('is %s for %s', (key, _, extra, number) => {
+    expect(gas.run('billKey')('2026-01', bill(extra), number)).toBe(key);
+  });
+});
+
+describe('isSameExpense', () => {
+  const { gas } = store();
+  const row = { detail: 'Biller', category: 'Hogar', ars: 5, usd: null };
+
+  it.each([
+    [true, 'an equal row', {}],
+    [true, 'another name', { detail: 'Other' }],
+    [true, 'other cents', { ars: 5.73 }],
+    [true, 'another category', { category: 'Salud' }],
+    [false, 'another total', { ars: 6 }],
+    [false, 'another currency', { ars: 5000, usd: 5 }],
+  ])('is %s for %s', (expected, _, extra) => {
+    expect(gas.run('isSameExpense')(row, { ...row, ...extra }))
+      .toBe(expected);
   });
 
-  it.each([[null, 5], [due, 0]])('is null for %s and %s', (day, amount) => {
-    expect(gas.run('duplicateKey')('A', day, amount)).toBeNull();
+  it('is false for rows without a total', () => {
+    const empty = { ...row, ars: 0 };
+    expect(gas.run('isSameExpense')(empty, empty)).toBe(false);
   });
 });
 

@@ -97,12 +97,15 @@ Las versiones son `<años desde 2026>.<mes>.<parche>`: 0.11.0 es noviembre de
 
 ### Corregido
 
-- **Planilla:** una factura o resumen enviado dos veces (mismo remitente,
-  vencimiento y total) se escribe una sola vez.
+- **Planilla:** una factura o resumen repetido en el mes (misma moneda y
+  total) se escribe una sola vez.
+- **Pagos:** las facturas salen solo del mail de quien las emite, no del aviso
+  de facturas por vencer de un banco.
 - **Tarjetas:** un aviso para pagar la tarjeta se lee como resumen, los
-  vencimientos pueden nombrar el mes y el resumen de Mercado Pago es una fila
-  Pagar. La confirmación de pago de una tarjeta no agrega fila.
-- **Pagos:** una confirmación de pago con el mismo nombre y monto que una
+  vencimientos pueden nombrar el mes y el resumen de la tarjeta de una
+  billetera es una fila Pagar. La confirmación de pago de una tarjeta no
+  agrega fila.
+- **Pagos:** una confirmación de pago con el mismo monto que una
   factura la marca Pagado en lugar de agregar una fila.
 - **Recibos ajustados:** la ventana después del primer recibo es de 15
   minutos, y se cambia en Ajustes.

@@ -437,22 +437,6 @@ const PAYMENTS = {
       from: "avisos@pagomiscuentas.com",
       skipIf: /[\s\S]*/,
     },
-    // Reads the invoices due that the bank lists: one row per invoice.
-    // `items` is global: name, amount, due date.
-    {
-      name: "Brubank",
-      from: "brubank.com",
-      subject: /por vencer/i,
-      items: new RegExp(
-        /([A-ZÁÉÍÓÚÑ][^:.,$]{0,40}?):\s*\$\s*([\d.,]+)\s*/.source
-        + /Vence el (\d{1,2}[-/]\d{1,2}[-/]\d{2,4})/.source,
-        "g",
-      ),
-      category: "Hogar",
-      status: STATUS_TO_PAY,
-      // Not paid yet, so it can't be in a card statement
-      skipIf: null,
-    },
     // Any other sender: payment confirmations from gateways and shops.
     // Emails from a known sender (wallets included) never get here. Named
     // after the payee in the subject or, failing that, the sender's name.

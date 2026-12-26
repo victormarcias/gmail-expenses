@@ -35,17 +35,17 @@ con datos inventados.
 
 ## Qué detecta
 
-| Columna          | Remitentes                                                                                                                                                                   | Estado                                 |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| 🏠 Hogar         | Pagos a `BILLS` (luz, gas, agua, impuestos municipales, teléfono, internet y TV). Se leen sus facturas (y las del seguro del hogar y los vencimientos de facturas del banco) | Pagar para facturas, Pagado para pagos |
-| 🖥️ Suscripciones | `SUBSCRIPTIONS`: servicios digitales (streaming, música, juegos, apps, cloud, IA). Sus recibos, en ARS o USD, sin los cargos de tarjeta de crédito                           | Pagado                                 |
-| 💊 Salud         | `PREPAGAS` (cobertura de salud), pagadas por débito automático                                                                                                               | Pagado                                 |
-| 💳 Tarjetas      | `CREDIT_CARDS` (solo resúmenes de tarjeta de crédito, no de cuenta: una fila por saldo, ARS y USD)                                                                           | Pagar                                  |
-| 🚗 Transporte    | Uber, Cabify                                                                                                                                                                 | Pagado                                 |
-| 🎁 Compras       | MercadoLibre, solo compras con débito / dinero en cuenta; pagos y transferencias a cualquiera que no se conozca (ver abajo)                                                  | Pagado                                 |
-| 📦 Otros         | Confirmaciones de pago de cualquier otro remitente (gateways, tiendas), nunca de uno conocido                                                                                | Pagado                                 |
-| 🥑 Supermercado  | PedidosYa Market, Jumbo, Disco, Vea, Coto, Carrefour, Día, ChangoMâs, La Anónima                                                                                             | Pagado                                 |
-| 🍔 Delivery      | PedidosYa (pedidos y Plus, no Market), Rappi (pedidos y Prime), Uber Eats                                                                                                    | Pagado                                 |
+| Columna          | Remitentes                                                                                                                                         | Estado                                 |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| 🏠 Hogar         | Pagos a `BILLS` (luz, gas, agua, impuestos municipales, teléfono, internet y TV). Se leen sus facturas (y las del seguro del hogar)                | Pagar para facturas, Pagado para pagos |
+| 🖥️ Suscripciones | `SUBSCRIPTIONS`: servicios digitales (streaming, música, juegos, apps, cloud, IA). Sus recibos, en ARS o USD, sin los cargos de tarjeta de crédito | Pagado                                 |
+| 💊 Salud         | `PREPAGAS` (cobertura de salud), pagadas por débito automático                                                                                     | Pagado                                 |
+| 💳 Tarjetas      | `CREDIT_CARDS` (solo resúmenes de tarjeta de crédito, no de cuenta: una fila por saldo, ARS y USD)                                                 | Pagar                                  |
+| 🚗 Transporte    | Uber, Cabify                                                                                                                                       | Pagado                                 |
+| 🎁 Compras       | MercadoLibre, solo compras con débito / dinero en cuenta; pagos y transferencias a cualquiera que no se conozca (ver abajo)                        | Pagado                                 |
+| 📦 Otros         | Confirmaciones de pago de cualquier otro remitente (gateways, tiendas), nunca de uno conocido                                                      | Pagado                                 |
+| 🥑 Supermercado  | PedidosYa Market, Jumbo, Disco, Vea, Coto, Carrefour, Día, ChangoMâs, La Anónima                                                                   | Pagado                                 |
+| 🍔 Delivery      | PedidosYa (pedidos y Plus, no Market), Rappi (pedidos y Prime), Uber Eats                                                                          | Pagado                                 |
 
 ## La planilla
 
@@ -64,8 +64,8 @@ son `Fecha`, `Detalle`, `Hogar`, `Suscripciones`, `Tarjetas`, `Compras`,
 - Un mail del mismo hilo que llega dentro de los minutos fijados en Ajustes de
   un recibo anterior del mismo remitente (un recibo ajustado) no agrega fila:
   queda el primer monto.
-- Una fila con el mismo remitente, vencimiento y total que otra ya guardada
-  en su mes (una factura o resumen enviado dos veces) no se vuelve a guardar.
+- Una factura o resumen con la misma moneda y total que una fila ya guardada en
+  su mes no se vuelve a guardar.
 - Los montos van sin centavos.
 - `USD`: el monto original de los cargos en USD. La misma fila tiene también el
   monto en pesos en su categoría, al dólar que fija `USD_RATE` (cripto por
@@ -80,20 +80,18 @@ son `Fecha`, `Detalle`, `Hogar`, `Suscripciones`, `Tarjetas`, `Compras`,
   en USD y su conversión.
 - `Vencimiento`: fecha de vencimiento de facturas y resúmenes.
 - `Estado`: Pagar / Pagado. Los resúmenes de tarjeta y los avisos de vencimiento
-  entran como Pagar. Una confirmación de pago con el mismo nombre y monto marca
-  la fila Pagado; si no llega, marcala en la app.
+  entran como Pagar. Una confirmación de pago con el mismo monto marca la
+  fila Pagado; si no llega, marcala en la app.
 - Pagos: las facturas de la casa y de teléfono/internet entran como Pagar.
   Muchos servicios no mandan confirmación de pago, así que marcalos Pagado a
   mano. Cualquier otra confirmación de pago o transferencia de un remitente de
   `PAYMENTS` es una fila Pagado con el nombre del destinatario, en la categoría
   de un remitente conocido con el nombre del destinatario (`Hogar` para un
-  servicio público), o `Compras` si no hay ninguno. Un mail que lista facturas
-  por vencer da una fila Pagar por factura, con nombre y categoría de la misma
-  forma (`Hogar` si no se conoce). Las confirmaciones de cualquier remitente que
-  no se conoce (un gateway de pago, una tienda) se detectan por el asunto y van
-  a `Otros`, salvo que se conozca al destinatario; se nombran con el
-  destinatario del asunto, o con el remitente. Si se pagó con tarjeta de
-  crédito, no agrega nada: ya está en el resumen.
+  servicio público), o `Compras` si no hay ninguno. Las confirmaciones de
+  cualquier remitente que no se conoce (un gateway de pago, una tienda) se
+  detectan por el asunto y van a `Otros`, salvo que se conozca al destinatario;
+  se nombran con el destinatario del asunto, o con el remitente. Si se pagó con
+  tarjeta de crédito, no agrega nada: ya está en el resumen.
 - Fila `TOTAL` al final: sumas de cada categoría y de `USD`.
 
 ## Mails

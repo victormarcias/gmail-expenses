@@ -27,9 +27,9 @@ function expenseDocument(id, month, row) {
 }
 
 // Saves the rows read from emails, as `{ id, row }`, each in the month of
-// rowTab(). A row's ID comes from its email, so saving it again after a
-// failed run repeats nothing. Payments go after the rest, so they can settle
-// a bill of the same run.
+// rowTab(). A row's ID comes from its email, or from billKey() for a bill, so
+// saving it again after a failed run repeats nothing. Payments go after the
+// rest, so they can settle a bill of the same run.
 function saveRows(entries) {
   const byMonth = {};
   entries.filter(({ row }) => !row.payment).forEach((entry) => {
@@ -86,13 +86,12 @@ function settlePayments(payments, documents) {
   });
 }
 
-// Whether the payment `row` (of ID `id`) is the one of the `bill`: same name
-// and amount, on a row still to pay or with a due date
+// Whether the payment `row` (of ID `id`) is the one of the `bill`: same
+// expense, on a row still to pay or with a due date
 function isPaidBy(bill, id, row) {
   return (bill.status === STATUS_TO_PAY || Boolean(bill.due))
     && (!bill.paidBy || bill.paidBy === id)
-    && sameName(row.detail, bill.detail)
-    && totalOf(bill) === totalOf(row);
+    && isSameExpense(row, bill);
 }
 
 // What a row is compared by: its USD amount, or else its pesos, without cents
@@ -110,34 +109,49 @@ function nearMonths(month) {
   ));
 }
 
-// Drops the rows with a due date whose sender, due date and total match a row
-// already saved in the month or earlier in `entries`: the same bill or
-// statement sent twice. Rows without a due date are all kept, since equal
-// purchases are real.
+// Gives each bill (a row with a due date and a total) its key as ID, and drops
+// the ones already saved in the month or read from an earlier email in
+// `entries`. The rest keep their email's ID, since equal purchases are real.
+// Equal bills of one email are all kept, numbered: it lists each one once.
 function withoutDuplicates(month, entries) {
   if (!entries.some(({ row }) => row.due)) return entries;
-  const seen = new Set(monthExpenses(month)
-    .map((row) => duplicateKey(row.detail, row.due, totalOf(row)))
-    .filter(Boolean));
+  const emailOf = (id) => id.replace(/-\d+$/, "");
+  const kept = monthExpenses(month).map((row) => ({ id: row.id, row }));
 
-  return entries.filter(({ row }) => {
-    const key = duplicateKey(row.detail, row.due, totalOf(row));
-    if (!key) return true;
-    if (seen.has(key)) {
-      console.warn(`Duplicate skipped: ${key}`);
-      return false;
+  return entries.flatMap(({ id, row }) => {
+    const email = emailOf(id);
+    if (!row.due || !(totalOf(row) > 0)) {
+      kept.push({ id, row, email });
+      return [{ id, row }];
     }
-    seen.add(key);
-    return true;
+    const equal = kept.filter((other) =>
+      other.email === email && other.row.due && isSameExpense(row, other.row));
+    const key = billKey(month, row, equal.length + 1);
+    const repeated = kept.some((other) => other.id === key
+      || (other.email !== email && isSameExpense(row, other.row)));
+    if (repeated) {
+      console.warn(`Duplicate skipped: ${row.detail} ${key}`);
+      return [];
+    }
+    kept.push({ id: key, row, email });
+    return [{ id: key, row }];
   });
 }
 
-// Sender, due day and total as one string, or null for a row without a due
-// date or total
-function duplicateKey(detail, due, amount) {
-  if (!due || !amount) return null;
-  const day = Utilities.formatDate(due, Session.getScriptTimeZone(), "yyyy-MM-dd");
-  return `${detail}|${day}|${Number(amount).toFixed(2)}`;
+// The unique key of a bill: month, currency and total, whoever sends it.
+// `number` tells apart the equal bills of one email. It ends in a dash and a
+// number, like every ID of a row read from an email.
+function billKey(month, row, number = 1) {
+  const key = `bill-${month}-${row.usd ? "usd" : "ars"}-${totalOf(row)}`;
+  return number > 1 ? `${key}-${number}` : key;
+}
+
+// Whether two rows are the same expense: same currency and total, whatever
+// their names and categories. Rows without a total never are.
+function isSameExpense(row, other) {
+  return totalOf(row) > 0
+    && totalOf(row) === totalOf(other)
+    && Boolean(row.usd) === Boolean(other.usd);
 }
 
 // The rows of a month that aren't deleted

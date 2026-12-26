@@ -35,17 +35,17 @@ invented data.
 
 ## What it detects
 
-| Column           | Senders                                                                                                                                                 | Estado                               |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| 🏠 Hogar         | Payments to `BILLS` (electricity, gas, water, municipal taxes, phone, internet and TV). Their bills (and home insurance and bank invoices due) are read | Pagar for bills, Pagado for payments |
-| 🖥️ Suscripciones | `SUBSCRIPTIONS`: digital services (streaming, music, games, apps, cloud, AI). Their receipts, ARS or USD, credit card charges skipped                   | Pagado                               |
-| 💊 Salud         | `PREPAGAS` (health insurance), paid by automatic debit                                                                                                  | Pagado                               |
-| 💳 Tarjetas      | `CREDIT_CARDS` (credit card statements only, not account statements: one row per balance, ARS and USD)                                                  | Pagar                                |
-| 🚗 Transporte    | Uber, Cabify                                                                                                                                            | Pagado                               |
-| 🎁 Compras       | MercadoLibre, only debit / account money purchases; payments and transfers to anyone not known (see below)                                              | Pagado                               |
-| 📦 Otros         | Payment confirmations from any other sender (gateways, shops), never from a known one                                                                   | Pagado                               |
-| 🥑 Supermercado  | PedidosYa Market, Jumbo, Disco, Vea, Coto, Carrefour, Día, ChangoMâs, La Anónima                                                                        | Pagado                               |
-| 🍔 Delivery      | PedidosYa (orders and Plus, not Market), Rappi (orders and Prime), Uber Eats                                                                            | Pagado                               |
+| Column           | Senders                                                                                                                               | Estado                               |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| 🏠 Hogar         | Payments to `BILLS` (electricity, gas, water, municipal taxes, phone, internet and TV). Their bills (and home insurance) are read     | Pagar for bills, Pagado for payments |
+| 🖥️ Suscripciones | `SUBSCRIPTIONS`: digital services (streaming, music, games, apps, cloud, AI). Their receipts, ARS or USD, credit card charges skipped | Pagado                               |
+| 💊 Salud         | `PREPAGAS` (health insurance), paid by automatic debit                                                                                | Pagado                               |
+| 💳 Tarjetas      | `CREDIT_CARDS` (credit card statements only, not account statements: one row per balance, ARS and USD)                                | Pagar                                |
+| 🚗 Transporte    | Uber, Cabify                                                                                                                          | Pagado                               |
+| 🎁 Compras       | MercadoLibre, only debit / account money purchases; payments and transfers to anyone not known (see below)                            | Pagado                               |
+| 📦 Otros         | Payment confirmations from any other sender (gateways, shops), never from a known one                                                 | Pagado                               |
+| 🥑 Supermercado  | PedidosYa Market, Jumbo, Disco, Vea, Coto, Carrefour, Día, ChangoMâs, La Anónima                                                      | Pagado                               |
+| 🍔 Delivery      | PedidosYa (orders and Plus, not Market), Rappi (orders and Prime), Uber Eats                                                          | Pagado                               |
 
 ## The sheet
 
@@ -64,8 +64,8 @@ that changed, so edits made in the sheet are lost. One tab per month
 - An email of the same thread that arrives within the minutes set in Ajustes of
   an earlier receipt from the same sender (an adjusted receipt) adds no row:
   the first amount stays.
-- A row with the same sender, due date and total as one already saved in its
-  month (a bill or statement sent twice) is not saved again.
+- A bill or statement with the same currency and total as a row already saved
+  in its month is not saved again.
 - Amounts have no cents.
 - `USD`: the original amount of USD charges. The same row also has the amount
   in pesos in its category, at the dollar set in `USD_RATE` (cripto by
@@ -79,18 +79,17 @@ that changed, so edits made in the sheet are lost. One tab per month
   USD balance and its conversion.
 - `Vencimiento`: due date for bills and statements.
 - `Estado`: Pagar / Pagado. Card statements and due notices come in as
-  Pagar. A payment confirmation with the same name and amount marks the row
+  Pagar. A payment confirmation with the same amount marks the row
   Pagado; without one, mark it in the app.
 - Payments: house and phone/internet bills come in as Pagar. Many services send
   no payment confirmation, so mark them Pagado by hand. Any other payment or
   transfer confirmation from a `PAYMENTS` sender is a Pagado row named after the
   payee, in the category of a known sender with the payee's name (`Hogar` for a
-  utility), or `Compras` if none. An email listing invoices due gives one Pagar
-  row per invoice, named and categorized the same way (`Hogar` if unknown).
-  Confirmations from any sender that isn't known (a payment gateway, a shop) are
-  picked up by their subject and go to `Otros` unless the payee is known;
-  they're named after the payee in the subject, or the sender. Paid by credit
-  card, it adds nothing: it's already in the statement.
+  utility), or `Compras` if none. Confirmations from any sender that isn't known
+  (a payment gateway, a shop) are picked up by their subject and go to `Otros`
+  unless the payee is known; they're named after the payee in the subject, or
+  the sender. Paid by credit card, it adds nothing: it's already in the
+  statement.
 - `TOTAL` row at the bottom: sums for every category and `USD`.
 
 ## Emails

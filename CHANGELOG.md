@@ -88,12 +88,14 @@ and 1.1.0 is January 2027. An extra release within a month bumps the patch.
 
 ### Fixed
 
-- **Sheet:** a bill or statement sent twice (same sender, due date and
+- **Sheet:** a bill or statement repeated in a month (same currency and
   total) is written once.
+- **Payments:** bills come only from the biller's own email, not from a
+  bank's notice of invoices due.
 - **Cards:** a call to pay the card is read as a statement, due dates can name
-  the month, and Mercado Pago's statement is a Pagar row. A card's payment
+  the month, and a wallet's card statement is a Pagar row. A card's payment
   confirmation adds no row.
-- **Payments:** a payment confirmation with the same name and amount as a bill
+- **Payments:** a payment confirmation with the same amount as a bill
   marks it Pagado instead of adding a row.
 - **Adjusted receipts:** the window after the first receipt is 15 minutes,
   and Ajustes changes it.

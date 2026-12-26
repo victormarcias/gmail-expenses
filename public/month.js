@@ -3,7 +3,7 @@
 // The Mes screen
 "use strict";
 
-// An email row's id is `<message id>-<index>`; a manual one has no dash
+// An email row's id ends in a dash and a number; a manual one has no dash
 const fromMail = (id) => /-\d+$/.test(id);
 
 // Marks a row loaded from an email

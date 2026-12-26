@@ -429,34 +429,11 @@ describe('payments', () => {
     });
 });
 
-describe('invoices due', () => {
-  test.each([
-    ['Tus facturas por vencer', true],
-    ['Tu resumen', false],
-  ])('the subject %j matches: %s', (subject, matches) => {
-    expect(source('Brubank', true).subject.test(subject)).toBe(matches);
-  });
-
-  test('each invoice is a row to pay, categorized by name', () => {
-    const { rows } = parsePayment('Brubank', 'Facturas por vencer',
-      'Netflix: $ 500 Vence el 10/12/2026. Luz: $ 1.000,00 Vence el 11-12-26');
-    expect(Array.from(rows, (r) => [r.detail, r.ars, r.category, r.status]))
-      .toEqual([
-        ['Netflix', 500, 'Suscripciones', 'Pagar'],
-        ['Luz', 1000, 'Hogar', 'Pagar'],
-      ]);
-  });
-
-  test('a credit card mention does not skip it', () => {
-    const { rows } = parsePayment('Brubank', 'Facturas por vencer',
-      'Tarjeta de crédito: $ 500 Vence el 10/12/2026');
-    expect(rows[0].ars).toBe(500);
-  });
-
-  test('an invoice without a due date goes to review', () => {
-    const result = parsePayment('Brubank', 'Facturas por vencer',
-      'Luz: $ 1.000');
-    expect(result).toEqual({ review: 'no item found' });
+describe('wallets and banks', () => {
+  test('no payment sender adds bills to pay', () => {
+    const statuses = gas.run('sources()')
+      .filter((s) => s.payment).map((s) => s.status);
+    expect([...new Set(statuses)]).toEqual(['Pagado']);
   });
 });
 
