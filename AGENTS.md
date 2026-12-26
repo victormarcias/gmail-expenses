@@ -69,7 +69,8 @@ cripto / blue, local senders. Only the email body is read, never attachments.
   by its payment. Only the biller's own email adds a bill, never a wallet's or
   a bank's notice of it.
 - A payment confirmation that matches a bill's currency and total marks it
-  Pagado (`settlePayments()`). Any other is a Pagado row, named after
+  Pagado (`settlePayments()`). One that matches a row of its month named in
+  the payee adds nothing. Any other is a Pagado row, named after
   the payee and categorized by known sender name, or `PAYMENTS.category`. Every
   card's payment confirmation is `settlesOnly` (`CARD_PAYMENT`): it never adds a
   row.

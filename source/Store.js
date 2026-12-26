@@ -47,9 +47,10 @@ function saveRows(entries) {
   saveDocuments(documents);
 }
 
-// A payment that matches a bill marks it Pagado, with the payment's ID in
-// `paidBy`, so each bill takes one payment. Any other adds its own row, unless
-// it only settles. Adds to `documents` what has to be written.
+// A payment that matches a bill, or the payee's own receipt, marks it Pagado,
+// with the payment's ID in `paidBy`, so each row takes one payment. Any other
+// adds its own row, unless it only settles. Adds to `documents` what has to be
+// written.
 function settlePayments(payments, documents) {
   const months = {};
   const savedIn = (month) => {
@@ -68,7 +69,7 @@ function settlePayments(payments, documents) {
       if (!candidates.has(doc.path)) candidates.set(doc.path, doc);
     });
     const matches = [...candidates.values()]
-      .filter(({ data }) => isPaidBy(data, id, row));
+      .filter(({ data }) => isPaidBy(data, id, row, month));
     const bill = matches.find(({ data }) => data.paidBy === id)
       || matches.find(({ data }) => data.status === STATUS_TO_PAY)
       || matches[0];
@@ -81,17 +82,24 @@ function settlePayments(payments, documents) {
       });
       if (!documents.includes(bill)) documents.push(bill);
     } else if (!row.settlesOnly) {
-      documents.push(expenseDocument(id, month, row));
+      const document = expenseDocument(id, month, row);
+      // Its own payment: no other one can take it
+      document.data.paidBy = id;
+      documents.push(document);
     }
   });
 }
 
-// Whether the payment `row` (of ID `id`) is the one of the `bill`: same
-// expense, on a row still to pay or with a due date
-function isPaidBy(bill, id, row) {
-  return (bill.status === STATUS_TO_PAY || Boolean(bill.due))
-    && (!bill.paidBy || bill.paidBy === id)
-    && isSameExpense(row, bill);
+// Whether the payment `row` (of ID `id`) is the one of the `saved` row: same
+// expense, on a row still to pay or with a due date, or on one of the same
+// `month` that the payee names
+function isPaidBy(saved, id, row, month) {
+  const isBill = saved.status === STATUS_TO_PAY || Boolean(saved.due);
+  const isReceipt = saved.month === month
+    && sameName(row.detail, saved.detail);
+  return (isBill || isReceipt)
+    && (!saved.paidBy || saved.paidBy === id)
+    && isSameExpense(row, saved);
 }
 
 // What a row is compared by: its USD amount, or else its pesos, without cents

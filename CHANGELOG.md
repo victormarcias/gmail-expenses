@@ -16,6 +16,8 @@ and 1.1.0 is January 2027. An extra release within a month bumps the patch.
 
 ### Added
 
+- **Airlines:** purchase confirmations go to Vacaciones, and the wallet
+  payment of the same purchase adds no second row.
 - **Payments:** payment confirmations from a bill payment service.
 - **Manual entry:** Mes shows its total in USD, at the dollar of the month's
   day 1, with that rate beside it.

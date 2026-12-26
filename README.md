@@ -46,6 +46,7 @@ invented data.
 | 📦 Otros         | Payment confirmations from any other sender (gateways, shops), never from a known one                                                 | Pagado                               |
 | 🥑 Supermercado  | PedidosYa Market, Jumbo, Disco, Vea, Coto, Carrefour, Día, ChangoMâs, La Anónima                                                      | Pagado                               |
 | 🍔 Delivery      | PedidosYa (orders and Plus, not Market), Rappi (orders and Prime), Uber Eats                                                          | Pagado                               |
+| 🏖️ Vacaciones    | `AIRLINES`: their purchase confirmations, credit card charges skipped                                                                 | Pagado                               |
 
 ## The sheet
 
@@ -80,7 +81,8 @@ that changed, so edits made in the sheet are lost. One tab per month
 - `Vencimiento`: due date for bills and statements.
 - `Estado`: Pagar / Pagado. Card statements and due notices come in as
   Pagar. A payment confirmation with the same amount marks the row
-  Pagado; without one, mark it in the app.
+  Pagado; without one, mark it in the app. A confirmation that matches a
+  purchase already saved this month from the payee adds no second row.
 - Payments: house and phone/internet bills come in as Pagar. Many services send
   no payment confirmation, so mark them Pagado by hand. Any other payment or
   transfer confirmation from a `PAYMENTS` sender is a Pagado row named after the

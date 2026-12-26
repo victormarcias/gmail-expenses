@@ -222,6 +222,34 @@ const SUBSCRIPTIONS = [
   })),
 ];
 
+// Airlines: only their purchase confirmations are read, and credit card
+// charges are skipped. A wallet's payment of the same purchase adds no second
+// row. Names are looked up in a payment's payee, so short or common words get
+// a longer one.
+const AIRLINES = [
+  { name: "Aerolíneas Argentinas", from: "aerolineas.com.ar" },
+  { name: "Flybondi", from: "flybondi.com" },
+  {
+    name: "JetSmart",
+    from: "jetsmart.com",
+    amount: amountAfter("total de pago"),
+  },
+  { name: "LATAM", from: "latam.com" },
+  { name: "Sky Airline", from: "skyairline.com" },
+  { name: "GOL Linhas", from: "voegol.com.br" },
+  { name: "Azul Linhas", from: "voeazul.com.br" },
+  { name: "Copa Airlines", from: "copaair.com" },
+  { name: "Avianca", from: "avianca.com" },
+  { name: "Iberia", from: "iberia.com" },
+  { name: "Air Europa", from: "aireuropa.com" },
+].map((entry) => ({
+  subject: /confirmaci[oó]n de (?:tu )?compra|purchase confirmation/i,
+  amount: AMOUNT_ARS,
+  skipIf: CREDIT_CARD,
+  status: STATUS_PAID,
+  ...entry,
+}));
+
 // Health insurance (prepaga).
 const PREPAGAS = [
   "OSDE",
@@ -377,7 +405,7 @@ const CATEGORIES = {
   Vacaciones: {
     emoji: "🏖️",
     color: "#ec4899",
-    entries: [],
+    entries: AIRLINES,
   },
   Educación: {
     emoji: "🎓",

@@ -176,7 +176,7 @@ const pay = (existing, row = payment()) => {
   gas.run('saveRows')([{ id: 'p', row }]);
   return written(saved);
 };
-const added = [['expenses/p', 'Pagado', undefined]];
+const added = [['expenses/p', 'Pagado', 'p']];
 const settled = [['expenses/old', 'Pagado', 'p']];
 
 describe('payments', () => {
@@ -218,6 +218,33 @@ describe('payments', () => {
     ['a paid purchase', { status: 'Pagado', due: null }],
   ])('adds its own row when the saved one is %s', (_, extra) => {
     expect(pay([stored(extra)])).toEqual(added);
+  });
+
+  // The payee's own receipt of a purchase, saved this month
+  const receipt = (extra = {}) => stored({
+    status: 'Pagado',
+    due: null,
+    month: new Date().toISOString().slice(0, 7),
+    ...extra,
+  });
+
+  it('adds no row for a purchase the payee already sent', () => {
+    expect(pay([receipt()])).toEqual(settled);
+  });
+
+  it.each([
+    ['another name', { detail: 'Other' }],
+    ['another month', { month: '2000-01' }],
+    ['another amount', { ars: 101 }],
+  ])('adds its own row for a receipt of %s', (_, extra) => {
+    expect(pay([receipt(extra)])).toEqual(added);
+  });
+
+  it('keeps two equal payments of one run', () => {
+    const { gas, saved } = store();
+    gas.run('saveRows')(
+      [{ id: 'p', row: payment() }, { id: 'q', row: payment() }]);
+    expect(saved.map((d) => d.path)).toEqual(['expenses/p', 'expenses/q']);
   });
 
   it('settles again after a failed run', () => {

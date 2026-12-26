@@ -18,6 +18,8 @@ Las versiones son `<años desde 2026>.<mes>.<parche>`: 0.11.0 es noviembre de
 
 ### Agregado
 
+- **Aerolíneas:** las confirmaciones de compra van a Vacaciones, y el pago
+  de la misma compra desde una billetera no suma otra fila.
 - **Pagos:** las confirmaciones de un servicio de pago de facturas.
 - **Carga manual:** Mes muestra su total en USD, al dólar del día 1 del mes,
   con esa cotización al lado.

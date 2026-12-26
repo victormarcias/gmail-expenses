@@ -46,6 +46,7 @@ con datos inventados.
 | 📦 Otros         | Confirmaciones de pago de cualquier otro remitente (gateways, tiendas), nunca de uno conocido                                                      | Pagado                                 |
 | 🥑 Supermercado  | PedidosYa Market, Jumbo, Disco, Vea, Coto, Carrefour, Día, ChangoMâs, La Anónima                                                                   | Pagado                                 |
 | 🍔 Delivery      | PedidosYa (pedidos y Plus, no Market), Rappi (pedidos y Prime), Uber Eats                                                                          | Pagado                                 |
+| 🏖️ Vacaciones    | `AIRLINES`: sus confirmaciones de compra, sin los cargos de tarjeta                                                                                | Pagado                                 |
 
 ## La planilla
 
@@ -81,7 +82,8 @@ son `Fecha`, `Detalle`, `Hogar`, `Suscripciones`, `Tarjetas`, `Compras`,
 - `Vencimiento`: fecha de vencimiento de facturas y resúmenes.
 - `Estado`: Pagar / Pagado. Los resúmenes de tarjeta y los avisos de vencimiento
   entran como Pagar. Una confirmación de pago con el mismo monto marca la
-  fila Pagado; si no llega, marcala en la app.
+  fila Pagado; si no llega, marcala en la app. Una confirmación que coincide
+  con una compra del beneficiario ya guardada este mes no suma otra fila.
 - Pagos: las facturas de la casa y de teléfono/internet entran como Pagar.
   Muchos servicios no mandan confirmación de pago, así que marcalos Pagado a
   mano. Cualquier otra confirmación de pago o transferencia de un remitente de

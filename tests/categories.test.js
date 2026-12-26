@@ -479,3 +479,47 @@ describe('payments from any sender', () => {
     expect(capture(otros().payee, subject)).toBe(payee);
   });
 });
+
+describe('airlines', () => {
+  const parse = (body) => gas.parse(gas.source('JetSmart'), email({
+    from: 'JetSMART <info@mg.jetsmart.com>',
+    subject: 'Confirmación de compra',
+    body,
+  }));
+
+  test.each([
+    ['Confirmación de compra', true],
+    ['Confirmacion de compra', true],
+    ['Ofertas de vuelos', false],
+  ])('the subject %j matches: %s', (subject, matches) => {
+    expect(source('JetSmart').subject.test(subject)).toBe(matches);
+  });
+
+  test.each([
+    'Aerolíneas Argentinas', 'Flybondi', 'JetSmart', 'LATAM', 'Sky Airline',
+    'GOL Linhas', 'Azul Linhas', 'Copa Airlines', 'Avianca', 'Iberia',
+    'Air Europa',
+  ])('%s reads purchases into Vacaciones', (name) => {
+    const airline = source(name);
+    expect([airline.category, airline.status])
+      .toEqual(['Vacaciones', 'Pagado']);
+    expect(airline.subject.test('Confirmación de tu compra')).toBe(true);
+    expect(airline.subject.test('Confirmación de tu reserva')).toBe(false);
+  });
+
+  test('the total paid is read, not its parts', () => {
+    const [row] = parse('Tarifa base: ARS $ 1.000,00\n'
+      + 'TOTAL de Pago: ARS $ 1.500,50').rows;
+    expect([row.ars, row.category, row.status])
+      .toEqual([1500, 'Vacaciones', 'Pagado']);
+  });
+
+  test('a credit card purchase adds no row', () => {
+    expect(parse('Tarjeta de crédito\nTOTAL de Pago: ARS $ 10').rows)
+      .toHaveLength(0);
+  });
+
+  test('without the total it goes to review', () => {
+    expect(parse('Gracias')).toEqual({ review: 'no amount found' });
+  });
+});
