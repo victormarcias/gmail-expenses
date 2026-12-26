@@ -25,6 +25,7 @@ cripto / blue, local senders. Only the email body is read, never attachments.
 | `scripts/links.sh`                         | Prints every link of the project                                                                                                                  |
 | `tests/run-tests.sh`                       | Syntax check of every script, then Vitest; all offline                                                                                            |
 | `tests/mutation.sh`                        | Mutation testing (Stryker, `tests/stryker.config.json`) on a copy of `source/`                                                                    |
+| `tests/progress-reporter.mjs`              | Stryker reporter that keeps the progress of the run in `~/.cache/mutation-progress.json`                                                          |
 | `tests/hooks/pre-commit`                   | Runs the linter, the test linter and the tests on the staged content, and retakes the app screenshots when `public/` is staged (`core.hooksPath`) |
 | `tests/eslint.config.mjs`                  | Test linter (`@vitest/eslint-plugin`), on `tests/` only                                                                                           |
 | `.github/workflows/tests.yml`              | Test linter and tests on every push to `develop` and pull request                                                                                 |

@@ -3,6 +3,7 @@
   "testRunner": "vitest",
   "vitest": { "related": false },
   "mutate": ["source/Parse.js", "source/Main.js", "source/Store.js"],
-  "reporters": ["clear-text", "progress"],
+  "appendPlugins": ["./tests/progress-reporter.mjs"],
+  "reporters": ["clear-text", "progress", "progress-file"],
   "thresholds": { "high": 90, "low": 70, "break": 63 }
 }
