@@ -5,5 +5,5 @@
   "mutate": ["source/Parse.js", "source/Main.js", "source/Store.js"],
   "appendPlugins": ["./tests/progress-reporter.mjs"],
   "reporters": ["clear-text", "progress", "progress-file"],
-  "thresholds": { "high": 90, "low": 70, "break": 63 }
+  "thresholds": { "high": 90, "low": 70, "break": 90 }
 }
