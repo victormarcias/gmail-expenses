@@ -16,7 +16,7 @@ and 1.1.0 is January 2027. An extra release within a month bumps the patch.
 
 ### Added
 
-- **Payments:** Cajero24's payment confirmations.
+- **Payments:** payment confirmations from a bill payment service.
 - **Manual entry:** Mes shows its total in USD, at the dollar of the month's
   day 1, with that rate beside it.
 - **Demo:** the manual entry app on invented data, on GitHub Pages.
@@ -127,11 +127,11 @@ and 1.1.0 is January 2027. An extra release within a month bumps the patch.
 ### Changed
 
 - **Gmail:** handled emails are marked as read along with the label.
-- **Payments:** Pagomiscuentas confirmations are skipped: the bill is
-  already a row.
+- **Payments:** confirmations from the banks' bill payment site are skipped:
+  the bill is already a row.
 - **Deploy:** clasp uses its own named user, so signing in to another
   project's account no longer logs this one out.
-- **Bills:** AYSAM installment bills give one Pagar row per installment.
+- **Bills:** water bills in installments give one Pagar row per installment.
 - **Categories:** `Servicios` is gone. Phone, internet and TV bills go to
   `Hogar`, and digital services to `Suscripciones`.
 - **Project:** the Apps Script code lives in `source/`, which is what

@@ -18,7 +18,7 @@ Las versiones son `<años desde 2026>.<mes>.<parche>`: 0.11.0 es noviembre de
 
 ### Agregado
 
-- **Pagos:** las confirmaciones de pago de Cajero24.
+- **Pagos:** las confirmaciones de un servicio de pago de facturas.
 - **Carga manual:** Mes muestra su total en USD, al dólar del día 1 del mes,
   con esa cotización al lado.
 - **Demo:** la app de carga manual con datos inventados, en GitHub
@@ -138,11 +138,11 @@ Las versiones son `<años desde 2026>.<mes>.<parche>`: 0.11.0 es noviembre de
 ### Cambiado
 
 - **Gmail:** los mails procesados se marcan como leídos junto con el label.
-- **Pagos:** se saltean las confirmaciones de Pagomiscuentas: la factura ya
-  es una fila.
+- **Pagos:** se saltean las confirmaciones del sitio de pago de facturas de
+  los bancos: la factura ya es una fila.
 - **Deploy:** clasp usa su propio usuario con nombre, así que iniciar sesión
   en la cuenta de otro proyecto ya no cierra la de este.
-- **Facturas:** las facturas en cuotas de AYSAM dan una fila Pagar por cuota.
+- **Facturas:** las facturas de agua en cuotas dan una fila Pagar por cuota.
 - **Categorías:** `Servicios` ya no existe. Las facturas de teléfono,
   internet y TV van a `Hogar`, y los servicios digitales a `Suscripciones`.
 - **Proyecto:** el código de Apps Script vive en `source/`, que es lo que
