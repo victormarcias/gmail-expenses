@@ -11,8 +11,8 @@ const SOURCE = path.join(import.meta.dirname, '..', 'source');
 // the Script Properties, and `files` and `globals` more modules and services.
 function load({ rate = 1000, saved = {}, files = [], globals = {} } = {}) {
   const context = vm.createContext({
-    // Mutation testing picks the active mutant from the environment
-    process: { env: process.env },
+    // Mutation testing keeps the active mutant and the coverage here
+    __stryker__: globalThis.__stryker__,
     console: { log() {}, warn() {}, error() {} },
     PropertiesService: {
       getScriptProperties: () => ({
