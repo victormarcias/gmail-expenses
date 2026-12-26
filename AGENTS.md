@@ -143,6 +143,6 @@ cripto / blue, local senders. Only the email body is read, never attachments.
 - Commands, all offline: `npm test` (syntax check and tests),
   `npm run lint:tests`, `npm run test:cov` and `npm run test:mutation`.
   `npm install` gets the tools and sets the pre-commit hook.
-- Mutation covers `Parse.js` and `Main.js` and fails below
+- Mutation covers `Parse.js`, `Main.js` and `Store.js` and fails below
   `thresholds.break`. `Categories.js` (mostly data) stays out: logic that
   grows there moves to its own module, inside the mutation scope.

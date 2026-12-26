@@ -145,6 +145,81 @@ describe('cents', () => {
   });
 });
 
+describe('emails listing several bills', () => {
+  // The rows of `body`, read with a source that lists bills
+  const parseItems = (body) => {
+    const gas = load();
+    const lister = {
+      name: 'Lister',
+      subject: /due/i,
+      items: /(\w+): \$([\d.,]+) due (\S+)/g,
+      category: 'Hogar',
+      status: 'Pagar',
+    };
+    return gas.parse(lister, email({
+      from: 'info@example.com', subject: 'Bills due', body }));
+  };
+
+  test('each bill goes in the category of the sender it names', () => {
+    const { rows } = parseItems(
+      'Netflix: $500 due 10/12/2026 Power: $1.000,90 due 11/12/2026');
+    expect(Array.from(rows, (r) => [r.detail, r.category, r.ars, r.usd,
+      r.note, r.status, r.due.getDate()])).toEqual([
+      ['Netflix', 'Suscripciones', 500, null, '', 'Pagar', 10],
+      ['Power', 'Hogar', 1000, null, '', 'Pagar', 11],
+    ]);
+  });
+
+  test('a bill without an amount adds no row', () => {
+    const { rows } = parseItems(
+      'Gas: $0 due 10/12/2026 Power: $100 due 11/12/2026');
+    expect(Array.from(rows, (r) => r.detail)).toEqual(['Power']);
+  });
+
+  test('no bill with an amount goes to review', () => {
+    expect(parseItems('Gas: $0 due 10/12/2026'))
+      .toEqual({ review: 'no item found' });
+  });
+});
+
+describe('usdRate', () => {
+  test('a fresh rate is saved for when the service is down', () => {
+    const saved = {};
+    const fresh = { rate: 1000, date: '2026-01-15', stale: false };
+    expect({ ...load({ saved }).run('usdRate()') }).toEqual(fresh);
+    expect(JSON.parse(saved.LAST_FX_cripto)).toEqual(fresh);
+  });
+
+  test('the rate is fetched once per run', () => {
+    const gas = load();
+    gas.run('usdRate()');
+    gas.run('globalThis').UrlFetchApp = {
+      fetch: () => { throw new Error('fetched again'); },
+    };
+    expect(gas.run('usdRate()').stale).toBe(false);
+  });
+
+  test('a rate of zero falls back to the saved one', () => {
+    const saved = {
+      LAST_FX_cripto: JSON.stringify({ rate: 1700, date: '2026-01-14' }),
+    };
+    const gas = load({ saved });
+    gas.run('globalThis').UrlFetchApp = {
+      fetch: () => ({
+        getResponseCode: () => 200,
+        getContentText: () => '{"venta":0,"fechaActualizacion":"2026-01-15"}',
+      }),
+    };
+    expect({ ...gas.run('usdRate()') })
+      .toEqual({ rate: 1700, date: '2026-01-14', stale: true });
+  });
+
+  test('without a rate or a saved one it fails', () => {
+    expect(() => load({ rate: null }).run('usdRate()'))
+      .toThrow('No dólar cripto rate available.');
+  });
+});
+
 describe('firstDayRate', () => {
   // The rate of 2026-03 with `fetch` as the history
   const rate = (fetch) => {
