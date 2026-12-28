@@ -1,0 +1,14 @@
+{
+  "victormarcias": {
+    "schemaVersion": 1,
+    "source": "https://github.com/victormarcias/skills",
+    "addons": {
+      "pr-agent": {
+        "version": "1.0.0",
+        "files": {
+          ".github/workflows/pr_agent.yml": "sha256-P7YM6yfkXVfzvokBAEGfTp9IeBpsDbswUJ6X4G60uPo="
+        }
+      }
+    }
+  }
+}

@@ -21,7 +21,7 @@ jobs:
       contents: read
       issues: write
       pull-requests: write
-    name: Qodo
+    name: PR Agent
     steps:
       - name: The PR Agent action step
         id: pragent
@@ -29,10 +29,17 @@ jobs:
         uses: the-pr-agent/pr-agent@e673a02076ce09a4726c3d0c3cc85780e59ca52b
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          config.model: "deepseek/deepseek-v4-flash"
+          config.model: "deepseek/deepseek-flash"
           config.fallback_models: '["deepseek/deepseek-v4-pro"]'
+          # The effort is low, unless the description of the pull request has
+          # the line `Review effort: high`
+          config.reasoning_effort: >-
+            ${{ contains(github.event.pull_request.body || github.event.issue.body, 'Review effort: high') && 'high'
+            || 'low' }}
+          # Room to think and still write the review
+          config.max_output_tokens: "131072"
           DEEPSEEK.KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           github_action_config.pr_actions: '["opened", "reopened", "ready_for_review", "synchronize"]'
           pr_reviewer.num_max_findings: "100"
           pr_code_suggestions.num_code_suggestions_per_chunk: "5"
-          pr_code_suggestions.commitable_code_suggestions: "true"
+          pr_code_suggestions.committable_code_suggestions: "true"
