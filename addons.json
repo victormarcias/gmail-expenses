@@ -4,9 +4,9 @@
     "source": "https://github.com/victormarcias/skills",
     "addons": {
       "pr-agent": {
-        "version": "1.0.0",
+        "version": "1.0.1",
         "files": {
-          ".github/workflows/pr_agent.yml": "sha256-P7YM6yfkXVfzvokBAEGfTp9IeBpsDbswUJ6X4G60uPo="
+          ".github/workflows/pr_agent.yml": "sha256-fPpGUoxcHW2eYb9gmku4yD2SZ6a9BI8RClg3io4t/jA="
         }
       }
     }

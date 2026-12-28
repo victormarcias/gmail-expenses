@@ -41,5 +41,6 @@ jobs:
           DEEPSEEK.KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           github_action_config.pr_actions: '["opened", "reopened", "ready_for_review", "synchronize"]'
           pr_reviewer.num_max_findings: "100"
+          pr_reviewer.enable_risk_checks: "false"
           pr_code_suggestions.num_code_suggestions_per_chunk: "5"
           pr_code_suggestions.committable_code_suggestions: "true"
