@@ -5,14 +5,11 @@
 # Gmail Expenses
 
 [![Tests][tests-badge]][tests-runs]
-[![Mutation][mutation-badge]][mutation-runs]
 [![Version][version-badge]][releases]
 [![Last commit][commit-badge]][commits]
 
 [tests-badge]: https://github.com/victormarcias/gmail-expenses/actions/workflows/tests.yml/badge.svg?branch=develop
 [tests-runs]: https://github.com/victormarcias/gmail-expenses/actions/workflows/tests.yml
-[mutation-badge]: https://github.com/victormarcias/gmail-expenses/actions/workflows/mutation.yml/badge.svg?event=pull_request
-[mutation-runs]: https://github.com/victormarcias/gmail-expenses/actions/workflows/mutation.yml
 [version-badge]: https://img.shields.io/github/v/release/victormarcias/gmail-expenses?label=version
 [releases]: https://github.com/victormarcias/gmail-expenses/releases
 [commit-badge]: https://img.shields.io/github/last-commit/victormarcias/gmail-expenses/develop?label=last%20commit
@@ -224,11 +221,10 @@ Only IDs go in Script Properties.
 
 `./tests/run-tests.sh` checks the syntax of every script and runs the parser
 and category tests, with invented emails. Run `npm install` once first: it
-also sets a pre-commit hook that runs them, as does GitHub Actions on every
-push to `develop` and every pull request. `npm run test:mutation` runs
-mutation testing. A push that changes code or tests runs it too, as does every
-pull request. A commit that touches `public/` also retakes the app screenshots
-(needs Google Chrome and Pillow).
+also sets a pre-commit hook that runs the linters. GitHub Actions runs the
+tests on every push to `develop` and every pull request.
+`npm run test:mutation` runs mutation testing. A commit that touches `public/`
+also retakes the app screenshots (needs Google Chrome and Pillow).
 
 After a change, run `./deploy.sh --open`, then run `dryRun()` from the
 editor: it logs what `run()` would do with the unlabeled inbox emails, plus the

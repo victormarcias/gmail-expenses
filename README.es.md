@@ -5,14 +5,11 @@
 # Gmail Expenses
 
 [![Tests][tests-badge]][tests-runs]
-[![Mutation][mutation-badge]][mutation-runs]
 [![Versión][version-badge]][releases]
 [![Último commit][commit-badge]][commits]
 
 [tests-badge]: https://github.com/victormarcias/gmail-expenses/actions/workflows/tests.yml/badge.svg?branch=develop
 [tests-runs]: https://github.com/victormarcias/gmail-expenses/actions/workflows/tests.yml
-[mutation-badge]: https://github.com/victormarcias/gmail-expenses/actions/workflows/mutation.yml/badge.svg?event=pull_request
-[mutation-runs]: https://github.com/victormarcias/gmail-expenses/actions/workflows/mutation.yml
 [version-badge]: https://img.shields.io/github/v/release/victormarcias/gmail-expenses?label=versi%C3%B3n
 [releases]: https://github.com/victormarcias/gmail-expenses/releases
 [commit-badge]: https://img.shields.io/github/last-commit/victormarcias/gmail-expenses/develop?label=%C3%BAltimo%20commit
@@ -230,11 +227,11 @@ Solo los IDs van en Script Properties.
 
 `./tests/run-tests.sh` chequea la sintaxis de cada script y corre los tests del
 parser y de las categorías, con mails inventados. Antes, corré `npm install` una
-vez: también instala un hook de pre-commit que los corre, igual que GitHub
-Actions en cada push a `develop` y cada pull request. `npm run test:mutation`
-corre mutation testing. También se corre en cada push que cambia código o tests
-y en cada pull request. Un commit que toca `public/` además vuelve a sacar las
-capturas de la app (necesita Google Chrome y Pillow).
+vez: también instala un hook de pre-commit que corre los linters. GitHub Actions
+corre los tests en cada push a `develop` y cada pull request.
+`npm run test:mutation` corre mutation testing. Un commit que toca `public/`
+además vuelve a sacar las capturas de la app (necesita Google Chrome y
+Pillow).
 
 Después de un cambio, corré `./deploy.sh --open` y después `dryRun()` desde
 el editor: loguea lo que haría `run()` con los mails sin label de la bandeja
